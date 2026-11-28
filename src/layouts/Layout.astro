@@ -3,7 +3,7 @@ import Analytics from "@vercel/analytics/astro";
 
 const {
   title = "路遥知玛丽",
-  description = "一个产品设计师，会点儿吉他，喜欢摄影，最近在研究 Ai。",
+  description = "一名产品设计工程师，会点儿吉他，喜欢摄影，最近在研究 AI。",
   ogImage = "/og-cover.jpg",
   lang = "zh-CN",
   ogType = "website",
@@ -26,8 +26,8 @@ const author = {
   '@id': `${siteUrl}/#author`,
   name: '路遥知玛丽',
   url: `${siteUrl}/about`,
-  jobTitle: '产品设计师',
-  description: '以「路遥知玛丽」为网名的产品设计师，在 luyao.studio 分享产品设计作品、AI 实践、摄影与写作。',
+  jobTitle: '产品设计工程师',
+  description: '以「路遥知玛丽」为网名的产品设计工程师，在 luyao.studio 分享产品设计作品、AI 实践、摄影与写作。',
   sameAs: [
     'https://github.com/luyaowo',
     'https://www.instagram.com/luyao_owo/',
@@ -78,12 +78,10 @@ const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c
 const navItems = [
   { href: '/', label: 'Home' },
   { href: '/work', label: 'Work' },
-  { href: '/ai-design', label: 'AI Practice' },
-  { href: '/design-study', label: 'Design Study' },
-  { href: '/ai', label: 'AI Images' },
-  { href: '/essays', label: 'Essays' },
+  { href: '/writing', label: 'Writing' },
+  { href: '/study', label: 'Study' },
+  { href: '/visual', label: 'Visual' },
   { href: '/photography', label: 'Photography' },
-  { href: '/play', label: 'Play' },
   { href: '/about', label: 'About' },
 ];
 const isCurrent = (href: string) => Astro.url.pathname === href ||
@@ -265,12 +263,13 @@ const isCurrent = (href: string) => Astro.url.pathname === href ||
 </html>
 
 <style>
-	@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400..800&display=swap');
+	@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400..800&family=Noto+Serif+SC:wght@400;500;600&display=swap');
 
 	:global(:root) {
 		color-scheme: light;
 		--font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', sans-serif;
 		--font-heading: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', sans-serif;
+		--font-serif: 'Songti SC', 'Noto Serif SC', 'STSong', Georgia, serif;
 		--font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 		--font-brand: clamp(18px, 2.4vw, 26px);
 
@@ -318,10 +317,10 @@ const isCurrent = (href: string) => Astro.url.pathname === href ||
 		--color-code: rgba(94, 93, 89, 0.08);
 		--color-code-block: #181922;
 		--color-code-block-text: #f6f3ea;
-		--color-link: #8f4a38;
-		--color-link-hover: #6f3528;
-		--color-link-underline: rgba(143, 74, 56, 0.28);
-		--color-link-underline-hover: rgba(111, 53, 40, 0.56);
+		--color-link: #17438a;
+		--color-link-hover: #0f3066;
+		--color-link-underline: rgba(23, 67, 138, 0.28);
+		--color-link-underline-hover: rgba(15, 48, 102, 0.56);
 		--color-image-ring: rgba(94, 93, 89, 0.22);
 
 		--shadow-float: 0 8px 24px rgba(29, 31, 42, 0.06);
@@ -383,10 +382,10 @@ const isCurrent = (href: string) => Astro.url.pathname === href ||
 		--color-code: rgba(237, 233, 225, 0.09);
 		--color-code-block: #26221f;
 		--color-code-block-text: #ece6da;
-		--color-link: #d2937e;
-		--color-link-hover: #e6ab95;
-		--color-link-underline: rgba(210, 147, 126, 0.34);
-		--color-link-underline-hover: rgba(230, 171, 149, 0.58);
+		--color-link: #8eb6e8;
+		--color-link-hover: #adcbf0;
+		--color-link-underline: rgba(142, 182, 232, 0.34);
+		--color-link-underline-hover: rgba(173, 203, 240, 0.58);
 		--color-image-ring: rgba(237, 233, 225, 0.12);
 		--shadow-float: 0 8px 24px rgba(0, 0, 0, 0.55);
 		--shadow-float-soft: 0 6px 18px rgba(0, 0, 0, 0.45);
@@ -418,11 +417,11 @@ const isCurrent = (href: string) => Astro.url.pathname === href ||
 		box-sizing: border-box;
 		min-height: var(--space-56);
 		padding: 14px var(--space-56);
-		background: color-mix(in srgb, var(--color-bg) 72%, transparent);
-		border-bottom: 1px solid transparent;
+		background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+		border-bottom: var(--divider-strong);
 		box-shadow: none !important;
 		transform: translateY(0);
-		transition: transform 0.24s ease, box-shadow 0.2s ease;
+		transition: transform 0.24s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 		backdrop-filter: blur(16px) saturate(120%);
 		-webkit-backdrop-filter: blur(16px) saturate(120%);
 	}
@@ -432,8 +431,8 @@ const isCurrent = (href: string) => Astro.url.pathname === href ||
 	}
 
 	:global(.site-header.is-elevated) {
-		background: color-mix(in srgb, var(--color-bg) 86%, transparent);
-		border-bottom-color: var(--color-border);
+		background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+		border-bottom-color: color-mix(in srgb, var(--color-text-secondary) 32%, transparent);
 		box-shadow: var(--shadow-float) !important;
 	}
 

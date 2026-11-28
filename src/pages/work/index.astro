@@ -36,90 +36,115 @@ const sortedProjects = projects.sort((a, b) => {
 });
 const getCover = (cover: { src: string; width?: number; height?: number } | string) =>
   typeof cover === 'string' ? { src: cover } : cover;
-// 按关键词映射职责标签颜色（产品=红 / 交互=绿 / 视觉=蓝），其余走中性样式
-const roleTagClass = (tag: string) => {
-  if (tag.startsWith('产品')) return 'tag-product';
-  if (tag.startsWith('交互')) return 'tag-interaction';
-  if (tag.startsWith('可视')) return 'tag-visualization';
-  if (tag.startsWith('视觉')) return 'tag-visual';
-  if (tag.startsWith('动效')) return 'tag-motion';
-  if (tag.startsWith('设计规范')) return 'tag-standards';
-  if (tag.startsWith('组件库')) return 'tag-components';
-  return '';
-};
+const padIndex = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
 <Layout title="产品设计与项目实践 · 路遥知玛丽" description="路遥知玛丽的设计项目与作品集，记录业务梳理、产品方案、交互设计与 AI 应用实践。">
   <div class="work-shell">
-  <section class="work">
-    <header class="work-header">
-      <div class="work-title-row">
-        <h1>Work</h1>
-        <span class="work-hint">（建议右上角切换暗色模式查看）</span>
-      </div>
-      <p class="intro">
-        一些我参与过的设计与产品实践，<br />
-        关注在复杂约束下如何做出清晰判断。
-      </p>
-      <div class="work-filters" role="group" aria-label="按项目类型筛选">
-        {filters.map(({ id, label }) => (
-          <button type="button" class="work-filter" data-filter={id}
-            aria-pressed={id === 'all' ? 'true' : 'false'} aria-controls="work-results">{label}</button>
-        ))}
-      </div>
-      <p class="filter-status" role="status" aria-live="polite" aria-atomic="true"></p>
-    </header>
+    <section class="work">
+      <header class="work-header">
+        <div class="work-title-row">
+          <h1>Work</h1>
+          <span class="work-hint">建议右上角切换暗色模式查看</span>
+        </div>
+        <p class="intro">
+          一些我参与过的设计与产品实践，<br />
+          关注在复杂约束下如何做出清晰判断。
+        </p>
+        <div class="work-filters" role="group" aria-label="按项目类型筛选">
+          {filters.map(({ id, label }) => (
+            <button
+              type="button"
+              class="work-filter"
+              data-filter={id}
+              aria-pressed={id === 'all' ? 'true' : 'false'}
+              aria-controls="work-results"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <p class="filter-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      </header>
 
-    <section class="work-list" id="work-results">
-      {sortedProjects.map((project) => {
-        const cover = getCover(project.data.cover);
-        const tags = project.data.metaLeft.split('/').map((tag) => tag.trim()).filter(Boolean);
+      <section class="work-list" id="work-results">
+        {sortedProjects.map((project, idx) => {
+          const cover = getCover(project.data.cover);
+          const roles = project.data.metaLeft
+            .split('/')
+            .map((tag) => tag.trim())
+            .filter(Boolean);
+          const num = padIndex(idx);
 
-        return (
-        <article class="work-item" id={project.slug} data-categories={projectCategories(project)}>
-          <a class="work-card" href={`/work/${project.slug}`}>
-            <header class="item-header">
-              <h2>{project.data.title}</h2>
-              <ul class="item-tags">
-                {project.data.type && <li class="tag-type">{project.data.type}</li>}
-                {tags.map((tag) => <li class={roleTagClass(tag)}>{tag}</li>)}
-              </ul>
-              {(project.data.period || project.data.status) && (
-                <p class="item-facts">
-                  {project.data.period && (
-                    <span><span class="fact-label">项目周期</span>{project.data.period}</span>
+          return (
+            <article class="work-item" id={project.slug} data-categories={projectCategories(project)}>
+              <a class="work-card" href={`/work/${project.slug}`}>
+                <header class="item-header">
+                  <div class="item-head-left">
+                    <div class="item-eyebrow">
+                      <span class="item-num">{num}</span>
+                      {project.data.type && (
+                        <>
+                          <span class="meta-sep" aria-hidden="true">/</span>
+                          <span class="item-type">{project.data.type}</span>
+                        </>
+                      )}
+                    </div>
+                    <h2>{project.data.title}</h2>
+                    {roles.length > 0 && <p class="item-roles">{roles.join(' · ')}</p>}
+                  </div>
+
+                  <div class="item-head-right">
+                    {(project.data.period || project.data.status) && (
+                      <div class="item-facts">
+                        {project.data.period && <span>{project.data.period}</span>}
+                        {project.data.period && project.data.status && (
+                          <span class="meta-sep" aria-hidden="true">·</span>
+                        )}
+                        {project.data.status && <span>{project.data.status}</span>}
+                      </div>
+                    )}
+                    <p class="item-summary">{project.data.summary}</p>
+                    <span class="item-cta">
+                      <span>查看详情</span>
+                      <span class="cta-arrow" aria-hidden="true">→</span>
+                    </span>
+                  </div>
+                </header>
+
+                <figure class="item-cover">
+                  {typeof project.data.cover === 'string' ? (
+                    <img src={cover.src} alt={project.data.title} loading="lazy" decoding="async" />
+                  ) : (
+                    <Image
+                      src={project.data.cover}
+                      alt={project.data.title}
+                      widths={[640, 960, 1280, 1600]}
+                      sizes="(max-width: 1028px) calc(100vw - 48px), 980px"
+                      format="webp"
+                      quality={88}
+                      loading="lazy"
+                      decoding="async"
+                    />
                   )}
-                  {project.data.status && (
-                    <span><span class="fact-label">项目状态</span>{project.data.status}</span>
-                  )}
-                </p>
-              )}
-              <p class="item-summary">{project.data.summary}</p>
-            </header>
-
-            <figure class="item-cover">
-              {typeof project.data.cover === 'string' ? (
-                <img src={cover.src} alt={project.data.title} loading="lazy" decoding="async" />
-              ) : (
-                <Image src={project.data.cover} alt={project.data.title}
-                  widths={[400, 800, 1200, 1600]} sizes="(max-width: 800px) calc(100vw - 88px), 760px"
-                  format="webp" quality={88} loading="lazy" decoding="async" />
-              )}
-            </figure>
-          </a>
-        </article>
-        );
-      })}
+                </figure>
+              </a>
+            </article>
+          );
+        })}
+      </section>
     </section>
-  </section>
 
-  <aside class="work-toc" aria-label="项目目录">
-    <nav class="work-toc-nav">
-      {sortedProjects.map((project) => (
-        <a class="work-toc-link" href={`#${project.slug}`}>{project.data.title}</a>
-      ))}
-    </nav>
-  </aside>
+    <aside class="work-toc" aria-label="项目目录">
+      <nav class="work-toc-nav">
+        {sortedProjects.map((project, idx) => (
+          <a class="work-toc-link" href={`#${project.slug}`}>
+            <span class="toc-num">{padIndex(idx)}</span>
+            <span class="toc-label">{project.data.title}</span>
+          </a>
+        ))}
+      </nav>
+    </aside>
   </div>
 </Layout>
 
@@ -139,7 +164,7 @@ const roleTagClass = (tag: string) => {
 
     let ticking = false;
     const update = () => {
-      const pivot = window.innerHeight * 0.22;
+      const pivot = window.innerHeight * 0.24;
       const visibleItems = items.filter(({ el }) => !el.hidden);
       let active = visibleItems[0];
       visibleItems.forEach((item) => {
@@ -171,25 +196,29 @@ const roleTagClass = (tag: string) => {
     });
 
     update();
-    window.addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(update);
-    }, { passive: true });
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(update);
+      },
+      { passive: true }
+    );
   })();
 </script>
 
 <style>
-  .work {
-    max-width: var(--width-content-narrow);
-    margin: var(--space-56) auto var(--space-120);
-    padding: 0 var(--space-20);
-    display: grid;
-    gap: var(--space-48);
-  }
-
   .work-shell {
     width: 100%;
+  }
+
+  .work {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--width-content);
+    margin: var(--space-56) auto var(--space-120);
+    padding: 0 var(--space-24);
   }
 
   .work-toc {
@@ -197,21 +226,34 @@ const roleTagClass = (tag: string) => {
   }
 
   .work-toc-link {
-    display: block;
-    padding: var(--space-8);
-    border-radius: var(--radius-md);
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-8);
+    padding: 7px 10px;
     color: var(--color-text-secondary);
-    font-size: var(--text-intro);
-    font-weight: var(--weight-semibold);
-    line-height: var(--leading-title);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
     text-decoration: none;
     overflow-wrap: anywhere;
-    transition: color 0.2s ease, background-color 0.2s ease;
+    transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .toc-num {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in srgb, var(--color-text-secondary) 64%, transparent);
+    transition: color 0.2s ease;
+  }
+
+  .toc-label {
+    font-weight: var(--weight-medium);
   }
 
   .work-toc-link:hover,
   .work-toc-link:focus-visible {
-    color: var(--color-text);
+    color: var(--color-text-heading);
     background: var(--color-hover);
     outline: none;
   }
@@ -222,11 +264,15 @@ const roleTagClass = (tag: string) => {
     box-shadow: inset 2px 0 var(--color-link);
   }
 
-  /* ≥88em：左右等宽留白 + 中间内容列（保持视口居中），右栏放粘性目录 */
-  @media (min-width: 88em) {
+  .work-toc-link.is-active .toc-num {
+    color: var(--color-link);
+  }
+
+  /* ≥90em (1440px)：居中 980px 画册主栏，右侧挂精简编号目录 */
+  @media (min-width: 90em) {
     .work-shell {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, var(--width-content-narrow)) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, var(--width-content)) minmax(0, 1fr);
       align-items: start;
     }
 
@@ -238,23 +284,29 @@ const roleTagClass = (tag: string) => {
       display: block;
       grid-column: 3;
       justify-self: end;
-      width: var(--width-toc);
+      width: 224px;
       height: 100%;
-      padding-right: var(--space-56);
-      padding-left: var(--space-24);
+      padding-right: var(--space-24);
+      padding-left: var(--space-16);
+      box-sizing: border-box;
     }
 
     .work-toc-nav {
       position: sticky;
-      top: 88px;
+      top: 92px;
       display: flex;
       flex-direction: column;
-      gap: var(--space-4);
-      max-height: calc(100vh - 112px);
+      gap: 2px;
+      max-height: calc(100vh - 116px);
       overflow-y: auto;
       overscroll-behavior: contain;
       margin-top: var(--space-56);
     }
+  }
+
+  /* ==================== HEADER & FILTERS ==================== */
+  .work-header {
+    margin-bottom: var(--space-32);
   }
 
   .work-title-row {
@@ -274,16 +326,22 @@ const roleTagClass = (tag: string) => {
   }
 
   .work-hint {
-    font-size: var(--text-heading-2);
-    line-height: var(--leading-text);
-    color: var(--color-text-heading);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: color-mix(in srgb, var(--color-text-secondary) 74%, transparent);
+    letter-spacing: 0.02em;
+  }
+
+  /* 切到暗色模式后自动隐藏浅色提示 */
+  :global(:root[data-theme='dark']) .work-hint {
+    display: none;
   }
 
   .intro {
-    font-size: var(--text-summary);
+    margin: 0;
+    font-size: var(--text-intro);
     line-height: var(--leading-text);
     color: var(--color-text-secondary);
-    margin: 0;
   }
 
   .work-filters {
@@ -294,28 +352,32 @@ const roleTagClass = (tag: string) => {
   }
 
   .work-filter {
-    appearance: none;
-    border: 1px solid transparent;
-    border-radius: var(--radius-md);
-    padding: var(--space-8) var(--space-12);
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding: 0 var(--space-12);
+    border: var(--divider-subtle);
+    border-radius: 999px;
     background: transparent;
     color: var(--color-text-secondary);
     font: inherit;
-    font-size: var(--text-intro);
-    line-height: var(--leading-text);
+    font-size: var(--text-meta);
     cursor: pointer;
-    transition: color 0.2s ease, background-color 0.2s ease;
+    transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
   }
 
-  .work-filter:hover,
-  .work-filter[aria-pressed='true'] {
+  .work-filter:hover {
     color: var(--color-text-heading);
-    background: var(--color-hover);
+    border-color: var(--color-border-strong);
   }
 
   .work-filter[aria-pressed='true'] {
-    font-weight: var(--weight-semibold);
-    border-color: var(--color-border);
+    border-color: var(--color-link);
+    background: var(--color-link);
+    color: var(--color-bg);
+  }
+
+  .work-filter:active {
+    transform: scale(0.97);
   }
 
   .work-filter:focus-visible {
@@ -339,136 +401,228 @@ const roleTagClass = (tag: string) => {
     white-space: nowrap;
   }
 
+  /* ==================== MONOGRAPH WORK LIST ==================== */
   .work-list {
-    display: grid;
-    gap: var(--space-48);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
   }
 
   .work-item {
-    display: grid;
-    gap: var(--space-16);
-    scroll-margin-top: 96px;
+    border-top: var(--divider-strong);
+    scroll-margin-top: 84px;
+    transition: border-color 0.22s ease;
+  }
+
+  .work-item:last-child {
+    border-bottom: var(--divider-subtle);
+  }
+
+  .work-item:hover {
+    border-top-color: var(--color-link);
   }
 
   .work-card {
-    display: grid;
-    gap: var(--space-16);
+    display: block;
+    padding: var(--space-32) 0 var(--space-56);
     color: inherit;
     text-decoration: none;
   }
 
-  .item-header h2 {
-    color: var(--color-text-heading);
-    font-family: var(--font-heading);
-    font-size: var(--text-title-card);
-    line-height: var(--leading-meta);
-    margin: 0;
-    letter-spacing: 0;
+  .work-card:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 4px;
   }
 
-  .item-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-8);
-    margin: var(--space-12) 0 0;
-    padding: 0;
-    list-style: none;
+  .item-header {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    gap: var(--space-16) var(--space-40);
+    align-items: start;
+    margin-bottom: var(--space-28);
   }
 
-  .item-tags li {
-    padding: 4px 14px;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    font-size: var(--text-intro);
-    line-height: var(--leading-text);
-    letter-spacing: 0.04em;
-    color: var(--color-text-secondary);
+  .item-head-left,
+  .item-head-right {
+    min-width: 0;
   }
 
-  /* 项目类型标签：实心，和职责标签（描边）一眼分得开 */
-  .item-tags li.tag-type {
-    color: var(--color-bg);
-    background: var(--color-interactive);
-    border-color: var(--color-interactive);
-  }
-
-  /* 职责标签按关键词上色：产品=红 / 交互=绿 / 视觉=蓝 / 动效=琥珀 / 可视化=紫 / 设计规范=青 / 组件库=玫红 */
-  .tag-product { --tag: #b1402a; }
-  .tag-interaction { --tag: #347347; }
-  .tag-visual { --tag: #34659b; }
-  .tag-motion { --tag: #b06a2a; }
-  .tag-visualization { --tag: #6f56a3; }
-  .tag-standards { --tag: #2f7a72; }
-  .tag-components { --tag: #a84a68; }
-
-  .item-tags li.tag-product,
-  .item-tags li.tag-interaction,
-  .item-tags li.tag-visual,
-  .item-tags li.tag-motion,
-  .item-tags li.tag-visualization,
-  .item-tags li.tag-standards,
-  .item-tags li.tag-components {
-    border-color: color-mix(in srgb, var(--tag) 42%, transparent);
-    background: color-mix(in srgb, var(--tag) 12%, transparent);
-    color: var(--tag);
-  }
-
-  :global(:root[data-theme='dark']) .tag-product { --tag: #e0907c; }
-  :global(:root[data-theme='dark']) .tag-interaction { --tag: #86c194; }
-  :global(:root[data-theme='dark']) .tag-visual { --tag: #86aede; }
-  :global(:root[data-theme='dark']) .tag-motion { --tag: #e0a06a; }
-  :global(:root[data-theme='dark']) .tag-visualization { --tag: #b39bd6; }
-  :global(:root[data-theme='dark']) .tag-standards { --tag: #7fc4ba; }
-  :global(:root[data-theme='dark']) .tag-components { --tag: #d996ac; }
-
+  .item-eyebrow,
   .item-facts {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
-    gap: var(--space-8) var(--space-24);
-    margin: var(--space-16) 0 0;
-    font-size: var(--text-intro);
-    line-height: var(--leading-text);
-    letter-spacing: 0.04em;
-    color: var(--color-text-secondary);
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    line-height: var(--leading-meta);
+    letter-spacing: 0.05em;
+    font-variant-numeric: tabular-nums;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-text-secondary) 74%, transparent);
   }
 
-  .fact-label {
-    color: var(--color-text-tertiary);
-    margin-right: var(--space-8);
+  .item-eyebrow {
+    margin-bottom: 10px;
+  }
+
+  .item-num {
+    color: var(--color-link);
+    font-weight: var(--weight-medium);
+  }
+
+  .meta-sep {
+    opacity: 0.55;
+  }
+
+  .item-header h2 {
+    margin: 0;
+    color: var(--color-text-heading);
+    font-family: var(--font-serif);
+    font-size: clamp(24px, 2.5vw, 30px);
+    font-weight: var(--weight-medium);
+    line-height: 1.32;
+    letter-spacing: 0.01em;
+    text-wrap: pretty;
+    transition: color 0.2s ease;
+  }
+
+  .work-card:hover .item-header h2 {
+    color: var(--color-link);
+  }
+
+  .item-roles {
+    margin: 10px 0 0;
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    letter-spacing: 0.04em;
+    color: color-mix(in srgb, var(--color-text-secondary) 78%, transparent);
+  }
+
+  .item-head-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .item-facts {
+    margin-bottom: 10px;
   }
 
   .item-summary {
-    margin: var(--space-12) 0 0;
+    margin: 0;
     color: var(--color-text-secondary);
-    font-size: var(--text-intro);
-    line-height: var(--leading-summary);
+    font-size: 15px;
+    line-height: 1.72;
+    text-wrap: pretty;
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     overflow: hidden;
   }
 
+  .item-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: var(--space-12);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    letter-spacing: 0.04em;
+    color: color-mix(in srgb, var(--color-link) 86%, var(--color-text-secondary));
+    transition: color 0.2s ease;
+  }
+
+  .cta-arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+  }
+
+  .work-card:hover .item-cta {
+    color: var(--color-link);
+  }
+
+  .work-card:hover .cta-arrow {
+    transform: translateX(3px);
+  }
+
+  /* ==================== FRAMED FULL-WIDTH COVER PLATE ==================== */
   .item-cover {
     margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 0;
+    background: var(--color-surface);
+    transition: border-color 0.22s ease;
   }
 
   .item-cover img {
     width: 100%;
-    display: block;
     height: auto;
     aspect-ratio: 16 / 9;
     object-fit: cover;
-    border-radius: var(--radius-sm);
-    box-shadow: 0 0 0 1px var(--color-image-ring);
+    display: block;
+    transition: transform 0.4s ease;
   }
 
-  .work-card:hover .item-header h2 {
-    text-decoration: underline;
+  .work-card:hover .item-cover {
+    border-color: color-mix(in srgb, var(--color-link) 48%, var(--color-border-strong));
   }
 
-  @media (max-width: 540px) {
+  .work-card:hover .item-cover img {
+    transform: scale(1.012);
+  }
+
+  /* ==================== RESPONSIVE ==================== */
+  @media (max-width: 900px) {
     .work {
-      margin-top: var(--space-32);
+      padding: 0 var(--space-20);
+    }
+
+    .item-header {
+      grid-template-columns: 1fr;
+      gap: var(--space-12);
+      margin-bottom: var(--space-20);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .work {
+      margin-top: var(--space-28);
+      padding: 0 var(--space-16);
+    }
+
+    .work-header {
+      margin-bottom: var(--space-24);
+    }
+
+    .work-filters {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-inline: calc(-1 * var(--space-16));
+      padding-inline: var(--space-16);
+    }
+
+    .work-filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .work-filter {
+      min-height: 38px;
+    }
+
+    .work-card {
+      padding: var(--space-24) 0 var(--space-36);
+    }
+
+    .item-header h2 {
+      font-size: 23px;
+    }
+
+    .item-summary {
+      font-size: 14px;
+      line-height: 1.68;
     }
   }
 </style>

@@ -10,7 +10,7 @@ description: 把微信公众号文章同步到个人博客 luyao.studio（Astro 
 ## 输入
 
 - 公众号文章链接（`https://mp.weixin.qq.com/s/...`），或用户只给文章标题时，先在 `~/微信公众号/` 下找对应文件夹里的 md 提取正文，并向用户要链接。
-- 文章目标分类（默认 `ai-design`，`essays` 备选）和 slug（语义化英文，参考已有 token/、agent/、prompt-engineering/）。
+- 文章目标分类（默认 `writing`，按内容打 `tags: [AI 研究]` / `[造物实践]` / `[随笔]`；设计研习类放 `study`）和 slug（语义化英文，参考已有 token/、agent/、prompt-engineering/）。
 
 ## 流程
 
@@ -65,7 +65,7 @@ im = Image.open(src); im.save(out, 'WEBP', quality=85, method=6)
 cd /Users/fanluyao/portfolio && npm run build
 ```
 
-无报错后告诉用户：跑到 `npm run dev` 看 `/ai-design/<slug>` 效果，确认后自行 push（Vercel 自动部署）。
+无报错后告诉用户：跑到 `npm run dev` 看 `/writing/<slug>` 效果，确认后自行 push（Vercel 自动部署）。
 
 ## 注意
 

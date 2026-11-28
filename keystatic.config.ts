@@ -1,22 +1,17 @@
 import { collection, config, fields } from '@keystatic/core';
 
-const essayImages = {
-  directory: 'src/content/essays',
+const writingImages = {
+  directory: 'src/content/writing',
   transformFilename: (filename: string) => filename.toLowerCase().replace(/\s+/g, '-'),
 };
 
-const aiDesignImages = {
-  directory: 'src/content/ai-design',
+const studyImages = {
+  directory: 'src/content/study',
   transformFilename: (filename: string) => filename.toLowerCase().replace(/\s+/g, '-'),
 };
 
 const workImages = {
   directory: 'src/content/work',
-  transformFilename: (filename: string) => filename.toLowerCase().replace(/\s+/g, '-'),
-};
-
-const designStudyImages = {
-  directory: 'src/content/design-study',
   transformFilename: (filename: string) => filename.toLowerCase().replace(/\s+/g, '-'),
 };
 
@@ -35,7 +30,7 @@ export default config({
       name: '路遥知玛丽',
     },
     navigation: {
-      内容: ['notes', 'essays', 'designStudy', 'aiDesign', 'work'],
+      内容: ['notes', 'writing', 'study', 'work'],
     },
   },
   collections: {
@@ -67,9 +62,9 @@ export default config({
       },
       columns: ['date', 'title'],
     }),
-    essays: collection({
-      label: 'Essays',
-      path: 'src/content/essays/*/index',
+    writing: collection({
+      label: 'Writing · 文章',
+      path: 'src/content/writing/*/index',
       slugField: 'title',
       format: {
         contentField: 'content',
@@ -91,59 +86,30 @@ export default config({
         }),
         cover: fields.image({
           label: '封面图',
-          directory: essayImages.directory,
+          directory: writingImages.directory,
           description: '上传或选择图片。图片会保存到当前文章文件夹，例如 01.jpg。',
         }),
+        tags: fields.array(
+          fields.text({ label: '标签', validation: { isRequired: true } }),
+          {
+            label: '标签分类',
+            description: '常用标签：AI 研究、造物实践、随笔',
+            itemLabel: (props) => props.value,
+          },
+        ),
         content: fields.markdoc({
           label: '正文',
           extension: 'md',
           options: {
-            image: essayImages,
+            image: writingImages,
           },
         }),
       },
       columns: ['date', 'title'],
     }),
-    aiDesign: collection({
-      label: 'AI 实践',
-      path: 'src/content/ai-design/*/index',
-      slugField: 'title',
-      format: {
-        contentField: 'content',
-      },
-      schema: {
-        title: fields.slug({
-          name: {
-            label: '标题',
-            validation: { isRequired: true },
-          },
-        }),
-        date: fields.date({
-          label: '日期',
-          validation: { isRequired: true },
-        }),
-        summary: fields.text({
-          label: '摘要',
-          multiline: true,
-        }),
-        cover: fields.image({
-          label: '封面图',
-          directory: aiDesignImages.directory,
-          description: '上传或选择图片。图片会保存到当前文章文件夹，例如 01.jpg。',
-        }),
-        content: fields.markdoc({
-          label: '正文',
-          extension: 'md',
-          options: {
-            image: aiDesignImages,
-          },
-        }),
-      },
-      columns: ['date', 'title'],
-    }),
-    designStudy: collection({
-      label: 'Design Study · 设计研习',
-      path: 'src/content/design-study/*/index',
+    study: collection({
+      label: 'Study · 设计研习',
+      path: 'src/content/study/*/index',
       slugField: 'title',
       format: { contentField: 'content' },
       schema: {
@@ -154,20 +120,21 @@ export default config({
         summary: fields.text({ label: '摘要', multiline: true }),
         cover: fields.image({
           label: '封面图',
-          directory: designStudyImages.directory,
+          directory: studyImages.directory,
           description: '上传或选择图片。图片会保存到当前文章文件夹，例如 01.jpg。',
         }),
         tags: fields.array(
           fields.text({ label: '标签', validation: { isRequired: true } }),
           {
             label: '标签分类',
+            description: '常用标签：设计基础、界面组件、工具与实践',
             itemLabel: (props) => props.value,
           },
         ),
         content: fields.markdoc({
           label: '正文',
           extension: 'md',
-          options: { image: designStudyImages },
+          options: { image: studyImages },
         }),
       },
       columns: ['date', 'title'],

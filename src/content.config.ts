@@ -1,14 +1,14 @@
 import { defineCollection, z } from 'astro:content';
 
-const essays = defineCollection({
+const writing = defineCollection({
   type: 'content',
   schema: ({ image }) =>
-    
     z.object({
       title: z.string(),
       date: z.date(),
       summary: z.string().optional(),
       cover: image().optional(),
+      tags: z.array(z.string()).optional(),
       views: z.number().optional(),
     }),
 });
@@ -47,18 +47,7 @@ const photography = defineCollection({
   }),
 });
 
-const aiDesign = defineCollection({
-  type: 'content',
-  schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      date: z.date(),
-      summary: z.string().optional(),
-      cover: image().optional(),
-    }),
-});
-
-const designStudy = defineCollection({
+const study = defineCollection({
   type: 'content',
   schema: ({ image }) =>
     z.object({
@@ -72,4 +61,4 @@ const designStudy = defineCollection({
     }),
 });
 
-export const collections = { essays, notes, work, photography, 'ai-design': aiDesign, 'design-study': designStudy };
+export const collections = { writing, study, notes, work, photography };

@@ -1,0 +1,16 @@
+---
+import ArticleList from '../../components/ArticleList.astro';
+import { getCollection } from 'astro:content';
+const posts = await getCollection('writing');
+---
+<ArticleList
+  title="Writing"
+  seoTitle="文章与思考"
+  description="记录 AI 研究、造物实践与个人随笔，收纳需要时间消化的长文与阶段性思考。"
+  collection="writing"
+  posts={posts}
+  tags={['AI 研究', '造物实践', '随笔']}
+  toggle
+>
+  写给需要时间消化的内容。<br />收录 AI 研究、造物实践与个人随笔，不追求一次说完。
+</ArticleList>

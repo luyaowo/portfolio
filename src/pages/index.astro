@@ -1,171 +1,656 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import { aiGallery } from '../data/ai-gallery';
 
+const workCount = (await getCollection('work')).filter((p) => !p.data.draft).length;
+const writingCount = (await getCollection('writing')).length;
+const studyCount = (await getCollection('study')).length;
+const visualCount = aiGallery.length;
+const photoCount = Object.keys(
+  import.meta.glob('../assets/photography/photo_*.jpg')
+).length;
+
+const sections = [
+  {
+    index: '01',
+    href: '/work',
+    title: 'Work',
+    count: `${workCount} Projects`,
+    desc: '作品集和项目实践',
+    meta: 'AI · 中后台 · App · 运营',
+    featured: true,
+  },
+  {
+    index: '02',
+    href: '/writing',
+    title: 'Writing',
+    count: `${writingCount} Articles`,
+    desc: '长文思考、技术拆解与随笔',
+    meta: 'AI 研究 · 造物实践 · 随笔',
+  },
+  {
+    index: '03',
+    href: '/study',
+    title: 'Study',
+    count: `${studyCount} Notes`,
+    desc: '设计原理与系统化研习笔记',
+    meta: '设计基础 · 界面组件 · 工具',
+  },
+  {
+    index: '04',
+    href: '/visual',
+    title: 'Visual',
+    count: `${visualCount} Works`,
+    desc: '生成式图像与视觉实验',
+    meta: '风格 · 材质 · 视觉草图',
+  },
+  {
+    index: '05',
+    href: '/photography',
+    title: 'Photography',
+    count: `${photoCount} Photos`,
+    desc: '摄影与视觉日记',
+    meta: '街头 · 胶片 · 光影记录',
+  },
+  {
+    index: '06',
+    href: '/about',
+    title: 'About',
+    count: 'Profile',
+    desc: '关于我、工作方式与联系',
+    meta: '经历 · 关注方式 · 留言板',
+  },
+];
 ---
 
-<Layout title="路遥知玛丽｜产品设计、AI 实践与生活记录" description="路遥知玛丽（luyao.studio）的个人网站与作品集，记录产品设计、交互设计与 AI 实践，以及摄影、文字和生活中的观察。">
-  <section class="home">
-    <header class="intro">
-      <p class="kicker">Design · Observation · Writing</p>
-      <h1 class="title">
-        <span class="title-line">我通过设计理解复杂系统，</span>
-        <span class="title-line">也通过影像与文字，</span>
-        <span class="title-line">记录那些无法被效率化的瞬间。</span>
-      </h1>
-    </header>
+<Layout title="路遥知玛丽｜产品设计工程师 · 设计、影像与写作" description="路遥知玛丽（luyao.studio）的个人网站与作品集，记录产品设计、交互设计与 AI 实践，以及摄影、文字和生活中的观察。">
+  <div class="home-page">
+    <!-- ==================== FULL-SCREEN RISOGRAPH PRINT + ANIMATED RAIN ==================== -->
+    <section class="rain-hero" aria-label="首页主视觉">
+      <div class="print-stage" aria-hidden="true">
+        <img
+          src="/images/home-rain-print.webp?v=18"
+          alt=""
+          class="print-art"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
 
-    <nav class="primary-nav" aria-label="主要内容入口">
-      <a href="/work" class="nav-card nav-card-work">
-        <strong>Work</strong>
-        <span>作品集和项目实践</span>
-      </a>
-      <a href="/ai-design" class="nav-card">
-        <strong>AI Practice</strong>
-        <span>AI 理论与实践研究</span>
-      </a>
-      <a href="/design-study" class="nav-card">
-        <strong>Design Study</strong>
-        <span>设计原理与理论思考</span>
-      </a>
-      <a href="/ai" class="nav-card">
-        <strong>AI Images</strong>
-        <span>生成式图像与视觉实验</span>
-      </a>
-      <a href="/essays" class="nav-card">
-        <strong>Essays</strong>
-        <span>长期思考和个人随笔</span>
-      </a>
-      <a href="/photography" class="nav-card">
-        <strong>Photography</strong>
-        <span>摄影与视觉日记</span>
-      </a>
-      <a href="/play" class="nav-card">
-        <strong>Play</strong>
-        <span>写代码与交互游戏</span>
-      </a>
-      <a href="/about" class="nav-card">
-        <strong>About</strong>
-        <span>关于我、工作方式与联系</span>
-      </a>
-    </nav>
-  </section>
+      <canvas id="rain-overlay" class="rain-canvas" aria-hidden="true"></canvas>
+
+      <div class="hero-overlay">
+        <div class="hero-statement">
+          <p class="hero-role">
+            <span class="role-rule" aria-hidden="true"></span>
+            <span>路遥知玛丽</span>
+          </p>
+          <h1 class="hero-title">
+            <span class="title-line">我通过设计理解复杂系统，</span>
+            <span class="title-line">也通过影像与文字，记录那些无法被效率化的瞬间。</span>
+          </h1>
+        </div>
+
+        <a href="#index-sections" class="hero-scroll" aria-label="向下浏览内容目录">
+          <span>INDEX</span>
+          <span class="scroll-arrow" aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ==================== 3×2 EDITORIAL INDEX GRID ==================== -->
+    <section id="index-sections" class="index-section" aria-label="内容目录">
+      <nav class="index-grid" aria-label="主要内容入口">
+        {sections.map((item) => (
+          <a href={item.href} class:list={['index-cell', { 'is-featured': item.featured }]}>
+            <div class="cell-top">
+              <span class="cell-num">{item.index}</span>
+              <span class="cell-count">{item.count}</span>
+            </div>
+            <div class="cell-body">
+              <strong class="cell-title">{item.title}</strong>
+              <span class="cell-desc">{item.desc}</span>
+            </div>
+            <div class="cell-foot">
+              <span class="cell-meta">{item.meta}</span>
+              <span class="cell-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+        ))}
+      </nav>
+    </section>
+  </div>
 </Layout>
 
+<script is:inline>
+  (() => {
+    const canvas = document.getElementById('rain-overlay');
+    if (!(canvas instanceof HTMLCanvasElement)) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) return;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let drops = [];
+    let ripples = [];
+    let rafId = 0;
+    let lastTime = 0;
+    let isDark = document.documentElement.dataset.theme === 'dark';
+
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    function spawnDrop(randomY = false) {
+      const depth = Math.random(); // 0 = distant mist thread, 1 = crisp foreground raindrop
+      const x = Math.random() * width;
+      const len = lerp(26, 74, depth);
+      // Ground water plane sits across the bottom reflection band (~89%..98% of hero height)
+      const splashY = height * lerp(0.89, 0.98, Math.random());
+      return {
+        x,
+        y: randomY ? Math.random() * splashY : -len - Math.random() * height * 0.25,
+        len,
+        speed: lerp(195, 360, depth),
+        alpha: lerp(0.17, 0.46, depth),
+        weight: depth > 0.72 ? 1.25 : 1,
+        warm: x / Math.max(1, width) > 0.45 && Math.random() < 0.35,
+        splashY,
+      };
+    }
+
+    function initParticles() {
+      const count = clamp(Math.round(width / 15), 42, 104);
+      drops = Array.from({ length: count }, () => spawnDrop(true));
+      ripples = [];
+    }
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initParticles();
+    }
+
+    function render(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
+      lastTime = now;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const inkBase = isDark ? '186, 212, 246' : '23, 67, 138';
+      const warmBase = isDark ? '148, 186, 236' : '38, 88, 162';
+
+      // Crisp vertical ink-blue rain threads falling across the quiet Risograph paper
+      for (let i = 0; i < drops.length; i++) {
+        const d = drops[i];
+        d.y += d.speed * dt;
+        const headY = Math.min(d.y, d.splashY);
+        const tailY = d.y - d.len;
+
+        if (tailY < d.splashY) {
+          const rgb = d.warm ? warmBase : inkBase;
+          const grad = ctx.createLinearGradient(d.x, tailY, d.x, headY);
+          grad.addColorStop(0, `rgba(${rgb}, 0)`);
+          grad.addColorStop(0.55, `rgba(${rgb}, ${(d.alpha * 0.48).toFixed(3)})`);
+          grad.addColorStop(1, `rgba(${rgb}, ${d.alpha.toFixed(3)})`);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = d.weight;
+          ctx.beginPath();
+          const px = Math.round(d.x) + 0.5;
+          ctx.moveTo(px, Math.max(0, tailY));
+          ctx.lineTo(px, headY);
+          ctx.stroke();
+        }
+
+        if (d.y >= d.splashY) {
+          if (Math.random() < 0.52 && ripples.length < 26) {
+            ripples.push({
+              x: d.x,
+              y: d.splashY,
+              age: 0,
+              maxAge: 0.85 + Math.random() * 0.5,
+              maxRx: lerp(10, 28, Math.random()),
+              alpha: Math.min(0.52, d.alpha * 1.28),
+              warm: d.warm,
+            });
+          }
+          drops[i] = spawnDrop(false);
+        }
+      }
+
+      // Crisp oval water ripples across the bottom puddle band
+      ctx.lineWidth = 1;
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.age += dt;
+        if (rp.age >= rp.maxAge) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        const t = rp.age / rp.maxAge;
+        const ease = 1 - Math.pow(1 - t, 2);
+        const rx = 2.5 + rp.maxRx * ease;
+        const ry = rx * 0.22;
+        const a = rp.alpha * (1 - t);
+        const rgb = rp.warm ? warmBase : inkBase;
+
+        ctx.strokeStyle = `rgba(${rgb}, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(rp.x, rp.y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      rafId = window.requestAnimationFrame(render);
+    }
+
+    resize();
+    lastTime = performance.now();
+    rafId = window.requestAnimationFrame(render);
+
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(resize, 120);
+    });
+
+    new MutationObserver(() => {
+      isDark = document.documentElement.dataset.theme === 'dark';
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting;
+        if (visible && !rafId) {
+          lastTime = performance.now();
+          rafId = window.requestAnimationFrame(render);
+        } else if (!visible && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0.01 }
+    ).observe(canvas);
+
+    document.querySelector('.hero-scroll')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('index-sections')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  })();
+</script>
+
 <style>
-  :global(body) {
+  @font-face {
+    font-family: 'HeroSerif';
+    src: url('/fonts/hero-serif.woff2?v=2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  .home-page {
+    /* Break cleanly out of .site-main's 24px horizontal padding for full-bleed hero */
+    width: calc(100% + var(--space-48));
+    margin-inline: calc(-1 * var(--space-24));
+    margin-top: -8px;
+  }
+
+  /* ==================== FULL-SCREEN RISOGRAPH HERO ==================== */
+  .rain-hero {
+    position: relative;
+    width: 100%;
+    height: calc(100svh - 64px);
+    min-height: 540px;
+    max-height: 980px;
+    overflow: hidden;
     background: var(--color-bg);
-    color: var(--color-text-heading);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    border-bottom: var(--divider-subtle);
   }
 
-  .home {
-    width: min(1200px, 100%);
-  }
-
-  .intro {
-    max-width: 640px;
-    margin: calc(var(--space-72) + var(--space-24)) auto var(--space-64);
-    padding: 0 var(--space-20);
-    text-align: center;
-  }
-
-  .kicker {
-    font-size: var(--text-caption);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-text-secondary);
-    margin-bottom: var(--space-16);
-  }
-
-  .title {
-    color: var(--color-text-heading);
-    font-family: var(--font-body);
-    font-size: var(--text-title-article);
-    line-height: var(--leading-meta);
-    letter-spacing: 0;
-    margin-bottom: var(--space-16);
-    font-weight: var(--weight-semibold);
-    text-wrap: balance;
-  }
-
-  .primary-nav {
-    max-width: var(--width-content);
-    margin: 0 auto var(--space-48);
-    padding: 0 var(--space-20);
+  .print-stage {
+    position: absolute;
+    inset: 0;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-16);
+    place-items: center;
+    overflow: hidden;
+  }
+
+  .print-art {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 74% 56%;
+    display: block;
+    user-select: none;
+    pointer-events: none;
+    /* Multiply integrates the textured Risograph paper grain directly onto --color-bg (#f7f6f2) */
+    mix-blend-mode: multiply;
+    filter: brightness(1.02) contrast(1.02);
+    opacity: 0.98;
+  }
+
+  /* Dark mode: invert warm paper to transparent dark while preserving Prussian ink-blue hue */
+  :global(:root[data-theme='dark']) .print-art {
+    mix-blend-mode: screen;
+    filter: invert(0.91) hue-rotate(180deg) saturate(1.18) contrast(1.04);
+    opacity: 0.92;
+  }
+
+  .rain-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .hero-overlay {
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1068px;
+    height: 100%;
+    margin: 0 auto;
+    padding: clamp(96px, 21vh, 188px) var(--space-24) clamp(28px, 4.5vh, 44px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  .hero-statement {
+    max-width: 680px;
+    margin-bottom: var(--space-24);
+  }
+
+  .hero-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 var(--space-16);
+    font-family: 'HeroSerif', 'Songti SC', 'Noto Serif SC', serif;
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    color: var(--color-link);
+  }
+
+  .role-rule {
+    width: 20px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.65;
+  }
+
+  .hero-title {
+    margin: 0;
+    color: var(--color-text-heading);
+    font-family: 'HeroSerif', 'Songti SC', 'Noto Serif SC', serif;
+    font-size: clamp(20px, 1.95vw, 25px);
+    font-weight: 400;
+    line-height: 1.72;
+    letter-spacing: 0.04em;
+    text-wrap: pretty;
   }
 
   .title-line {
     display: block;
+    white-space: nowrap;
   }
 
-  .nav-card {
-    border: var(--divider-subtle);
-    border-radius: var(--radius-xl);
-    padding: var(--space-28) var(--space-24);
+  .hero-scroll {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding: 6px 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: color-mix(in srgb, var(--color-link) 72%, var(--color-text-secondary));
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .hero-scroll:hover,
+  .hero-scroll:focus-visible {
+    color: var(--color-link);
+    outline: none;
+  }
+
+  .scroll-arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+  }
+
+  .hero-scroll:hover .scroll-arrow {
+    transform: translateY(3px);
+  }
+
+  /* ==================== 2×3 WIDE EDITORIAL INDEX GRID ==================== */
+  .index-section {
+    max-width: var(--width-gallery);
+    margin: 0 auto;
+    padding: clamp(56px, 8vh, 84px) var(--space-24) var(--space-24);
+    box-sizing: border-box;
+    scroll-margin-top: 64px;
+  }
+
+  .index-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: var(--divider-strong);
+    border-left: var(--divider-subtle);
+    background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+  }
+
+  .index-cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 144px;
+    padding: var(--space-24) var(--space-32) var(--space-20);
+    border-right: var(--divider-subtle);
+    border-bottom: var(--divider-subtle);
     text-decoration: none;
     color: inherit;
-    background: color-mix(in srgb, var(--color-surface) 76%, transparent);
-    transition: var(--transition-interactive);
     position: relative;
+    transition: background-color 0.22s ease, border-color 0.22s ease;
   }
 
-  .nav-card strong {
-    display: block;
-    color: var(--color-text);
-    font-size: var(--text-body);
-    font-weight: var(--weight-semibold);
-    margin-bottom: var(--space-8);
+  .index-cell::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--color-link);
+    opacity: 0;
+    transition: opacity 0.22s ease;
   }
 
-  .nav-card span {
-    display: block;
-    text-wrap: pretty;
-    font-size: var(--text-intro);
-    line-height: var(--leading-summary);
-    color: color-mix(in srgb, var(--color-text-secondary) 80%, var(--color-text));
-  }
-
-  .nav-card-work {
-    border: var(--divider-strong);
-  }
-
-  .nav-card-work strong {
-    color: var(--color-text-heading);
-  }
-
-  .nav-card:hover,
-  .nav-card:focus-visible {
+  .index-cell:hover,
+  .index-cell:focus-visible {
     background: var(--color-surface);
-    transform: translateY(var(--translate-interactive-y));
-    box-shadow: var(--shadow-float-soft);
+    outline: none;
+  }
+
+  .index-cell:hover::before,
+  .index-cell:focus-visible::before {
+    opacity: 1;
+  }
+
+  .index-cell:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: -2px;
+  }
+
+  .cell-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    text-transform: uppercase;
+  }
+
+  .cell-num {
+    color: color-mix(in srgb, var(--color-text-secondary) 72%, transparent);
+    transition: color 0.22s ease;
+  }
+
+  .cell-count {
+    color: color-mix(in srgb, var(--color-text-secondary) 64%, transparent);
+  }
+
+  .index-cell.is-featured .cell-num,
+  .index-cell:hover .cell-num,
+  .index-cell:focus-visible .cell-num {
+    color: var(--color-link);
+  }
+
+  .cell-body {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px var(--space-16);
+    margin: var(--space-20) 0 var(--space-16);
+  }
+
+  .cell-title {
+    display: block;
+    color: var(--color-text-heading);
+    font-family: var(--font-heading);
+    font-size: clamp(22px, 1.9vw, 25px);
+    font-weight: var(--weight-semibold);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .cell-desc {
+    display: block;
+    font-size: 15px;
+    line-height: var(--leading-summary);
+    color: color-mix(in srgb, var(--color-text) 82%, transparent);
+    text-wrap: pretty;
+  }
+
+  .cell-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+  }
+
+  .cell-meta {
+    font-size: var(--text-caption);
+    line-height: var(--leading-meta);
+    color: color-mix(in srgb, var(--color-text-secondary) 62%, transparent);
+    letter-spacing: 0.02em;
+  }
+
+  .cell-arrow {
+    flex-shrink: 0;
+    font-size: var(--text-intro);
+    line-height: 1;
+    color: color-mix(in srgb, var(--color-text-secondary) 62%, transparent);
+    transition: transform 0.22s ease, color 0.22s ease;
+  }
+
+  .index-cell:hover .cell-arrow,
+  .index-cell:focus-visible .cell-arrow {
+    color: var(--color-link);
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 1100px) {
+    .home-page {
+      margin-top: -32px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .index-cell {
+      min-height: 136px;
+      padding: var(--space-20) var(--space-24);
+    }
   }
 
   @media (max-width: 720px) {
-    .intro {
-      margin: var(--space-72) auto var(--space-40);
+    .rain-hero {
+      height: calc(100svh - 80px);
+      min-height: 520px;
+    }
+
+    .print-art {
+      object-position: 77% 50%;
+      opacity: 0.9;
+    }
+
+    .rain-hero::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 44%;
+      pointer-events: none;
+      z-index: 1;
+      background: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--color-bg) 94%, transparent) 0%,
+        color-mix(in srgb, var(--color-bg) 55%, transparent) 60%,
+        transparent 100%
+      );
+    }
+
+    .hero-overlay {
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding-bottom: var(--space-28);
+    }
+
+    .hero-statement {
+      margin-bottom: var(--space-16);
+    }
+
+    .hero-scroll {
+      position: static;
     }
 
     .title-line {
       display: inline;
+      white-space: normal;
     }
 
-    .primary-nav {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      margin-bottom: var(--space-72);
-      padding-inline: 0;
-      gap: var(--space-12);
+    .index-section {
+      padding: var(--space-40) var(--space-20) var(--space-32);
     }
 
-    .nav-card {
-      padding: var(--space-24) var(--space-16);
+    .index-grid {
+      grid-template-columns: 1fr;
     }
 
-    .nav-card strong {
-      font-size: clamp(var(--text-summary), 4.6vw, var(--text-body));
+    .index-cell {
+      min-height: auto;
+      padding: var(--space-24) var(--space-20);
+    }
+
+    .cell-body {
+      margin: var(--space-20) 0 var(--space-16);
     }
   }
 </style>

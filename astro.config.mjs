@@ -11,6 +11,17 @@ import rehypeArticleImages from './src/lib/rehype-article-images.mjs';
 export default defineConfig({
   site: 'https://luyao.studio',
   adapter: vercel(),
+  redirects: {
+    '/essays': '/writing',
+    '/essays/spline': '/study/spline',
+    '/essays/ui-history': '/study/ui-history',
+    '/essays/[...slug]': '/writing/[...slug]',
+    '/ai-design': '/writing',
+    '/ai-design/[...slug]': '/writing/[...slug]',
+    '/design-study': '/study',
+    '/design-study/[...slug]': '/study/[...slug]',
+    '/ai': '/visual',
+  },
   image: {
     service: { entrypoint: './src/lib/image-service.mjs' },
   },

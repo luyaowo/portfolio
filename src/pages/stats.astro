@@ -46,7 +46,7 @@ for (const [key, value] of Object.entries(privateHeaders)) Astro.response.header
   const number = new Intl.NumberFormat('zh-CN');
   let days = 7;
   let currentRequest = 0;
-  const names: Record<string, string> = { '/': '首页', '/essays': '随笔', '/work': '设计项目', '/ai-design': 'AI 实践', '/design-study': '设计研习', '/photography': '摄影', '/about': '关于', mobile: '手机', desktop: '电脑', tablet: '平板', Others: '其他' };
+  const names: Record<string, string> = { '/': '首页', '/writing': '文章', '/study': '设计研习', '/visual': '视觉实验', '/essays': '随笔', '/work': '设计项目', '/ai-design': 'AI 实践', '/design-study': '设计研习', '/photography': '摄影', '/about': '关于', mobile: '手机', desktop: '电脑', tablet: '平板', Others: '其他' };
   function list(id: string, rows: { label: string; count: number }[]) {
     const el = byId(id); el.replaceChildren();
     if (!rows.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = '这段时间还没有记录'; el.append(li); return; }

@@ -4,9 +4,10 @@ import WalineComments from '../../components/WalineComments.astro';
 
 const profile = {
   name: '路遥知玛丽',
-  intro: '一名产品设计师 / AI 产品经理。喜欢吉他、摄影，最近在研究 AI。',
+  intro: '一名产品设计工程师。喜欢吉他、摄影，最近在研究 AI。',
   sections: [
     {
+      num: '01',
       title: 'My Journey',
       body: [
         '本科和硕士都学的是工业设计专业。',
@@ -15,6 +16,7 @@ const profile = {
       ],
     },
     {
+      num: '02',
       title: 'What I Do',
       body: [
         '现在主要做产品设计和产品方案。',
@@ -23,6 +25,7 @@ const profile = {
       ],
     },
     {
+      num: '03',
       title: "What I'm Exploring",
       body: [
         '最近主要在研究 AI 产品、Agent、AI Coding、RAG 和工作流。',
@@ -30,6 +33,7 @@ const profile = {
       ],
     },
     {
+      num: '04',
       title: 'Beyond Work',
       body: [
         '喜欢弹吉他，有三把琴，一把是 Taylor 214CE，一把是圣马可 STA1000，一把是 Lava guitar。',
@@ -54,29 +58,16 @@ const profile = {
 
 <Layout
   title="关于我 · 路遥知玛丽"
-  description="路遥知玛丽是我使用的网名，luyao.studio 是我的个人网站与作品集。这里介绍我的产品设计经历、AI 产品实践与当前探索。"
+  description="路遥知玛丽是我使用的网名，luyao.studio 是我的个人网站与作品集。一名产品设计工程师，这里记录我的设计经历、AI 产品实践与当前探索。"
 >
-  <main class="about">
-    <div class="portrait" role="presentation">
-      <img src="/images/about/01.jpg" alt="" loading="lazy" decoding="async" />
-    </div>
-    <section class="content">
-      <header class="intro">
-        <h1>{profile.name}</h1>
-        <p>{profile.intro}</p>
-      </header>
+  <div class="about">
+    <aside class="about-aside">
+      <figure class="portrait">
+        <img src="/images/about/01.jpg" alt="" loading="eager" decoding="async" />
+      </figure>
 
-      {profile.sections.map((section) => (
-        <section class="block">
-          {section.title ? <h2>{section.title}</h2> : null}
-          {section.body.map((line) => (
-            <p>{line}</p>
-          ))}
-        </section>
-      ))}
-
-      <section class="block contact">
-        <h2>关注我</h2>
+      <section class="contact" aria-label="关注与联系">
+        <h2 class="contact-label">关注我</h2>
         <nav class="social-links" aria-label="社交平台">
           <details class="wechat-follow">
             <summary>微信公众号</summary>
@@ -100,9 +91,33 @@ const profile = {
           </span>
         </nav>
       </section>
+    </aside>
+
+    <section class="content">
+      <header class="intro">
+        <p class="eyebrow">PROFILE</p>
+        <h1>{profile.name}</h1>
+        <p class="lead">{profile.intro}</p>
+      </header>
+
+      <div class="sections">
+        {profile.sections.map((section) => (
+          <section class="block">
+            <h2 class="block-head">
+              <span class="block-num">{section.num}</span>
+              <span class="meta-sep" aria-hidden="true">/</span>
+              <span>{section.title}</span>
+            </h2>
+            {section.body.map((line) => (
+              <p>{line}</p>
+            ))}
+          </section>
+        ))}
+      </div>
     </section>
+
     <div class="about-rule" role="presentation"></div>
-  </main>
+  </div>
 
   <WalineComments />
 </Layout>
@@ -140,89 +155,68 @@ const profile = {
 <style>
   .about {
     box-sizing: border-box;
-    width: min(1120px, 100%);
+    width: min(var(--width-content), 100%);
     display: grid;
-    /* 左列必须定宽：minmax 挨着 1fr 时会塌到基准值，长不上去 */
-    grid-template-columns: clamp(320px, 32vw, 420px) minmax(0, 1fr);
-    gap: var(--space-40);
+    grid-template-columns: clamp(280px, 31vw, 348px) minmax(0, 1fr);
+    gap: var(--space-48);
+    align-items: start;
     margin: var(--space-56) auto 0;
-    padding: 0 var(--space-20);
+    padding: 0 var(--space-24);
   }
 
-  /* 内容块与评论区之间的分割线。
-     作为网格的一行横跨两栏，宽度自然和内容块对齐，不用重复算宽度。 */
-  .about-rule {
-    grid-column: 1 / -1;
-    margin-top: var(--space-72);
-    border-top: var(--divider-subtle);
+  .about-aside {
+    position: sticky;
+    top: 92px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
   }
 
   .portrait {
+    margin: 0;
     width: 100%;
-    max-width: 420px;
+    overflow: hidden;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 0;
+    background: var(--color-surface);
   }
 
   .portrait img {
     width: 100%;
     height: auto;
     display: block;
-    border-radius: var(--radius-sm);
   }
 
-  .content {
-    display: grid;
-    gap: var(--space-28);
+  .contact {
+    padding-top: var(--space-16);
+    border-top: var(--divider-subtle);
   }
 
-  .intro h1 {
-    color: var(--color-text-heading);
-    font-family: var(--font-heading);
-    /* token 里 42px 往下直接跳到 22px，中间没有档，这一页单独取中间值 */
-    font-size: clamp(24px, 2.4vw, 30px);
+  .contact-label {
     margin: 0 0 var(--space-12);
-    letter-spacing: 0.02em;
-  }
-
-  .intro p {
-    margin: 0;
-    color: var(--color-text-secondary);
-    line-height: var(--leading-text);
-  }
-
-  .block h2 {
-    color: var(--color-text);
-    font-family: var(--font-body);
-    font-size: var(--text-summary);
-    margin: 0 0 var(--space-8);
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
     letter-spacing: 0.08em;
-  }
-
-  .block p {
-    margin: 0 0 var(--space-12);
-    line-height: var(--leading-text);
-    color: var(--color-text);
-  }
-
-  .block p:last-child {
-    margin-bottom: 0;
+    color: color-mix(in srgb, var(--color-text-secondary) 76%, transparent);
   }
 
   .social-links {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-8) var(--space-20);
+    gap: var(--space-8) var(--space-16);
   }
 
   .social-links a,
   .wechat-follow summary,
   .email-follow button {
-    color: var(--color-text-secondary);
-    font-size: var(--text-body);
+    color: var(--color-text);
+    font-size: var(--text-intro);
     line-height: var(--leading-text);
     text-decoration: underline;
     text-decoration-color: var(--color-link-underline);
-    text-underline-offset: 0.2em;
+    text-underline-offset: 0.24em;
     cursor: pointer;
     background: none;
     border: 0;
@@ -234,14 +228,14 @@ const profile = {
   .social-links a:hover,
   .wechat-follow summary:hover,
   .email-follow button:hover {
-    color: var(--color-link-hover);
+    color: var(--color-link);
     text-decoration-color: var(--color-link-underline-hover);
   }
 
   .social-links a:focus-visible,
   .wechat-follow summary:focus-visible,
   .email-follow button:focus-visible {
-    outline: 2px solid var(--color-link-underline-hover);
+    outline: 2px solid var(--color-link);
     outline-offset: 4px;
     border-radius: 2px;
   }
@@ -267,7 +261,7 @@ const profile = {
 
   .wechat-follow-card {
     position: absolute;
-    z-index: 1;
+    z-index: 10;
     top: calc(100% + var(--space-12));
     left: 0;
     display: grid;
@@ -275,8 +269,8 @@ const profile = {
     width: max-content;
     padding: var(--space-12);
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
     box-shadow: var(--shadow-float);
   }
 
@@ -304,17 +298,18 @@ const profile = {
 
   .email-card {
     position: absolute;
-    z-index: 1;
+    z-index: 10;
     top: calc(100% + var(--space-12));
-    right: 0;
+    left: 0;
     width: max-content;
     padding: var(--space-8) var(--space-12);
     color: var(--color-text-secondary);
-    font-size: var(--text-summary);
-    line-height: var(--leading-heading);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
     box-shadow: var(--shadow-float);
     opacity: 0;
     visibility: hidden;
@@ -330,27 +325,129 @@ const profile = {
     transform: translateY(0);
   }
 
+  /* ==================== RIGHT EDITORIAL BIO ==================== */
+  .content {
+    min-width: 0;
+  }
+
+  .intro {
+    padding-bottom: var(--space-28);
+  }
+
+  .eyebrow {
+    margin: 0 0 10px;
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.14em;
+    color: var(--color-link);
+  }
+
+  .intro h1 {
+    margin: 0 0 var(--space-12);
+    color: var(--color-text-heading);
+    font-family: var(--font-serif);
+    font-size: clamp(28px, 3vw, 36px);
+    font-weight: var(--weight-medium);
+    line-height: 1.25;
+    letter-spacing: 0.02em;
+  }
+
+  .lead {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-summary);
+    line-height: var(--leading-text);
+  }
+
+  .sections {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .block {
+    padding: var(--space-24) 0;
+    border-top: var(--divider-subtle);
+  }
+
+  .block:last-child {
+    padding-bottom: 0;
+  }
+
+  .block-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 var(--space-12);
+    color: var(--color-text-heading);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.06em;
+  }
+
+  .block-num {
+    color: var(--color-link);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta-sep {
+    color: color-mix(in srgb, var(--color-text-secondary) 55%, transparent);
+  }
+
+  .block p {
+    margin: 0 0 var(--space-12);
+    font-size: 15.5px;
+    line-height: 1.82;
+    color: var(--color-text);
+    text-wrap: pretty;
+  }
+
+  .block p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* 内容块与评论区之间的分割线，横跨整个 980px 版心 */
+  .about-rule {
+    grid-column: 1 / -1;
+    margin-top: var(--space-64);
+    border-top: var(--divider-strong);
+  }
+
   @media (max-width: 860px) {
     .about {
       grid-template-columns: 1fr;
+      gap: var(--space-32);
+      padding: 0 var(--space-20);
     }
 
+    .about-aside {
+      position: static;
+      max-width: 380px;
+    }
+
+    .about-rule {
+      margin-top: var(--space-32);
+    }
   }
 
   @media (max-width: 540px) {
     .about {
-      margin-top: var(--space-12);
+      margin-top: var(--space-28);
+      padding: 0 var(--space-16);
     }
 
-    .social-links {
-      display: grid;
-      grid-template-columns: max-content max-content max-content max-content;
-      align-items: start;
-      gap: var(--space-8) var(--space-16);
+    .about-aside {
+      max-width: none;
     }
 
     .wechat-follow-card {
       max-width: calc(100vw - var(--space-40));
+    }
+
+    .email-card {
+      left: auto;
+      right: 0;
     }
   }
 </style>

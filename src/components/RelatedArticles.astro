@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 interface Props {
-  collection: 'essays' | 'ai-design' | 'design-study' | 'work';
+  collection: 'writing' | 'study' | 'work';
   excludeSlug?: string;
   limit?: number;
   heading?: string;
@@ -32,7 +32,7 @@ const suggestions = posts.filter(post => post.slug !== excludeSlug)
   h2 { font-size: var(--text-summary); font-weight: var(--weight-medium); margin: 0 0 var(--space-16); color: var(--color-text-secondary); }
   ul { list-style: none; padding: 0; margin: 0; }
   a { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-20); padding: var(--space-12) 0; color: var(--color-text); text-decoration: none; font-size: var(--text-summary); line-height: var(--leading-text); letter-spacing: 0; }
-  a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+  a:hover span { color: var(--color-link); text-decoration: underline; text-decoration-color: var(--color-link-underline); text-underline-offset: 4px; }
   time { flex-shrink: 0; font-size: var(--text-meta); color: var(--color-text-secondary); }
   @media (max-width: 720px) { a { flex-direction: column; gap: var(--space-4); } }
 </style>

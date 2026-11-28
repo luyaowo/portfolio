@@ -10,13 +10,11 @@
 src/
 ├── pages/           # 路由页面（Astro 文件即路由）
 │   ├── index.astro  # 首页
-│   ├── essays/      # /essays 列表 + [...slug] 文章详情
-│   ├── ai-design/   # /ai-design AI 实践
-│   ├── design-study/ # /design-study 设计研习
-│   ├── ai/          # /ai AI 图像画廊
 │   ├── work/        # /work 设计项目
+│   ├── writing/     # /writing 列表 + [...slug] 文章详情（AI 研究、造物实践、随笔）
+│   ├── study/       # /study 设计研习（设计基础、界面组件、工具与实践）
+│   ├── visual/      # /visual 生成式图像与视觉实验
 │   ├── photography/ # /photography 摄影
-│   ├── play/        # /play 代码实验
 │   ├── about/       # /about 关于页（含评论区）
 │   ├── stats.astro  # /stats 私有统计页
 │   └── api/         # API 端点（stats、import-article）
@@ -25,10 +23,9 @@ src/
 │   └── EssayLayout.astro # 文章页布局（标题、正文排版、TOC）
 ├── components/      # 可复用组件
 ├── content/         # Markdoc 内容（Keystatic 管理）
-│   ├── essays/      # 长文，每篇一个文件夹
+│   ├── writing/     # 长文与随笔（AI 研究 / 造物实践 / 随笔），每篇一个文件夹
+│   ├── study/       # 设计原理、界面组件与工具研习
 │   ├── notes/       # 私人原稿，单文件，不生成公开路由
-│   ├── ai-design/   # AI 实践文章
-│   ├── design-study/ # 设计原理、界面组件与研究笔记
 │   └── work/        # 设计项目
 ├── assets/          # 图片资源（photography/, ai/）
 ├── lib/server/      # 服务端逻辑（stats.mjs）
@@ -49,13 +46,14 @@ npm run preview  # 预览构建结果
 
 所有文章用 Markdoc（`.md` 扩展名），通过 Keystatic 本地模式管理。
 
-**Essays（长文）**：`src/content/essays/<slug>/index.md`
+**Writing（文章与随笔）**：`src/content/writing/<slug>/index.md`
 ```yaml
 ---
 title: 文章标题
 date: 2026-01-01
 summary: 摘要（可选）
 cover: 01.jpg  # 封面图，放在同目录下
+tags: [AI 研究]  # 常用标签：AI 研究 / 造物实践 / 随笔
 ---
 正文内容...
 ```
@@ -69,16 +67,14 @@ date: 2026-01-01
 正文内容...
 ```
 
-**AI Design**：`src/content/ai-design/<slug>/index.md`，格式同 Essays。
-
-**Design Study**：`src/content/design-study/<slug>/index.md`，格式同 Essays；用于设计原理、界面组件与研究笔记。首页与主导航位于 Work 之后。
+**Study（设计研习）**：`src/content/study/<slug>/index.md`，格式同 Writing；常用标签 `设计基础` / `界面组件` / `工具与实践`，可选 `order` 控制排序。
 
 **Work**：`src/content/work/<slug>/index.md`，额外需要 `metaLeft`、`metaRight`、`summary`、`cover`。
 
 ### 规则
 
 - 保留已有 frontmatter 字段，不要删
-- 新文章按现有命名规范：Essays 用有意义的 slug，Notes 用日期
+- 新文章按现有命名规范：Writing / Study 用有意义的 slug，Notes 用日期
 - 图片放在对应文章文件夹内，文中用 `![alt](filename.jpg)` 引用
 
 ## Design Tokens
@@ -95,13 +91,13 @@ date: 2026-01-01
 ## Verification
 
 - 内容修改：`npm run build` 确认无报错
-- 排版修改：`npm run dev` 在浏览器检查 `/essays/<slug>` 和 `/ai-design/agent` 页面（390px、1280px、1440px）
+- 排版修改：`npm run dev` 在浏览器检查 `/writing/<slug>` 和 `/writing/agent` 页面（390px、1280px、1440px）
 - 布局修改：检查首页 + 至少一篇长文 + 移动端（720px 以下）
 - 仅文档/README 修改：检查链接
 
 ## Shared Components
 
-- `ArticleList.astro`：Essays、Ai-practice、Design Study 共用列表，处理无封面、浏览数和响应式缩略图。
+- `ArticleList.astro`：Writing、Study 共用列表，处理标签筛选、无封面、浏览数和响应式缩略图。
 - `EssayLayout.astro`：正文排版、文章元信息和响应式目录；详情页传入标题、摘要、封面、发布日期。
 - `RelatedArticles.astro`：文末同栏目阅读入口，仅查询公开栏目。
 - 普通编号列表使用轻量排版；手机表格在自身范围内横向滚动。
