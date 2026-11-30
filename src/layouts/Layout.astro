@@ -265,13 +265,21 @@ const isCurrent = (href: string) => Astro.url.pathname === href ||
 <style>
 	@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400..800&family=Noto+Serif+SC:wght@400;500;600&display=swap');
 
+	@font-face {
+		font-family: 'HeroSerif';
+		src: url('/fonts/hero-serif.woff2?v=2') format('woff2');
+		font-weight: 400;
+		font-style: normal;
+		font-display: swap;
+	}
+
 	:global(:root) {
 		color-scheme: light;
 		--font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', sans-serif;
 		--font-heading: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', sans-serif;
 		--font-serif: 'Songti SC', 'Noto Serif SC', 'STSong', Georgia, serif;
 		--font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-		--font-brand: clamp(18px, 2.4vw, 26px);
+		--font-brand: clamp(18px, 1.8vw, 21px);
 
 		--weight-normal: 400;
 		--weight-medium: 500;
@@ -437,22 +445,23 @@ const isCurrent = (href: string) => Astro.url.pathname === href ||
 	}
 
 	:global(.brand) {
-		font-family: var(--font-heading);
+		font-family: 'HeroSerif', var(--font-serif);
 		font-size: var(--font-brand);
-		letter-spacing: 0;
+		letter-spacing: 0.08em;
 		color: var(--color-text-heading);
-		font-weight: var(--weight-semibold);
+		font-weight: var(--weight-normal);
+		line-height: 1.2;
 	}
 
 	:global(.brand-link) {
 		text-decoration: none;        /* remove any default underline */
 		border-bottom: 0;             /* no line in normal state */
-		padding-bottom: var(--space-4);
+		transition: color 0.18s ease;
 	}
 
 	:global(.brand-link:hover),
 	:global(.brand-link:focus-visible) {
-		opacity: 0.88;
+		color: var(--color-link);
 	}
 
 	:global(.site-nav) {
