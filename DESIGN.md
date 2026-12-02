@@ -37,16 +37,16 @@ These references are used for direction, not for literal cloning.
 ### Avoid
 
 - heavy product-marketing tone
-- dark blue / tech-brand color cast
+- dark blue fills across reading surfaces
 - oversized cards
 - noisy gradients
 - decorative shadows by default
-- oversized hero sections
+- oversized hero sections on content pages
 - overly sharp contrast between navigation and page background
 
 ## 4. Visual Theme
 
-The site should feel like a quiet writing workspace with a soft paper-like background. Surfaces should be close in value, with separation coming from spacing, typography, and subtle borders instead of strong fills or shadows.
+The site pairs a warm paper background with an ink-blue accent, serif display titles, and thin rules. The homepage opens with a full-screen Risograph print. Reading surfaces stay close in value, with spacing, typography, and subtle borders marking the hierarchy.
 
 This is not a glossy product site. It should feel closer to a modern publishing tool or personal notebook.
 
@@ -60,27 +60,27 @@ This is not a glossy product site. It should feel closer to a modern publishing 
 
 ### Text
 
-- **Primary text:** `rgba(29, 31, 42, 0.88)`
-- **Secondary text:** `rgba(29, 31, 42, 0.62)`
-- **Tertiary / meta text:** `rgba(29, 31, 42, 0.42)`
+- **Primary text:** `rgba(48, 48, 46, 0.94)`
+- **Secondary text:** `rgba(94, 93, 89, 0.82)`
+- **Tertiary / meta text:** `rgba(94, 93, 89, 0.88)`
 
 ### Lines and Dividers
 
-- **Default border:** `rgba(29, 31, 42, 0.10)`
-- **Stronger border:** `rgba(29, 31, 42, 0.14)`
+- **Default border:** `rgba(94, 93, 89, 0.14)`
+- **Stronger border:** `rgba(94, 93, 89, 0.22)`
 
 ### Interaction
 
-- **Link / active text:** `rgba(29, 31, 42, 0.92)`
-- **Hover fill:** `rgba(29, 31, 42, 0.04)`
-- **Pressed fill:** `rgba(29, 31, 42, 0.07)`
+- **Link / active text:** `#17438a`
+- **Hover fill:** `rgba(94, 93, 89, 0.055)`
+- **Pressed fill:** `rgba(94, 93, 89, 0.09)`
 
 ### Rules
 
 - Do not use deep navy as the main text impression.
 - Do not use bright accent colors as a recurring theme.
 - Let contrast come from type hierarchy, not from dark blocks.
-- Note: the values above predate the current token pass. The shipped values live in `src/layouts/Layout.astro` (`:root` → warm gray family `rgba(48,48,46,…)` / `rgba(94,93,89,…)`, accent `#8f4a38`). Treat Layout.astro as the source of truth.
+- The light and dark palettes are defined in `src/layouts/Layout.astro`.
 
 ## 6. Typography
 
@@ -143,8 +143,8 @@ The top navigation should visually merge with the page.
 
 - Background should stay in the same family as the page background
 - Default state should be quiet, with no obvious shadow
-- Separation appears only during scroll interaction
-- Use blur / frosted treatment only when the nav becomes active or floating
+- A thin bottom rule separates the fixed navigation from the page and darkens on scroll
+- Use a translucent, blurred background on the fixed navigation
 - Downward scroll may hide the nav
 - Upward scroll should reveal it
 
@@ -172,7 +172,7 @@ Homepage and list pages should follow **Notion-like restraint**:
 - Text hierarchy matters more than imagery
 - Lists should feel like a publication index, not a gallery wall
 
-### Essays Index
+### Writing and Study Indexes
 
 - Use a centered content column
 - Keep item density light and readable
@@ -363,7 +363,7 @@ When iterating the site, apply design work in this order:
 | `--color-text` | rgba(48,48,46,0.94) |
 | `--color-text-heading` | rgba(20,20,19,0.99) |
 | `--color-text-secondary` | rgba(94,93,89,0.82) |
-| `--color-text-tertiary` | rgba(94,93,89,0.58) |
+| `--color-text-tertiary` | rgba(94,93,89,0.88) |
 | `--color-text-inverse` | rgba(248,245,237,0.96) |
 | `--color-border` | rgba(94,93,89,0.14) |
 | `--color-border-strong` | rgba(94,93,89,0.22) |
@@ -373,10 +373,10 @@ When iterating the site, apply design work in this order:
 | `--color-code` | rgba(94,93,89,0.08) |
 | `--color-code-block` | #181922 |
 | `--color-code-block-text` | #f6f3ea |
-| `--color-link` | #8f4a38 |
-| `--color-link-hover` | #6f3528 |
-| `--color-link-underline` | rgba(143,74,56,0.28) |
-| `--color-link-underline-hover` | rgba(111,53,40,0.56) |
+| `--color-link` | #17438a |
+| `--color-link-hover` | #0f3066 |
+| `--color-link-underline` | rgba(23,67,138,0.28) |
+| `--color-link-underline-hover` | rgba(15,48,102,0.56) |
 
 ### Spacing (4px grid)
 
@@ -450,11 +450,14 @@ A two-state manual toggle (light ⇄ dark) sits at the end of the top nav. First
 | `--color-text` | `rgba(48,48,46,.94)` | `rgba(237,233,225,.90)` |
 | `--color-text-heading` | `rgba(20,20,19,.99)` | `rgba(247,244,238,.98)` |
 | `--color-text-secondary` | `rgba(94,93,89,.82)` | `rgba(182,176,167,.78)` |
-| `--color-text-tertiary` | `rgba(94,93,89,.58)` | `rgba(182,176,167,.56)` |
+| `--color-text-tertiary` | `rgba(94,93,89,.88)` | `rgba(182,176,167,.76)` |
 | `--color-border` | `rgba(94,93,89,.14)` | `rgba(237,233,225,.12)` |
 | `--color-interactive` | `rgba(20,20,19,.98)` | `rgba(242,238,231,.90)` |
 | `--color-code-block` | `#181922` | `#26221f` |
-| `--color-link` | `#8f4a38` | `#d2937e` |
+| `--color-link` | `#17438a` | `#8eb6e8` |
+| `--color-link-hover` | `#0f3066` | `#adcbf0` |
+| `--color-link-underline` | `rgba(23,67,138,.28)` | `rgba(142,182,232,.34)` |
+| `--color-link-underline-hover` | `rgba(15,48,102,.56)` | `rgba(173,203,240,.58)` |
 | `--color-image-ring` | `rgba(94,93,89,.22)` | `rgba(237,233,225,.12)` |
 
 ### Rules

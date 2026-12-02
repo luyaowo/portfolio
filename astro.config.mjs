@@ -1,4 +1,5 @@
 // @ts-check
+import { readFile, writeFile } from 'node:fs/promises';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
@@ -6,6 +7,33 @@ import react from '@astrojs/react';
 import markdoc from '@astrojs/markdoc';
 import keystatic from '@keystatic/astro';
 import rehypeArticleImages from './src/lib/rehype-article-images.mjs';
+
+/** @returns {import('astro').AstroIntegration} */
+function optionalRedirectSlashes() {
+  /** @type {URL | undefined} */
+  let output;
+  return {
+    name: 'optional-redirect-slashes',
+    hooks: {
+      'astro:config:done': ({ config }) => {
+        if (config.trailingSlash === 'ignore') {
+          output = new URL('./.vercel/output/config.json', config.root);
+        }
+      },
+      'astro:build:done': async () => {
+        if (!output) return;
+        const manifest = JSON.parse(await readFile(output, 'utf8'));
+        // Match Astro's trailingSlash policy in the Vercel adapter's redirect rules.
+        for (const route of manifest.routes) {
+          if (route.status === 301 && route.headers?.Location && route.src?.endsWith('$') && !route.src.endsWith('/?$')) {
+            route.src = `${route.src.slice(0, -1)}/?$`;
+          }
+        }
+        await writeFile(output, JSON.stringify(manifest, null, 2) + '\n');
+      },
+    },
+  };
+}
 
 // https://astro.build/config
 export default defineConfig({
@@ -35,7 +63,7 @@ export default defineConfig({
       include: ['@keystatic/core', '@keystatic/core/ui', '@keystatic/astro/ui'],
     },
   },
-  integrations: [react(), markdoc(), keystatic(), sitemap({
+  integrations: [optionalRedirectSlashes(), react(), markdoc(), keystatic(), sitemap({
     filter: (page) => !/^\/(?:stats|design|admin|api|keystatic|notes|404)(?:\/|$|\.html$)/.test(new URL(page).pathname),
   })],
 });

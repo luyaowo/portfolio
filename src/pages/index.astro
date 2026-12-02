@@ -100,7 +100,7 @@ const sections = [
     </section>
 
     <!-- ==================== 3×2 EDITORIAL INDEX GRID ==================== -->
-    <section id="index-sections" class="index-section" aria-label="内容目录">
+    <section id="index-sections" class="index-section" aria-label="内容目录" tabindex="-1">
       <nav class="index-grid" aria-label="主要内容入口">
         {sections.map((item) => (
           <a href={item.href} class:list={['index-cell', { 'is-featured': item.featured }]}>
@@ -554,15 +554,16 @@ const sections = [
       },
       { threshold: 0.01 }
     ).observe(canvas);
-
-    document.querySelector('.hero-scroll')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      document.getElementById('index-sections')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
   })();
 </script>
 
 <style>
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:has(.home-page)) {
+      scroll-behavior: smooth;
+    }
+  }
+
   @font-face {
     font-family: 'HeroSerif';
     src: url('/fonts/hero-serif.woff2?v=2') format('woff2');
@@ -699,7 +700,11 @@ const sections = [
   .hero-scroll:hover,
   .hero-scroll:focus-visible {
     color: var(--color-link);
-    outline: none;
+  }
+
+  .hero-scroll:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 4px;
   }
 
   .scroll-arrow {

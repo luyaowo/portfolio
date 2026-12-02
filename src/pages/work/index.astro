@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
+import qiejiDesktop from '../../assets/apps/qieji-desktop.jpg';
 
 const projects = (await getCollection('work')).filter((project) => !project.data.draft);
 const filters = [
@@ -16,8 +17,8 @@ const projectCategories = (project: (typeof projects)[number]) => {
   if (project.slug === 'article-2026-01-01') return 'campaign';
   return ({ AI: 'ai', 中后台: 'backend', APP: 'app' } as Record<string, string>)[project.data.type ?? ''] ?? '';
 };
-// 列表顺序：写在这条数组里的 slug 按此顺序排在最前，未列出的按日期从新到旧排在后面
-const WORK_ORDER: string[] = [
+// 列出的项目按此顺序排列，其余项目按日期倒序。
+const WORK_ORDER = [
   'aftersales-agent',
   'yuandan-fuka',
   'article-2025-10-01',
@@ -34,114 +35,91 @@ const sortedProjects = projects.sort((a, b) => {
   }
   return b.data.date.getTime() - a.data.date.getTime();
 });
-const getCover = (cover: { src: string; width?: number; height?: number } | string) =>
-  typeof cover === 'string' ? { src: cover } : cover;
-const padIndex = (i: number) => String(i + 1).padStart(2, '0');
+const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
 ---
 
-<Layout title="产品设计与项目实践 · 路遥知玛丽" description="路遥知玛丽的设计项目与作品集，记录业务梳理、产品方案、交互设计与 AI 应用实践。">
+<Layout title="应用开发与设计作品 · 路遥知玛丽" description="我做的桌面应用，以及参与过的产品设计、交互设计与 AI 应用实践。">
   <div class="work-shell">
-    <section class="work">
-      <header class="work-header">
-        <div class="work-title-row">
-          <h1>Work</h1>
-          <span class="work-hint">建议右上角切换暗色模式查看</span>
-        </div>
-        <p class="intro">
-          一些我参与过的设计与产品实践，<br />
-          关注在复杂约束下如何做出清晰判断。
-        </p>
-        <div class="work-filters" role="group" aria-label="按项目类型筛选">
-          {filters.map(({ id, label }) => (
-            <button
-              type="button"
-              class="work-filter"
-              data-filter={id}
-              aria-pressed={id === 'all' ? 'true' : 'false'}
-              aria-controls="work-results"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <p class="filter-status" role="status" aria-live="polite" aria-atomic="true"></p>
-      </header>
+    <section class="work-column work-overview" aria-labelledby="work-title">
+      <h1 id="work-title">Work</h1>
+      <section class="apps" aria-labelledby="apps-title">
+        <h2 class="section-title" id="apps-title">应用开发</h2>
+        <a class="app-card" href={qiejiWebsite} aria-label="且记官网">
+          <div class="app-image">
+            <Image
+              src={qiejiDesktop}
+              alt="显示器右侧展开了且记任务纸"
+              widths={[160, 320, 480]}
+              sizes="(max-width: 480px) 65px, (max-width: 720px) 83px, 160px"
+              format="webp"
+              loading="eager"
+            />
+          </div>
+          <div class="app-copy">
+            <h3>且记</h3>
+            <p class="app-platform">macOS 桌面应用</p>
+            <p class="app-description">一张放在 Mac 桌边、随手记待办的任务纸。</p>
+          </div>
+          <span class="app-arrow" aria-hidden="true">↗</span>
+        </a>
+      </section>
+    </section>
 
-      <section class="work-list" id="work-results">
-        {sortedProjects.map((project, idx) => {
-          const cover = getCover(project.data.cover);
-          const roles = project.data.metaLeft
-            .split('/')
-            .map((tag) => tag.trim())
-            .filter(Boolean);
-          const num = padIndex(idx);
+    <section class="work-column design-portfolio" aria-labelledby="portfolio-title">
+      <h2 class="section-title" id="portfolio-title">设计作品集</h2>
+      <div class="work-filters" role="group" aria-label="按设计项目类型筛选">
+        {filters.map(({ id, label }) => (
+          <button
+            type="button"
+            class="work-filter"
+            data-filter={id}
+            aria-pressed={id === 'all' ? 'true' : 'false'}
+            aria-controls="work-results"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p class="filter-status" role="status" aria-live="polite" aria-atomic="true"></p>
 
+      <div class="work-list" id="work-results">
+        {sortedProjects.map((project) => {
+          const { cover, metaLeft, summary, title } = project.data;
+          const roles = metaLeft.split('/').map((role) => role.trim()).filter(Boolean);
           return (
             <article class="work-item" id={project.slug} data-categories={projectCategories(project)}>
               <a class="work-card" href={`/work/${project.slug}`}>
-                <header class="item-header">
-                  <div class="item-head-left">
-                    <div class="item-eyebrow">
-                      <span class="item-num">{num}</span>
-                      {project.data.type && (
-                        <>
-                          <span class="meta-sep" aria-hidden="true">/</span>
-                          <span class="item-type">{project.data.type}</span>
-                        </>
-                      )}
-                    </div>
-                    <h2>{project.data.title}</h2>
-                    {roles.length > 0 && <p class="item-roles">{roles.join(' · ')}</p>}
-                  </div>
-
-                  <div class="item-head-right">
-                    {(project.data.period || project.data.status) && (
-                      <div class="item-facts">
-                        {project.data.period && <span>{project.data.period}</span>}
-                        {project.data.period && project.data.status && (
-                          <span class="meta-sep" aria-hidden="true">·</span>
-                        )}
-                        {project.data.status && <span>{project.data.status}</span>}
-                      </div>
-                    )}
-                    <p class="item-summary">{project.data.summary}</p>
-                    <span class="item-cta">
-                      <span>查看详情</span>
-                      <span class="cta-arrow" aria-hidden="true">→</span>
-                    </span>
-                  </div>
-                </header>
-
                 <figure class="item-cover">
-                  {typeof project.data.cover === 'string' ? (
-                    <img src={cover.src} alt={project.data.title} loading="lazy" decoding="async" />
+                  {typeof cover === 'string' ? (
+                    <img src={cover} alt="" loading="lazy" decoding="async" />
                   ) : (
                     <Image
-                      src={project.data.cover}
-                      alt={project.data.title}
-                      widths={[640, 960, 1280, 1600]}
-                      sizes="(max-width: 1028px) calc(100vw - 48px), 980px"
+                      src={cover}
+                      alt=""
+                      widths={[240, 400, 640]}
+                      sizes="(max-width: 480px) 88px, (max-width: 720px) 112px, 216px"
                       format="webp"
-                      quality={88}
                       loading="lazy"
-                      decoding="async"
                     />
                   )}
                 </figure>
+                <div class="item-copy">
+                  <h3>{title}</h3>
+                  {roles.length > 0 && <p class="item-roles">{roles.join(' · ')}</p>}
+                  <p class="item-summary">{summary}</p>
+                </div>
+                <span class="case-arrow" aria-hidden="true">→</span>
               </a>
             </article>
           );
         })}
-      </section>
+      </div>
     </section>
 
-    <aside class="work-toc" aria-label="项目目录">
+    <aside class="work-toc" aria-label="设计项目目录">
       <nav class="work-toc-nav">
-        {sortedProjects.map((project, idx) => (
-          <a class="work-toc-link" href={`#${project.slug}`}>
-            <span class="toc-num">{padIndex(idx)}</span>
-            <span class="toc-label">{project.data.title}</span>
-          </a>
+        {sortedProjects.map((project) => (
+          <a class="work-toc-link" href={`#${project.slug}`}>{project.data.title}</a>
         ))}
       </nav>
     </aside>
@@ -151,8 +129,6 @@ const padIndex = (i: number) => String(i + 1).padStart(2, '0');
 <script is:inline>
   (() => {
     const links = Array.from(document.querySelectorAll('.work-toc-link'));
-    if (!links.length) return;
-
     const items = links
       .map((link) => {
         const id = decodeURIComponent(link.getAttribute('href')?.slice(1) ?? '');
@@ -196,163 +172,96 @@ const padIndex = (i: number) => String(i + 1).padStart(2, '0');
     });
 
     update();
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (ticking) return;
-        ticking = true;
-        window.requestAnimationFrame(update);
-      },
-      { passive: true }
-    );
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }, { passive: true });
   })();
 </script>
 
 <style>
   .work-shell {
     width: 100%;
+    margin: var(--space-40) auto var(--space-120);
   }
 
-  .work {
+  .work-column {
     box-sizing: border-box;
     width: 100%;
     max-width: var(--width-content);
-    margin: var(--space-56) auto var(--space-120);
-    padding: 0 var(--space-24);
+    margin-inline: auto;
+    padding-inline: var(--space-24);
   }
 
-  .work-toc {
-    display: none;
-  }
-
-  .work-toc-link {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-8);
-    padding: 7px 10px;
-    color: var(--color-text-secondary);
-    font-size: var(--text-meta);
-    line-height: var(--leading-meta);
-    text-decoration: none;
-    overflow-wrap: anywhere;
-    transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .toc-num {
-    flex-shrink: 0;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-variant-numeric: tabular-nums;
-    color: color-mix(in srgb, var(--color-text-secondary) 64%, transparent);
-    transition: color 0.2s ease;
-  }
-
-  .toc-label {
-    font-weight: var(--weight-medium);
-  }
-
-  .work-toc-link:hover,
-  .work-toc-link:focus-visible {
+  h1 {
+    margin: 0 0 var(--space-32);
     color: var(--color-text-heading);
-    background: var(--color-hover);
-    outline: none;
-  }
-
-  .work-toc-link.is-active {
-    color: var(--color-text-heading);
-    background: var(--color-hover);
-    box-shadow: inset 2px 0 var(--color-link);
-  }
-
-  .work-toc-link.is-active .toc-num {
-    color: var(--color-link);
-  }
-
-  /* ≥90em (1440px)：居中 980px 画册主栏，右侧挂精简编号目录 */
-  @media (min-width: 90em) {
-    .work-shell {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, var(--width-content)) minmax(0, 1fr);
-      align-items: start;
-    }
-
-    .work {
-      grid-column: 2;
-    }
-
-    .work-toc {
-      display: block;
-      grid-column: 3;
-      justify-self: end;
-      width: 224px;
-      height: 100%;
-      padding-right: var(--space-24);
-      padding-left: var(--space-16);
-      box-sizing: border-box;
-    }
-
-    .work-toc-nav {
-      position: sticky;
-      top: 92px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      max-height: calc(100vh - 116px);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      margin-top: var(--space-56);
-    }
-  }
-
-  /* ==================== HEADER & FILTERS ==================== */
-  .work-header {
-    margin-bottom: var(--space-32);
-  }
-
-  .work-title-row {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: var(--space-12);
-    margin-bottom: var(--space-12);
-  }
-
-  .work-header h1 {
-    color: var(--color-text-heading);
-    font-family: var(--font-heading);
     font-size: var(--text-title-page);
     font-weight: var(--weight-semibold);
-    margin: 0;
   }
 
-  .work-hint {
-    font-size: var(--text-meta);
-    line-height: var(--leading-meta);
-    color: color-mix(in srgb, var(--color-text-secondary) 74%, transparent);
-    letter-spacing: 0.02em;
+  .section-title {
+    margin: 0 0 var(--space-16);
+    color: var(--color-text-heading);
+    font: var(--weight-medium) var(--text-heading-2)/1.35 var(--font-serif);
   }
 
-  /* 切到暗色模式后自动隐藏浅色提示 */
-  :global(:root[data-theme='dark']) .work-hint {
-    display: none;
+  .app-card {
+    display: grid;
+    grid-template-columns: 216px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-24);
+    padding-block: var(--space-16);
+    border-block: var(--divider-subtle);
+    color: inherit;
+    text-decoration: none;
   }
 
-  .intro {
-    margin: 0;
-    font-size: var(--text-intro);
-    line-height: var(--leading-text);
+  .app-image {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    border: var(--divider-subtle);
+    background: #e7e6e1;
+  }
+
+  .app-image img {
+    display: block;
+    width: 74%;
+    height: auto;
+    mask-image: linear-gradient(to bottom, transparent, #000 4%, #000 94%, transparent 96%);
+  }
+
+  .app-platform {
+    margin: var(--space-4) 0 0;
     color: var(--color-text-secondary);
+    font-size: var(--text-meta);
   }
+
+  .app-copy h3 {
+    margin: 0;
+    color: var(--color-text-heading);
+    font: var(--weight-medium) clamp(22px, 2.5vw, 30px)/1.35 var(--font-serif);
+  }
+
+  .app-description {
+    margin: var(--space-4) 0 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-intro);
+    line-height: var(--leading-summary);
+  }
+
+  .design-portfolio { margin-top: var(--space-56); }
 
   .work-filters {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-8);
-    margin-top: var(--space-24);
+    margin: 0 0 var(--space-20);
   }
 
   .work-filter {
-    flex: 0 0 auto;
     min-height: 34px;
     padding: 0 var(--space-12);
     border: var(--divider-subtle);
@@ -362,32 +271,21 @@ const padIndex = (i: number) => String(i + 1).padStart(2, '0');
     font: inherit;
     font-size: var(--text-meta);
     cursor: pointer;
-    transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
   }
 
-  .work-filter:hover {
-    color: var(--color-text-heading);
-    border-color: var(--color-border-strong);
-  }
-
+  .work-filter:hover { border-color: var(--color-border-strong); }
   .work-filter[aria-pressed='true'] {
     border-color: var(--color-link);
     background: var(--color-link);
     color: var(--color-bg);
   }
 
-  .work-filter:active {
-    transform: scale(0.97);
-  }
-
-  .work-filter:focus-visible {
+  .app-card:focus-visible,
+  .work-card:focus-visible,
+  .work-filter:focus-visible,
+  .work-toc-link:focus-visible {
     outline: 2px solid var(--color-link);
-    outline-offset: 2px;
-  }
-
-  .work-item[hidden],
-  .work-toc-link[hidden] {
-    display: none;
+    outline-offset: 3px;
   }
 
   .filter-status {
@@ -401,228 +299,129 @@ const padIndex = (i: number) => String(i + 1).padStart(2, '0');
     white-space: nowrap;
   }
 
-  /* ==================== MONOGRAPH WORK LIST ==================== */
-  .work-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-  }
+  .work-list { border-bottom: var(--divider-subtle); }
 
   .work-item {
-    border-top: var(--divider-strong);
+    border-top: var(--divider-subtle);
     scroll-margin-top: 84px;
-    transition: border-color 0.22s ease;
   }
 
-  .work-item:last-child {
-    border-bottom: var(--divider-subtle);
-  }
-
-  .work-item:hover {
-    border-top-color: var(--color-link);
-  }
+  .work-item[hidden],
+  .work-toc-link[hidden] { display: none; }
 
   .work-card {
-    display: block;
-    padding: var(--space-32) 0 var(--space-56);
+    display: grid;
+    grid-template-columns: minmax(0, 216px) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-24);
+    padding-block: var(--space-16);
     color: inherit;
     text-decoration: none;
   }
 
-  .work-card:focus-visible {
-    outline: 2px solid var(--color-link);
-    outline-offset: 4px;
-  }
-
-  .item-header {
-    display: grid;
-    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-    gap: var(--space-16) var(--space-40);
-    align-items: start;
-    margin-bottom: var(--space-28);
-  }
-
-  .item-head-left,
-  .item-head-right {
-    min-width: 0;
-  }
-
-  .item-eyebrow,
-  .item-facts {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    line-height: var(--leading-meta);
-    letter-spacing: 0.05em;
-    font-variant-numeric: tabular-nums;
-    text-transform: uppercase;
-    color: color-mix(in srgb, var(--color-text-secondary) 74%, transparent);
-  }
-
-  .item-eyebrow {
-    margin-bottom: 10px;
-  }
-
-  .item-num {
-    color: var(--color-link);
-    font-weight: var(--weight-medium);
-  }
-
-  .meta-sep {
-    opacity: 0.55;
-  }
-
-  .item-header h2 {
-    margin: 0;
-    color: var(--color-text-heading);
-    font-family: var(--font-serif);
-    font-size: clamp(24px, 2.5vw, 30px);
-    font-weight: var(--weight-medium);
-    line-height: 1.32;
-    letter-spacing: 0.01em;
-    text-wrap: pretty;
-    transition: color 0.2s ease;
-  }
-
-  .work-card:hover .item-header h2 {
-    color: var(--color-link);
-  }
-
-  .item-roles {
-    margin: 10px 0 0;
-    font-size: var(--text-meta);
-    line-height: var(--leading-meta);
-    letter-spacing: 0.04em;
-    color: color-mix(in srgb, var(--color-text-secondary) 78%, transparent);
-  }
-
-  .item-head-right {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .item-facts {
-    margin-bottom: 10px;
-  }
-
-  .item-summary {
-    margin: 0;
-    color: var(--color-text-secondary);
-    font-size: 15px;
-    line-height: 1.72;
-    text-wrap: pretty;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    overflow: hidden;
-  }
-
-  .item-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: var(--space-12);
-    font-size: var(--text-meta);
-    line-height: var(--leading-meta);
-    letter-spacing: 0.04em;
-    color: color-mix(in srgb, var(--color-link) 86%, var(--color-text-secondary));
-    transition: color 0.2s ease;
-  }
-
-  .cta-arrow {
-    display: inline-block;
-    transition: transform 0.2s ease;
-  }
-
-  .work-card:hover .item-cta {
-    color: var(--color-link);
-  }
-
-  .work-card:hover .cta-arrow {
-    transform: translateX(3px);
-  }
-
-  /* ==================== FRAMED FULL-WIDTH COVER PLATE ==================== */
   .item-cover {
     margin: 0;
-    overflow: hidden;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 0;
+    border: var(--divider-subtle);
     background: var(--color-surface);
-    transition: border-color 0.22s ease;
+    overflow: hidden;
   }
 
   .item-cover img {
+    display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 16 / 9;
     object-fit: cover;
-    display: block;
-    transition: transform 0.4s ease;
   }
 
-  .work-card:hover .item-cover {
-    border-color: color-mix(in srgb, var(--color-link) 48%, var(--color-border-strong));
+  .item-copy h3 {
+    margin: 0;
+    color: var(--color-text-heading);
+    font: var(--weight-medium) clamp(18px, 2.15vw, 25px)/1.35 var(--font-serif);
   }
 
-  .work-card:hover .item-cover img {
-    transform: scale(1.012);
+  .item-roles,
+  .item-summary {
+    margin: var(--space-4) 0 0;
+    color: var(--color-text-secondary);
   }
 
-  /* ==================== RESPONSIVE ==================== */
-  @media (max-width: 900px) {
-    .work {
-      padding: 0 var(--space-20);
+  .item-roles { font-size: var(--text-meta); }
+  .item-summary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: var(--text-intro);
+    line-height: var(--leading-summary);
+  }
+
+  .app-arrow,
+  .case-arrow { color: var(--color-text-secondary); }
+
+  .app-card:hover h3,
+  .app-card:hover .app-arrow,
+  .work-card:hover h3,
+  .work-card:hover .case-arrow { color: var(--color-link); }
+
+  .work-toc { display: none; }
+
+  @media (min-width: 90em) {
+    .work-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, var(--width-content)) minmax(0, 1fr);
+      align-items: start;
     }
 
-    .item-header {
-      grid-template-columns: 1fr;
-      gap: var(--space-12);
-      margin-bottom: var(--space-20);
+    .work-overview { grid-area: 1 / 2; }
+    .design-portfolio { grid-area: 2 / 2; }
+
+    .work-toc {
+      display: block;
+      grid-area: 2 / 3;
+      position: sticky;
+      top: 88px;
+      margin-top: var(--space-56);
+      padding: var(--space-4) var(--space-12);
+    }
+
+    .work-toc-nav { border-left: var(--divider-subtle); }
+
+    .work-toc-link {
+      display: block;
+      padding: 7px 10px;
+      color: var(--color-text-secondary);
+      font-size: var(--text-meta);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    .work-toc-link.is-active {
+      color: var(--color-link);
+      box-shadow: inset 2px 0 var(--color-link);
     }
   }
 
   @media (max-width: 720px) {
-    .work {
-      margin-top: var(--space-28);
-      padding: 0 var(--space-16);
+    .work-shell { margin-top: var(--space-20); }
+    .work-column { padding-inline: var(--space-16); }
+    h1 { margin-bottom: var(--space-24); }
+    .app-card {
+      grid-template-columns: 112px minmax(0, 1fr) auto;
+      gap: var(--space-12);
     }
 
-    .work-header {
-      margin-bottom: var(--space-24);
-    }
-
-    .work-filters {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-      margin-inline: calc(-1 * var(--space-16));
-      padding-inline: var(--space-16);
-    }
-
-    .work-filters::-webkit-scrollbar {
-      display: none;
-    }
-
-    .work-filter {
-      min-height: 38px;
-    }
-
+    .design-portfolio { margin-top: var(--space-40); }
+    .work-filter { min-height: 38px; }
     .work-card {
-      padding: var(--space-24) 0 var(--space-36);
+      grid-template-columns: 112px minmax(0, 1fr) auto;
+      gap: var(--space-12);
     }
+  }
 
-    .item-header h2 {
-      font-size: 23px;
-    }
-
-    .item-summary {
-      font-size: 14px;
-      line-height: 1.68;
-    }
+  @media (max-width: 480px) {
+    .app-card { grid-template-columns: 88px minmax(0, 1fr) auto; }
+    .work-card { grid-template-columns: 88px minmax(0, 1fr) auto; }
+    .item-summary { display: none; }
   }
 </style>

@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { parseFrontmatter } from '@astrojs/markdown-remark';
 import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -39,13 +40,17 @@ async function exists(filePath: string) {
   }
 }
 
-function stripFrontmatter(markdown: string) {
+function splitFrontmatter(markdown: string) {
   const source = markdown.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-  if (!source.startsWith('---\n')) return source.trimStart();
+  if (!source.startsWith('---\n')) return { yaml: '', body: source.trimStart() };
 
-  const closing = source.match(/\n(?:---|\.\.\.)[ \t]*\n/);
-  if (!closing || closing.index === undefined) return source.trimStart();
-  return source.slice(closing.index + closing[0].length).trimStart();
+  const remainder = source.slice(4);
+  const closing = /^(?:---|\.\.\.)[ \t]*(?:\n|$)/m.exec(remainder);
+  if (!closing) return { yaml: '', body: source.trimStart() };
+  return {
+    yaml: remainder.slice(0, closing.index),
+    body: remainder.slice(closing.index + closing[0].length).trimStart(),
+  };
 }
 
 function yamlString(value: string) {
@@ -201,8 +206,24 @@ export const POST: APIRoute = async ({ request }) => {
     return json(409, { error: '这个日期已有图片文件夹，请更换日期或先检查已有内容。' });
   }
 
-  let body = stripFrontmatter(await markdownFile.text());
-  if (collection.folderEntry) body = normaliseFolderImageReferences(body);
+  const { yaml, body: markdownBody } = splitFrontmatter(await markdownFile.text());
+  let metadata: { tags?: unknown; order?: unknown } = {};
+  if (yaml && (collectionName === 'writing' || collectionName === 'study')) {
+    try {
+      metadata = parseFrontmatter(`---\n${yaml}---\n`, { frontmatter: 'preserve' }).frontmatter;
+    } catch {
+      return json(400, { error: 'Markdown 顶部的 YAML 信息无法读取，请检查格式。' });
+    }
+  }
+  const { tags, order } = metadata;
+  if (tags !== undefined && (!Array.isArray(tags) || tags.some((tag) => typeof tag !== 'string'))) {
+    return json(400, { error: 'tags 必须是文本标签列表。' });
+  }
+  if (collectionName === 'study' && order !== undefined && (typeof order !== 'number' || !Number.isFinite(order))) {
+    return json(400, { error: 'Study 的 order 必须是数字。' });
+  }
+
+  let body = collection.folderEntry ? normaliseFolderImageReferences(markdownBody) : markdownBody;
   const usedNames = new Set<string>();
   const imageEntries = imageFiles.map((file, index) => {
     const originalPath = (originalPaths[index] || file.name).replace(/\\/g, '/');
@@ -234,6 +255,8 @@ export const POST: APIRoute = async ({ request }) => {
     `date: ${date}`,
     ...(collectionName !== 'notes' ? [`summary: ${yamlString(summary)}`] : []),
     ...(collectionName !== 'notes' && cover ? [`cover: ${yamlString(cover)}`] : []),
+    ...(tags !== undefined ? [`tags: ${JSON.stringify(tags)}`] : []),
+    ...(collectionName === 'study' && order !== undefined ? [`order: ${order}`] : []),
     ...(collectionName === 'work' ? [
       `metaLeft: ${yamlString(metaLeft)}`,
       `metaRight: ${yamlString(metaRight)}`,

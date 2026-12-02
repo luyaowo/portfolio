@@ -15,9 +15,8 @@ npm run dev
 
 ## 内容与样式
 
-- `src/content/essays`：随笔与长文。
-- `src/content/ai-design`：AI 实践文章。
-- `src/content/design-study`：设计原理与理论思考。
+- `src/content/writing`：AI 研究、造物实践与随笔。
+- `src/content/study`：设计基础、界面组件与工具实践。
 - `src/content/work`：设计项目。
 - `src/content/notes`：私人原稿，不提供公开路由。
 - `src/layouts/Layout.astro`：全站布局与视觉变量。
@@ -30,6 +29,7 @@ npm run dev
 
 ```sh
 npm run build
+node --test scripts/legacy-redirects.test.mjs
 ```
 
 涉及排版时，另检查首页、文章列表、随笔与技术长文在 390px、1280px、1440px 下的效果，包括目录跳转、表格横滑、图片和页面溢出。生产构建输出位于 `dist/`，部署产物位于 `.vercel/output/`。

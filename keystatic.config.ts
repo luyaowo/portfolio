@@ -30,7 +30,8 @@ export default config({
       name: '路遥知玛丽',
     },
     navigation: {
-      内容: ['notes', 'writing', 'study', 'work'],
+      网站内容: ['work', 'writing', 'study'],
+      私人原稿: ['notes'],
     },
   },
   collections: {
@@ -64,7 +65,7 @@ export default config({
     }),
     writing: collection({
       label: 'Writing · 文章',
-      path: 'src/content/writing/*/index',
+      path: 'src/content/writing/*/',
       slugField: 'title',
       format: {
         contentField: 'content',
@@ -109,7 +110,7 @@ export default config({
     }),
     study: collection({
       label: 'Study · 设计研习',
-      path: 'src/content/study/*/index',
+      path: 'src/content/study/*/',
       slugField: 'title',
       format: { contentField: 'content' },
       schema: {
@@ -131,6 +132,10 @@ export default config({
             itemLabel: (props) => props.value,
           },
         ),
+        order: fields.number({
+          label: '手动排序',
+          description: '数字越小越靠前。留空时按日期排序。',
+        }),
         content: fields.markdoc({
           label: '正文',
           extension: 'md',
