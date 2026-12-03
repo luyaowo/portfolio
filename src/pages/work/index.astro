@@ -44,21 +44,21 @@ const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
       <h1 id="work-title">Work</h1>
       <section class="apps" aria-labelledby="apps-title">
         <h2 class="section-title" id="apps-title">应用开发</h2>
-        <a class="app-card" href={qiejiWebsite} aria-label="且记官网">
-          <div class="app-image">
+        <a class="app-card project-card" href={qiejiWebsite} aria-label="且记官网">
+          <figure class="item-cover app-image">
             <Image
               src={qiejiDesktop}
               alt="显示器右侧展开了且记任务纸"
-              widths={[160, 320, 480]}
-              sizes="(max-width: 480px) 65px, (max-width: 720px) 83px, 160px"
+              widths={[176, 230, 360, 480, 720, 960]}
+              sizes="(max-width: 720px) calc(74vw - 60px), (max-width: 960px) 176px, 230px"
               format="webp"
               loading="eager"
             />
-          </div>
-          <div class="app-copy">
+          </figure>
+          <div class="item-copy">
+            <p class="item-roles">macOS 桌面应用</p>
             <h3>且记</h3>
-            <p class="app-platform">macOS 桌面应用</p>
-            <p class="app-description">一张放在 Mac 桌边、随手记待办的任务纸。</p>
+            <p class="item-summary">一张放在 Mac 桌边、随手记待办的任务纸。</p>
           </div>
           <span class="case-arrow" aria-hidden="true">→</span>
         </a>
@@ -88,7 +88,7 @@ const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
           const roles = metaLeft.split('/').map((role) => role.trim()).filter(Boolean);
           return (
             <article class="work-item" id={project.slug} data-categories={projectCategories(project)}>
-              <a class="work-card" href={`/work/${project.slug}`}>
+              <a class="work-card project-card" href={`/work/${project.slug}`}>
                 <figure class="item-cover">
                   {typeof cover === 'string' ? (
                     <img src={cover} alt="" loading="lazy" decoding="async" />
@@ -96,16 +96,16 @@ const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
                     <Image
                       src={cover}
                       alt=""
-                      widths={[240, 400, 640]}
-                      sizes="(max-width: 480px) 88px, (max-width: 720px) 112px, 216px"
+                      widths={[240, 312, 480, 640, 960]}
+                      sizes="(max-width: 720px) calc(100vw - 80px), (max-width: 960px) 240px, 312px"
                       format="webp"
                       loading="lazy"
                     />
                   )}
                 </figure>
                 <div class="item-copy">
-                  <h3>{title}</h3>
                   {roles.length > 0 && <p class="item-roles">{roles.join(' · ')}</p>}
+                  <h3>{title}</h3>
                   <p class="item-summary">{summary}</p>
                 </div>
                 <span class="case-arrow" aria-hidden="true">→</span>
@@ -208,57 +208,18 @@ const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
   }
 
   .app-card {
-    display: grid;
-    grid-template-columns: 216px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-24);
-    padding-block: var(--space-16);
-    border-block: var(--divider-subtle);
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .app-image {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 16 / 9;
-    border: var(--divider-subtle);
-    background: #e7e6e1;
-  }
-
-  .app-image img {
-    display: block;
-    width: 74%;
-    height: auto;
-    mask-image: linear-gradient(to bottom, transparent, #000 4%, #000 94%, transparent 96%);
-  }
-
-  .app-platform {
-    margin: var(--space-4) 0 0;
-    color: var(--color-text-secondary);
-    font-size: var(--text-meta);
-  }
-
-  .app-copy h3 {
-    margin: 0;
-    color: var(--color-text-heading);
-    font: var(--weight-medium) clamp(22px, 2.5vw, 30px)/1.35 var(--font-serif);
-  }
-
-  .app-description {
-    margin: var(--space-4) 0 0;
-    color: var(--color-text-secondary);
-    font-size: var(--text-intro);
-    line-height: var(--leading-summary);
+    border-top: var(--divider-strong);
+    border-bottom: var(--divider-subtle);
   }
 
   .design-portfolio { margin-top: var(--space-56); }
+  .design-portfolio .section-title { scroll-margin-top: 84px; }
 
   .work-filters {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-8);
-    margin: 0 0 var(--space-20);
+    margin: 0 0 var(--space-32);
   }
 
   .work-filter {
@@ -280,8 +241,7 @@ const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
     color: var(--color-bg);
   }
 
-  .app-card:focus-visible,
-  .work-card:focus-visible,
+  .project-card:focus-visible,
   .work-filter:focus-visible,
   .work-toc-link:focus-visible {
     outline: 2px solid var(--color-link);
@@ -302,25 +262,26 @@ const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
   .work-list { border-bottom: var(--divider-subtle); }
 
   .work-item {
-    border-top: var(--divider-subtle);
+    border-top: var(--divider-strong);
     scroll-margin-top: 84px;
   }
 
   .work-item[hidden],
   .work-toc-link[hidden] { display: none; }
 
-  .work-card {
+  .project-card {
     display: grid;
-    grid-template-columns: minmax(0, 216px) minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-24);
-    padding-block: var(--space-16);
+    grid-template-columns: 312px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-32);
+    padding-block: var(--space-28) var(--space-40);
     color: inherit;
     text-decoration: none;
   }
 
   .item-cover {
     margin: 0;
+    aspect-ratio: 16 / 9;
     border: var(--divider-subtle);
     background: var(--color-surface);
     overflow: hidden;
@@ -329,39 +290,55 @@ const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
   .item-cover img {
     display: block;
     width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .app-image {
+    display: grid;
+    place-items: center;
+    background: #e7e6e1;
+  }
+
+  .app-image img {
+    width: 74%;
     height: auto;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
+    mask-image: linear-gradient(to bottom, transparent, #000 4%, #000 94%, transparent 96%);
   }
 
   .item-copy h3 {
     margin: 0;
     color: var(--color-text-heading);
-    font: var(--weight-medium) clamp(18px, 2.15vw, 25px)/1.35 var(--font-serif);
+    font: var(--weight-medium) clamp(22px, 2.35vw, 28px)/var(--leading-heading) var(--font-serif);
+    text-wrap: pretty;
   }
 
   .item-roles,
   .item-summary {
-    margin: var(--space-4) 0 0;
     color: var(--color-text-secondary);
   }
 
-  .item-roles { font-size: var(--text-meta); }
-  .item-summary {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    font-size: var(--text-intro);
-    line-height: var(--leading-summary);
+  .item-roles {
+    margin: 0 0 var(--space-8);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
   }
 
-  .case-arrow { color: var(--color-text-secondary); }
+  .item-summary {
+    max-width: 56ch;
+    margin: var(--space-12) 0 0;
+    font-size: 15px;
+    line-height: var(--leading-text);
+    text-wrap: pretty;
+  }
 
-  .app-card:hover h3,
-  .app-card:hover .case-arrow,
-  .work-card:hover h3,
-  .work-card:hover .case-arrow { color: var(--color-link); }
+  .case-arrow {
+    margin-top: var(--space-28);
+    color: var(--color-text-secondary);
+  }
+
+  .project-card:hover h3,
+  .project-card:hover .case-arrow { color: var(--color-link); }
 
   .work-toc { display: none; }
 
@@ -401,26 +378,32 @@ const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
     }
   }
 
+  @media (max-width: 960px) {
+    .project-card {
+      grid-template-columns: 240px minmax(0, 1fr) auto;
+      gap: var(--space-24);
+      padding-block: var(--space-24) var(--space-32);
+    }
+  }
+
   @media (max-width: 720px) {
     .work-shell { margin-top: var(--space-20); }
     .work-column { padding-inline: var(--space-16); }
     h1 { margin-bottom: var(--space-24); }
-    .app-card {
-      grid-template-columns: 112px minmax(0, 1fr) auto;
-      gap: var(--space-12);
-    }
-
     .design-portfolio { margin-top: var(--space-40); }
+    .work-filters { margin-bottom: var(--space-24); }
     .work-filter { min-height: 38px; }
-    .work-card {
-      grid-template-columns: 112px minmax(0, 1fr) auto;
-      gap: var(--space-12);
+    .project-card {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-16);
+      padding-block: var(--space-24) var(--space-28);
     }
-  }
 
-  @media (max-width: 480px) {
-    .app-card { grid-template-columns: 88px minmax(0, 1fr) auto; }
-    .work-card { grid-template-columns: 88px minmax(0, 1fr) auto; }
-    .item-summary { display: none; }
+    .item-cover { grid-column: 1 / -1; }
+    .item-copy h3 { font-size: var(--text-heading-3); }
+    .item-summary {
+      margin-top: var(--space-8);
+      font-size: var(--text-intro);
+    }
   }
 </style>
