@@ -68,23 +68,69 @@ const sections = [
   <div class="home-page">
     <!-- ==================== FULL-SCREEN RISOGRAPH PRINT + ANIMATED RAIN ==================== -->
     <section class="rain-hero" aria-label="首页主视觉">
-      <picture class="print-stage" aria-hidden="true">
-        <source
-          media="(min-width: 1440px) and (hover: hover) and (pointer: fine)"
-          type="image/webp"
-          srcset="/images/home-rain-print.webp?v=18"
-        />
-        <img
-          src="/images/home-rain-print-compact.jpg"
-          alt=""
-          class="print-art"
-          width="2016"
-          height="960"
-          loading="eager"
-          decoding="async"
-          fetchpriority="high"
-        />
-      </picture>
+      <div class="print-stage" aria-hidden="true">
+        <template id="hero-print">
+          <picture class="print-layer">
+            <source media="(min-width: 1440px) and (hover: hover) and (pointer: fine)" type="image/webp" />
+            <source type="image/webp" />
+            <img alt="" class="print-art" width="2016" height="960" decoding="async" fetchpriority="high" />
+          </picture>
+        </template>
+        <noscript>
+          <picture class="print-layer print-layer--light" data-ready>
+            <source type="image/webp" srcset="/images/home-rain-print-compact.webp" />
+            <img src="/images/home-rain-print-compact.jpg" alt="" class="print-art" width="2016" height="960" />
+          </picture>
+        </noscript>
+      </div>
+      <script is:inline>
+        (() => {
+          const hero = document.currentScript.closest('.rain-hero');
+          const stage = hero.querySelector('.print-stage');
+          const template = stage.querySelector('#hero-print');
+          const root = document.documentElement;
+          const currentTheme = () => root.dataset.theme === 'dark' ? 'dark' : 'light';
+
+          function showArt() {
+            const theme = currentTheme();
+            const existing = stage.querySelector('.print-layer--' + theme);
+            if (existing) {
+              if (existing.hasAttribute('data-ready')) hero.dataset.artTheme = theme;
+              return;
+            }
+
+            const layer = template.content.firstElementChild.cloneNode(true);
+            const [desktop, compact] = layer.querySelectorAll('source');
+            const img = layer.querySelector('img');
+            const path = theme === 'dark' ? '/images/home-rain-night' : '/images/home-rain-print';
+            layer.classList.add('print-layer--' + theme);
+
+            img.addEventListener('load', () => {
+              layer.setAttribute('data-ready', '');
+              if (currentTheme() === theme) hero.dataset.artTheme = theme;
+            });
+            img.addEventListener('error', () => {
+              const failedSource = [desktop, compact].find((source) =>
+                source.srcset && new URL(source.srcset, document.baseURI).href === img.currentSrc
+              );
+              if (failedSource) {
+                failedSource.removeAttribute('srcset');
+                return;
+              }
+              layer.remove();
+              if (hero.dataset.artTheme === theme) delete hero.dataset.artTheme;
+            });
+
+            desktop.srcset = path + (theme === 'light' ? '.webp?v=18' : '.webp');
+            compact.srcset = path + '-compact.webp';
+            img.src = path + '-compact.jpg';
+            stage.append(layer);
+          }
+
+          showArt();
+          new MutationObserver(showArt).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+        })();
+      </script>
 
       <canvas id="rain-overlay" class="rain-canvas" aria-hidden="true"></canvas>
 
@@ -133,24 +179,9 @@ const sections = [
 
 <script is:inline>
   (() => {
-    const imgEl = document.querySelector('.print-art');
-    if (!(imgEl instanceof HTMLImageElement)) return;
-
-    function handleArtError() {
-      const desktopSource = imgEl.parentElement?.querySelector('source');
-      if (desktopSource && imgEl.currentSrc !== imgEl.src) {
-        desktopSource.remove();
-        return;
-      }
-      imgEl.hidden = true;
-    }
-
-    imgEl.addEventListener('error', handleArtError);
-    imgEl.addEventListener('load', () => { imgEl.hidden = false; });
-    if (imgEl.complete && !imgEl.naturalWidth) handleArtError();
-
+    const stage = document.querySelector('.print-stage');
     const canvas = document.getElementById('rain-overlay');
-    if (!(canvas instanceof HTMLCanvasElement)) return;
+    if (!stage || !(canvas instanceof HTMLCanvasElement)) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -187,24 +218,13 @@ const sections = [
     const lerp = (a, b, t) => a + (b - a) * t;
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-    function parseObjPos(val, fallback) {
-      if (!val) return fallback;
-      if (val.endsWith('%')) return parseFloat(val) / 100;
-      if (val === 'left' || val === 'top') return 0;
-      if (val === 'center') return 0.5;
-      if (val === 'right' || val === 'bottom') return 1;
-      return fallback;
-    }
-
     function updateSceneGeometry() {
-      const natW = imgEl.naturalWidth || NAT_W;
-      const natH = imgEl.naturalHeight || NAT_H;
-      const [x, y] = getComputedStyle(imgEl).objectPosition.trim().split(/\s+/);
-      const posX = parseObjPos(x, 0.74);
-      const posY = parseObjPos(y, 0.56);
-      const scale = Math.max(width / natW, height / natH);
-      const drawW = natW * scale;
-      const drawH = natH * scale;
+      const crop = getComputedStyle(stage);
+      const posX = parseFloat(crop.getPropertyValue('--print-x')) / 100;
+      const posY = parseFloat(crop.getPropertyValue('--print-y')) / 100;
+      const scale = Math.max(width / NAT_W, height / NAT_H);
+      const drawW = NAT_W * scale;
+      const drawH = NAT_H * scale;
       const offX = (width - drawW) * posX;
       const offY = (height - drawH) * posY;
 
@@ -539,11 +559,6 @@ const sections = [
       rafId = window.requestAnimationFrame(render);
     }
 
-    imgEl.addEventListener('load', () => {
-      updateSceneGeometry();
-      initParticles();
-    });
-
     resize();
     lastTime = performance.now();
     rafId = window.requestAnimationFrame(render);
@@ -609,10 +624,35 @@ const sections = [
   }
 
   .print-stage {
+    --print-x: 74%;
+    --print-y: 56%;
     position: absolute;
     inset: 0;
     display: block;
     overflow: hidden;
+  }
+
+  .print-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .print-layer--light[data-ready] {
+    opacity: 1;
+    background: #f7f6f2;
+  }
+
+  .print-layer--dark {
+    z-index: 1;
+  }
+
+  .rain-hero[data-art-theme='dark'] .print-layer--dark[data-ready] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .print-layer--dark { transition: opacity 0.34s ease; }
   }
 
   .print-art {
@@ -621,37 +661,32 @@ const sections = [
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 74% 56%;
+    object-position: var(--print-x) var(--print-y);
     display: block;
     user-select: none;
     pointer-events: none;
+  }
+
+  .print-layer--light .print-art {
     /* Multiply integrates the textured Risograph paper grain directly onto --color-bg (#f7f6f2) */
     mix-blend-mode: multiply;
     filter: brightness(1.02) contrast(1.02);
     opacity: 0.98;
   }
 
-  .print-art[hidden] { visibility: hidden; }
-
-  /* Keep the ink darker than the paper in both themes. */
-  :global(:root[data-theme='dark']) .print-art {
-    mix-blend-mode: normal;
-    filter: brightness(0.66) saturate(0.9);
-    opacity: 1;
+  /* Keep the hero legible while the next theme's image loads. */
+  :global(:root[data-theme='dark']) .rain-hero[data-art-theme='light'] {
+    --color-bg: #f7f6f2;
+    --color-text-heading: rgba(20, 20, 19, 0.99);
+    --color-text-secondary: rgba(94, 93, 89, 0.82);
+    --color-link: #17438a;
   }
 
-  :global(:root[data-theme='dark']) .print-stage::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      90deg,
-      rgb(21 24 31 / 0.75),
-      rgb(21 24 31 / 0.66) 46%,
-      rgb(21 24 31 / 0.30) 73%,
-      rgb(21 24 31 / 0.08)
-    );
+  :global(:root:not([data-theme='dark'])) .rain-hero[data-art-theme='dark'] {
+    --color-bg: #1b1917;
+    --color-text-heading: rgba(247, 244, 238, 0.98);
+    --color-text-secondary: rgba(182, 176, 167, 0.78);
+    --color-link: #8eb6e8;
   }
 
   .rain-canvas {
@@ -911,13 +946,13 @@ const sections = [
       min-height: 520px;
     }
 
-    .print-art {
-      object-position: 77% 50%;
-      opacity: 0.9;
+    .print-stage {
+      --print-x: 77%;
+      --print-y: 50%;
     }
 
-    :global(:root[data-theme='dark']) .print-stage::after {
-      content: none;
+    .print-layer--light .print-art {
+      opacity: 0.9;
     }
 
     .rain-hero::after {
