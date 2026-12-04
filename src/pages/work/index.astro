@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
+import GuitarScoreCover from '../../components/GuitarScoreCover.astro';
 import qiejiDesktop from '../../assets/apps/qieji-desktop.jpg';
 
 const projects = (await getCollection('work')).filter((project) => !project.data.draft);
@@ -38,7 +39,7 @@ const sortedProjects = projects.sort((a, b) => {
 const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
 ---
 
-<Layout title="应用开发与设计作品 · 路遥知玛丽" description="我做的桌面应用，以及参与过的产品设计、交互设计与 AI 应用实践。">
+<Layout title="应用开发与设计作品 · 路遥知玛丽" description="我做的个人应用，以及参与过的产品设计、交互设计与 AI 应用实践。">
   <div class="work-shell">
     <section class="work-column work-overview" aria-labelledby="work-title">
       <h1 id="work-title">Work</h1>
@@ -59,6 +60,17 @@ const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
             <p class="item-roles">macOS 桌面应用</p>
             <h3>且记</h3>
             <p class="item-summary">一张放在 Mac 桌边、随手记待办的任务纸。</p>
+          </div>
+          <span class="case-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="app-card project-card" href="/work/guitar-score-folder">
+          <figure class="item-cover score-cover" aria-hidden="true">
+            <GuitarScoreCover thumbnail />
+          </figure>
+          <div class="item-copy">
+            <p class="item-roles">iPad 网页应用</p>
+            <h3>吉他谱夹</h3>
+            <p class="item-summary">把纸质谱、相册截图和 PDF 收进本地电子谱夹，10 秒展开单向连续谱，一键纸墨精印。</p>
           </div>
           <span class="case-arrow" aria-hidden="true">→</span>
         </a>
@@ -209,10 +221,14 @@ const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
 
   .app-card {
     border-top: var(--divider-strong);
+  }
+
+  .app-card:last-child {
     border-bottom: var(--divider-subtle);
   }
 
   .design-portfolio { margin-top: var(--space-56); }
+  .apps .section-title,
   .design-portfolio .section-title { scroll-margin-top: 84px; }
 
   .work-filters {
@@ -294,6 +310,7 @@ const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
     object-fit: contain;
   }
 
+  .score-cover,
   .app-image {
     display: grid;
     place-items: center;

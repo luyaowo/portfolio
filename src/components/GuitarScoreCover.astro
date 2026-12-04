@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets';
+import performance from '../assets/apps/guitar-score-folder/step.png';
+
+const { thumbnail = false, onDark = false } = Astro.props;
+---
+
+<div class:list={['tablet', { thumbnail, 'on-dark': onDark }]}>
+  <div class="display">
+    {thumbnail ? (
+      <Image
+        src={performance}
+        alt="吉他谱夹的演奏界面，谱面停在《小星星》的副歌反复段"
+        widths={[320, 480, 640, 960]}
+        sizes="(max-width: 720px) 60vw, 224px"
+        format="webp"
+        quality={90}
+        loading="eager"
+      />
+    ) : <slot />}
+  </div>
+</div>
+
+<style>
+  .tablet {
+    box-sizing: border-box;
+    padding: clamp(7px, 1.5vw, 11px);
+    border-radius: clamp(14px, 2.2vw, 20px);
+    background: #141413;
+    border: 1px solid #484642;
+    box-shadow:
+      0 0 0 1px rgba(130, 126, 118, 0.42),
+      0 2px 3px rgba(24, 24, 23, 0.16),
+      0 14px 28px -14px rgba(32, 30, 26, 0.46);
+    color-scheme: light;
+  }
+
+  .tablet.on-dark,
+  :global(html[data-theme='dark']) .tablet:not(.thumbnail) {
+    border-color: rgba(237, 233, 225, 0.12);
+    box-shadow: 0 22px 44px -16px rgba(0, 0, 0, 0.68);
+  }
+
+  .thumbnail {
+    width: 57%;
+    margin: auto;
+    padding: 1.9%;
+    border-radius: 7% / 9.2%;
+    border-color: #3c3a36;
+    box-shadow:
+      0 0 0 1px rgba(130, 126, 118, 0.32),
+      0 1px 2px rgba(24, 24, 23, 0.14),
+      0 12px 22px -12px rgba(38, 35, 30, 0.36);
+  }
+
+  .display {
+    overflow: hidden;
+    border-radius: clamp(7px, 1.1vw, 10px);
+    background: #1e1d1a;
+  }
+
+  .thumbnail .display {
+    border-radius: 4.2% / 5.6%;
+  }
+
+  .display :global(img) { display: block; width: 100%; height: auto; }
+</style>
