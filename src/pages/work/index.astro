@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import GuitarScoreCover from '../../components/GuitarScoreCover.astro';
+import PmWorkbenchCover from '../../components/PmWorkbenchCover.astro';
 import qiejiDesktop from '../../assets/apps/qieji-desktop.jpg';
 
 const projects = (await getCollection('work')).filter((project) => !project.data.draft);
@@ -37,6 +38,7 @@ const sortedProjects = projects.sort((a, b) => {
   return b.data.date.getTime() - a.data.date.getTime();
 });
 const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
+const pmWorkbenchWebsite = 'https://luyaowo.github.io/pm-proto-agent/';
 ---
 
 <Layout title="应用开发与设计作品 · 路遥知玛丽" description="我做的个人应用，以及参与过的产品设计、交互设计与 AI 应用实践。">
@@ -71,6 +73,17 @@ const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
             <p class="item-roles">iPad 网页应用</p>
             <h3>吉他谱夹</h3>
             <p class="item-summary">把纸质谱、相册截图和 PDF 收进本地电子谱夹，10 秒展开单向连续谱，一键纸墨精印。</p>
+          </div>
+          <span class="case-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="app-card project-card" href={pmWorkbenchWebsite} aria-label="PM 工作台官网">
+          <figure class="item-cover workbench-cover" aria-hidden="true">
+            <PmWorkbenchCover />
+          </figure>
+          <div class="item-copy">
+            <p class="item-roles">macOS 桌面应用</p>
+            <h3>PM 工作台</h3>
+            <p class="item-summary">原型与 7 章 PRD 实时同源的本地工作台，画板点选批注、防改崩门禁写回，导出单文件断网双击即可评审。</p>
           </div>
           <span class="case-arrow" aria-hidden="true">→</span>
         </a>
@@ -311,6 +324,7 @@ const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
   }
 
   .score-cover,
+  .workbench-cover,
   .app-image {
     display: grid;
     place-items: center;

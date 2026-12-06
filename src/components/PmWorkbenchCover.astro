@@ -1,0 +1,66 @@
+---
+import { Image } from 'astro:assets';
+import workbench from '../assets/apps/pm-workbench/workbench.png';
+---
+
+<div class="window-frame">
+  <div class="window-bar" aria-hidden="true">
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+  </div>
+  <div class="window-screen">
+    <Image
+      src={workbench}
+      alt="PM 工作台桌面界面，多页画板与实时 PRD、批注面板同屏展示"
+      widths={[240, 360, 480, 720, 960]}
+      sizes="(max-width: 720px) calc(74vw - 24px), (max-width: 960px) 178px, 232px"
+      format="webp"
+      quality={92}
+      loading="eager"
+    />
+  </div>
+</div>
+
+<style>
+  .window-frame {
+    box-sizing: border-box;
+    width: 74%;
+    margin: auto;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #14171f;
+    border: 1px solid #2b2f38;
+    box-shadow:
+      0 0 0 1px rgba(130, 126, 118, 0.28),
+      0 1px 2px rgba(24, 24, 23, 0.16),
+      0 12px 24px -12px rgba(32, 30, 26, 0.44);
+  }
+
+  .window-bar {
+    display: flex;
+    align-items: center;
+    gap: 3.5px;
+    height: 11px;
+    padding: 0 7px;
+    background: #161922;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .window-screen {
+    background: #0d1016;
+  }
+
+  .window-screen :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>
