@@ -65,6 +65,21 @@ const sections = [
 ---
 
 <Layout title="路遥知玛丽｜AI 产品工程师 · 设计、影像与写作" description="路遥知玛丽（luyao.studio）的个人网站与作品集，记录 AI 产品实践、应用开发与设计作品，以及摄影、文字和生活中的观察。">
+  <script slot="head" is:inline>
+    (() => {
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      const isDesktop = window.matchMedia('(min-width: 1440px) and (hover: hover) and (pointer: fine)').matches;
+      const base = isDark ? '/images/home-rain-night' : '/images/home-rain-print';
+      const href = isDesktop ? (base + (isDark ? '.webp' : '.webp?v=18')) : (base + '-compact.webp');
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'image';
+      link.type = 'image/webp';
+      link.fetchPriority = 'high';
+      link.href = href;
+      document.head.appendChild(link);
+    })();
+  </script>
   <div class="home-page">
     <!-- ==================== FULL-SCREEN RISOGRAPH PRINT + ANIMATED RAIN ==================== -->
     <section class="rain-hero" aria-label="首页主视觉">
@@ -73,7 +88,7 @@ const sections = [
           <picture class="print-layer">
             <source media="(min-width: 1440px) and (hover: hover) and (pointer: fine)" type="image/webp" />
             <source type="image/webp" />
-            <img alt="" class="print-art" width="2016" height="960" decoding="async" fetchpriority="high" />
+            <img alt="" class="print-art" width="2016" height="960" decoding="sync" fetchpriority="high" />
           </picture>
         </template>
         <noscript>
@@ -91,8 +106,11 @@ const sections = [
           const root = document.documentElement;
           const currentTheme = () => root.dataset.theme === 'dark' ? 'dark' : 'light';
 
-          function showArt() {
+          function showArt(fromToggle) {
             const theme = currentTheme();
+            if (fromToggle) {
+              stage.querySelectorAll('.print-layer[data-instant]').forEach((el) => el.removeAttribute('data-instant'));
+            }
             const existing = stage.querySelector('.print-layer--' + theme);
             if (existing) {
               if (existing.hasAttribute('data-ready')) hero.dataset.artTheme = theme;
@@ -105,10 +123,16 @@ const sections = [
             const path = theme === 'dark' ? '/images/home-rain-night' : '/images/home-rain-print';
             layer.classList.add('print-layer--' + theme);
 
-            img.addEventListener('load', () => {
+            const startedAt = performance.now();
+            function markReady(instant) {
+              if (instant) layer.setAttribute('data-instant', '');
               layer.setAttribute('data-ready', '');
               if (currentTheme() === theme) hero.dataset.artTheme = theme;
-            });
+            }
+
+            img.addEventListener('load', () => {
+              markReady(!fromToggle && performance.now() - startedAt < 80);
+            }, { once: true });
             img.addEventListener('error', () => {
               const failedSource = [desktop, compact].find((source) =>
                 source.srcset && new URL(source.srcset, document.baseURI).href === img.currentSrc
@@ -125,10 +149,13 @@ const sections = [
             compact.srcset = path + '-compact.webp';
             img.src = path + '-compact.jpg';
             stage.append(layer);
+            if (!fromToggle && img.complete && img.naturalWidth > 0) {
+              markReady(true);
+            }
           }
 
-          showArt();
-          new MutationObserver(showArt).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+          showArt(false);
+          new MutationObserver(() => showArt(true)).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
         })();
       </script>
 
@@ -601,7 +628,7 @@ const sections = [
     src: url('/fonts/hero-serif.woff2?v=2') format('woff2');
     font-weight: 400;
     font-style: normal;
-    font-display: swap;
+    font-display: block;
   }
 
   .home-page {
@@ -652,7 +679,8 @@ const sections = [
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .print-layer--dark { transition: opacity 0.34s ease; }
+    .print-layer { transition: opacity 0.34s ease; }
+    .print-layer[data-instant] { transition: none; }
   }
 
   .print-art {

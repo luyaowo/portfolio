@@ -93,6 +93,7 @@ const isCurrent = (href: string) => Astro.url.pathname === href ||
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" type="image/png" href="/avatar.png" />
+		<link rel="preload" href="/fonts/hero-serif.woff2?v=2" as="font" type="font/woff2" crossorigin />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		<meta name="description" content={description} />
@@ -145,6 +146,7 @@ const isCurrent = (href: string) => Astro.url.pathname === href ||
 				});
 			})();
 		</script>
+		<slot name="head" />
 	</head>
 	<body>
 		<header class="site-header">
@@ -270,7 +272,7 @@ const isCurrent = (href: string) => Astro.url.pathname === href ||
 		src: url('/fonts/hero-serif.woff2?v=2') format('woff2');
 		font-weight: 400;
 		font-style: normal;
-		font-display: swap;
+		font-display: block;
 	}
 
 	:global(:root) {
