@@ -1,111 +1,1678 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
 import { privateHeaders, protectStats } from '../lib/server/stats.mjs';
+
 export const prerender = false;
 const denied = protectStats(Astro.request);
 if (denied) return denied;
-for (const [key, value] of Object.entries(privateHeaders)) Astro.response.headers.set(key, value);
+for (const [key, value] of Object.entries(privateHeaders)) {
+  Astro.response.headers.set(key, value);
+}
+
+const [writingEntries, studyEntries, workEntries] = await Promise.all([
+  getCollection('writing'),
+  getCollection('study'),
+  getCollection('work'),
+]);
+
+const pathTitles: Record<string, string> = {
+  '/': '首页',
+  '/work': '应用与作品',
+  '/work/guitar-score-folder': '吉他谱夹',
+  '/writing': '文章',
+  '/study': '设计研习',
+  '/visual': '视觉实验',
+  '/photography': '摄影',
+  '/about': '关于',
+  '/design': '设计规范',
+  '/essays': '随笔',
+  '/ai-design': 'AI 实践',
+  '/design-study': '设计研习',
+};
+
+for (const entry of writingEntries) pathTitles[`/writing/${entry.slug}`] = entry.data.title;
+for (const entry of studyEntries) pathTitles[`/study/${entry.slug}`] = entry.data.title;
+for (const entry of workEntries) pathTitles[`/work/${entry.slug}`] = entry.data.title;
+
+const pathTitlesJson = JSON.stringify(pathTitles).replace(/</g, '\\u003c');
 ---
+
 <Layout title="网站统计 · 路遥知玛丽" privatePage={true}>
-  <section class="stats">
-    <header class="intro">
-      <p class="eyebrow">PRIVATE · LUYAO.STUDIO</p>
-      <h1>来过这里的人</h1>
-      <p class="muted">看看最近的访问，也看看哪些文字被读到了。</p>
-    </header>
-    <div class="toolbar">
-      <div class="ranges" aria-label="统计时间范围">
-        <button data-days="1" aria-pressed="false">今天</button>
-        <button data-days="7" aria-pressed="true">近 7 天</button>
-        <button data-days="30" aria-pressed="false">近 30 天</button>
+  <section class="stats-shell" aria-labelledby="stats-heading">
+    <!-- ==================== UTILITY HEADER ==================== -->
+    <header class="stats-head">
+      <div class="head-copy">
+        <p class="eyebrow" lang="en">PRIVATE LEDGER · LUYAO.STUDIO</p>
+        <h1 id="stats-heading">来过这里的人</h1>
+        <p id="status" class="status-line" role="status" aria-live="polite">正在读取访问数据…</p>
       </div>
-      <button id="refresh" class="refresh">刷新数据 ↻</button>
-    </div>
-    <p id="status" role="status" aria-live="polite">正在读取访问数据…</p>
-    <div id="report" aria-busy="true">
-      <div class="metrics">
-        <article><p>访客数 <span>Visitors</span></p><strong id="visitors">—</strong><small>所选时间内的访客估算</small></article>
-        <article><p>浏览量 <span>Page views</span></p><strong id="pageviews">—</strong><small>页面被浏览的次数</small></article>
-      </div>
-      <article class="panel trend"><div class="panel-heading"><h2>访问的起伏</h2><span>每日浏览量</span></div>
-        <div id="chart"><p class="empty">等待连接统计数据</p></div>
-      </article>
-      <div class="breakdowns">
-        <article class="panel pages"><div class="panel-heading"><h2>被读到的页面</h2><span>浏览量</span></div><ol id="pages"><li class="empty">等待数据</li></ol></article>
-        <div class="side">
-          <article class="panel"><div class="panel-heading"><h2>从哪里来</h2><span>浏览量</span></div><ol id="sources"><li class="empty">等待数据</li></ol></article>
-          <article class="panel"><div class="panel-heading"><h2>用什么浏览</h2><span>浏览量</span></div><ol id="devices"><li class="empty">等待数据</li></ol></article>
+
+      <div class="head-controls">
+        <div class="control-group" role="group" aria-label="统计时间范围">
+          <button type="button" class="seg-btn" data-days="1" aria-pressed="false">今天</button>
+          <button type="button" class="seg-btn" data-days="7" aria-pressed="true">近 7 天</button>
+          <button type="button" class="seg-btn" data-days="30" aria-pressed="false">近 30 天</button>
         </div>
+
+        <div class="control-group" role="group" aria-label="排行排序指标">
+          <button type="button" class="seg-btn" data-metric="pageviews" aria-pressed="true">按浏览量</button>
+          <button type="button" class="seg-btn" data-metric="visitors" aria-pressed="false">按访客数</button>
+        </div>
+
+        <button type="button" id="refresh" class="refresh-btn">刷新 ↻</button>
       </div>
+    </header>
+
+    <div id="report" class="stats-report" aria-busy="true">
+      <!-- ==================== 4-COLUMN KPI LEDGER STRIP ==================== -->
+      <section class="kpi-strip" aria-label="核心指标概览">
+        <article class="kpi-cell">
+          <div class="kpi-top">
+            <span class="kpi-label">访客数</span>
+            <span class="kpi-en" lang="en">Visitors</span>
+          </div>
+          <strong id="kpi-visitors" class="kpi-val">-</strong>
+          <p class="kpi-sub">周期内独立访客估算</p>
+        </article>
+
+        <article class="kpi-cell">
+          <div class="kpi-top">
+            <span class="kpi-label">浏览量</span>
+            <span class="kpi-en" lang="en">Page views</span>
+          </div>
+          <strong id="kpi-pageviews" class="kpi-val">-</strong>
+          <p class="kpi-sub">全站页面累计打开次数</p>
+        </article>
+
+        <article class="kpi-cell">
+          <div class="kpi-top">
+            <span class="kpi-label">人均浏览</span>
+            <span class="kpi-en" lang="en">Views / Visitor</span>
+          </div>
+          <strong id="kpi-depth" class="kpi-val">-</strong>
+          <p class="kpi-sub">平均每位访客阅读页数</p>
+        </article>
+
+        <article class="kpi-cell">
+          <div class="kpi-top">
+            <span class="kpi-label">日均 / 峰值</span>
+            <span class="kpi-en" lang="en">Daily Avg</span>
+          </div>
+          <strong id="kpi-avg" class="kpi-val">-</strong>
+          <p id="kpi-peak" class="kpi-sub">峰值日计算中</p>
+        </article>
+      </section>
+
+      <!-- ==================== DUAL-SERIES INTERACTIVE TREND ==================== -->
+      <section class="ledger-panel trend-panel" aria-labelledby="trend-heading">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <h2 id="trend-heading">访问趋势</h2>
+            <div class="chart-legend" aria-hidden="true">
+              <span class="legend-item"><i class="swatch swatch-pv"></i>浏览量</span>
+              <span class="legend-item"><i class="swatch swatch-uv"></i>访客数</span>
+            </div>
+          </div>
+          <p id="chart-readout" class="chart-readout" aria-live="polite">悬停图表查看单日明细</p>
+        </div>
+
+        <div id="chart" class="chart-stage">
+          <p class="empty-msg">等待连接统计数据</p>
+        </div>
+      </section>
+
+      <!-- ==================== PRIMARY BREAKDOWN: PAGES + SOURCES ==================== -->
+      <section class="primary-grid" aria-label="页面与来源明细">
+        <article class="ledger-panel pages-panel">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <h2>被读到的页面</h2>
+              <span id="pages-count" class="count-tag">0 项</span>
+            </div>
+            <div class="col-headers" aria-hidden="true">
+              <span>浏览</span>
+              <span>访客</span>
+              <span>占比</span>
+            </div>
+          </div>
+          <ol id="pages" class="rank-list">
+            <li class="empty-msg">等待数据</li>
+          </ol>
+        </article>
+
+        <article class="ledger-panel sources-panel">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <h2>访问来源</h2>
+              <span id="sources-count" class="count-tag">0 项</span>
+            </div>
+            <div class="col-headers" aria-hidden="true">
+              <span>浏览</span>
+              <span>访客</span>
+              <span>占比</span>
+            </div>
+          </div>
+          <ol id="sources" class="rank-list">
+            <li class="empty-msg">等待数据</li>
+          </ol>
+        </article>
+      </section>
+
+      <!-- ==================== SECONDARY 4-COLUMN ENVIRONMENT & GEO LEDGER ==================== -->
+      <section class="env-grid" aria-label="地区与终端分布">
+        <article class="ledger-panel">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <h2>国家与地区</h2>
+              <span id="countries-count" class="count-tag">0</span>
+            </div>
+            <div class="col-headers compact" aria-hidden="true">
+              <span>浏览</span>
+              <span>访客</span>
+            </div>
+          </div>
+          <ol id="countries" class="rank-list compact">
+            <li class="empty-msg">等待数据</li>
+          </ol>
+        </article>
+
+        <article class="ledger-panel">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <h2>设备类型</h2>
+              <span id="devices-count" class="count-tag">0</span>
+            </div>
+            <div class="col-headers compact" aria-hidden="true">
+              <span>浏览</span>
+              <span>访客</span>
+            </div>
+          </div>
+          <ol id="devices" class="rank-list compact">
+            <li class="empty-msg">等待数据</li>
+          </ol>
+        </article>
+
+        <article class="ledger-panel">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <h2>操作系统</h2>
+              <span id="os-count" class="count-tag">0</span>
+            </div>
+            <div class="col-headers compact" aria-hidden="true">
+              <span>浏览</span>
+              <span>访客</span>
+            </div>
+          </div>
+          <ol id="os" class="rank-list compact">
+            <li class="empty-msg">等待数据</li>
+          </ol>
+        </article>
+
+        <article class="ledger-panel">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <h2>浏览器</h2>
+              <span id="browsers-count" class="count-tag">0</span>
+            </div>
+            <div class="col-headers compact" aria-hidden="true">
+              <span>浏览</span>
+              <span>访客</span>
+            </div>
+          </div>
+          <ol id="browsers" class="rank-list compact">
+            <li class="empty-msg">等待数据</li>
+          </ol>
+        </article>
+      </section>
+
+      <!-- ==================== FULL DAILY MATRIX (ALL DAYS VISIBLE AT ONCE) ==================== -->
+      <section class="ledger-panel daily-panel" aria-labelledby="daily-heading">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <h2 id="daily-heading">每日明细</h2>
+            <span id="daily-count" class="count-tag">0 天</span>
+          </div>
+          <span class="panel-hint">悬停任意日期可联动上方折线</span>
+        </div>
+        <div id="daily-grid" class="daily-grid">
+          <p class="empty-msg">等待数据</p>
+        </div>
+      </section>
     </div>
-    <footer class="notes"><p>正式网站 · Vercel Web Analytics · 按 UTC 日期统计（北京时间 08:00 换日）</p><p>最多复用 5 分钟内的数据。可查询的历史范围取决于 Vercel 套餐；访客数不等于精确的真实人数。</p><p id="self-status"></p><a href="https://vercel.com/luyaos-projects-fd881a99/portfolio/analytics" target="_blank" rel="noreferrer">在 Vercel 中查看 ↗</a></footer>
+
+    <!-- ==================== FOOTER NOTES & SELF-EXCLUSION CONTROL ==================== -->
+    <footer class="stats-foot">
+      <div class="foot-notes">
+        <p>数据来自正式站 Vercel Web Analytics，按 UTC 自然日统计（北京时间 08:00 换日），服务端缓存最多 5 分钟。</p>
+        <p class="self-row">
+          <span id="self-status"></span>
+          <button type="button" id="toggle-self" class="text-action" hidden>切换</button>
+        </p>
+      </div>
+      <a class="vercel-link" href="https://vercel.com/luyaos-projects-fd881a99/portfolio/analytics" target="_blank" rel="noreferrer">在 Vercel 后台查看 ↗</a>
+    </footer>
   </section>
+
+  <script type="application/json" id="path-titles" set:html={pathTitlesJson}></script>
 </Layout>
+
 <script>
-  const byId = (id: string) => document.getElementById(id)!;
+  type StatRow = { label: string; count: number; pageviews?: number; visitors?: number };
+  type TrendRow = { date: string; pageviews: number; visitors: number };
+  type StatsPayload = {
+    days: number;
+    since: string;
+    until: string;
+    updatedAt: string;
+    summary: { pageviews: number; visitors: number };
+    trend: TrendRow[];
+    pages: StatRow[];
+    sources: StatRow[];
+    devices: StatRow[];
+    countries?: StatRow[];
+    os?: StatRow[];
+    browsers?: StatRow[];
+  };
+
+  const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const numFmt = new Intl.NumberFormat('zh-CN');
+  const pctFmt = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 });
+  const weekdayNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+  let regionNames: Intl.DisplayNames | null = null;
   try {
-    localStorage.setItem('luyao-self', '1');
-    byId('self-status').textContent = '已自动排除当前浏览器的访问统计（更换网络或 IP 依然生效）。';
+    regionNames = new Intl.DisplayNames(['zh-CN'], { type: 'region' });
   } catch {}
-  const number = new Intl.NumberFormat('zh-CN');
+
+  let pathTitles: Record<string, string> = {};
+  try {
+    pathTitles = JSON.parse(byId('path-titles').textContent || '{}');
+  } catch {}
+
+  const deviceLabels: Record<string, string> = {
+    desktop: '电脑',
+    mobile: '手机',
+    tablet: '平板',
+    Others: '其他',
+    other: '其他',
+  };
+
+  const sourceLabels: Record<string, string> = {
+    'mp.weixin.qq.com': '微信公众号',
+    'weixin.qq.com': '微信',
+    'github.com': 'GitHub',
+    'www.google.com': 'Google',
+    'google.com': 'Google',
+    'www.bing.com': 'Bing',
+    'cn.bing.com': 'Bing',
+    'www.baidu.com': '百度',
+    'm.baidu.com': '百度',
+    'xiaohongshu.com': '小红书',
+    'www.xiaohongshu.com': '小红书',
+    'xhslink.com': '小红书',
+    't.co': 'X / Twitter',
+    'x.com': 'X / Twitter',
+    'twitter.com': 'X / Twitter',
+    'luyao.studio': '站内跳转',
+    Others: '其他来源',
+  };
+
+  /* ---------- Owner self-exclusion management ---------- */
+  const SELF_KEY = 'luyao-self';
+  function renderSelfStatus() {
+    const statusEl = byId('self-status');
+    const toggleBtn = byId<HTMLButtonElement>('toggle-self');
+    try {
+      const enabled = localStorage.getItem(SELF_KEY) === '1';
+      statusEl.textContent = enabled
+        ? '当前浏览器已排除统计（更换网络或梯子 IP 依然生效）。'
+        : '当前浏览器未排除统计（刷新正式站会计入流量）。';
+      toggleBtn.textContent = enabled ? '临时恢复本机统计' : '排除本机统计';
+      toggleBtn.hidden = false;
+    } catch {
+      statusEl.textContent = '当前浏览器限制本地存储，无法写入本机排除标记。';
+      toggleBtn.hidden = true;
+    }
+  }
+
+  try {
+    localStorage.setItem(SELF_KEY, '1');
+  } catch {}
+  renderSelfStatus();
+
+  byId('toggle-self').addEventListener('click', () => {
+    try {
+      if (localStorage.getItem(SELF_KEY) === '1') localStorage.removeItem(SELF_KEY);
+      else localStorage.setItem(SELF_KEY, '1');
+    } catch {}
+    renderSelfStatus();
+  });
+
+  /* ---------- State & Helpers ---------- */
   let days = 7;
+  let activeMetric: 'pageviews' | 'visitors' = 'pageviews';
+  let latestData: StatsPayload | null = null;
   let currentRequest = 0;
-  const names: Record<string, string> = { '/': '首页', '/writing': '文章', '/study': '设计研习', '/visual': '视觉实验', '/essays': '随笔', '/work': '设计项目', '/ai-design': 'AI 实践', '/design-study': '设计研习', '/photography': '摄影', '/about': '关于', mobile: '手机', desktop: '电脑', tablet: '平板', Others: '其他' };
-  function list(id: string, rows: { label: string; count: number }[]) {
-    const el = byId(id); el.replaceChildren();
-    if (!rows.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = '这段时间还没有记录'; el.append(li); return; }
-    const sorted = [...rows].sort((a,b) => b.count - a.count);
-    for (const row of sorted) {
+  let activeDayIndex = -1;
+
+  const pvOf = (row: StatRow) => (typeof row.pageviews === 'number' ? row.pageviews : row.count);
+  const uvOf = (row: StatRow) => (typeof row.visitors === 'number' ? row.visitors : 0);
+  const metricVal = (row: StatRow) => (activeMetric === 'visitors' ? uvOf(row) : pvOf(row));
+
+  function formatCountry(code: string): string {
+    if (!code || code === '未知地区') return '未知地区';
+    if (code === 'Others') return '其他地区';
+    if (/^[A-Za-z]{2}$/.test(code) && regionNames) {
+      try {
+        return regionNames.of(code.toUpperCase()) || code;
+      } catch {
+        return code;
+      }
+    }
+    return code;
+  }
+
+  function formatPageLabel(rawPath: string): { title: string; sub: string; href: string | null } {
+    const clean = rawPath.replace(/\/$/, '') || '/';
+    const safePath = /^\/(?!\/)/.test(rawPath) && !/[\\\u0000-\u0020]/.test(rawPath);
+    const title = pathTitles[clean] || pathTitles[rawPath] || rawPath || '未知页面';
+    const sub = title !== rawPath && rawPath !== '/' ? rawPath : rawPath === '/' ? '/' : '';
+    const href = safePath ? new URL(rawPath, 'https://luyao.studio').href : null;
+    return { title, sub, href };
+  }
+
+  function formatDateShort(isoDate: string): string {
+    return isoDate.slice(5);
+  }
+
+  function formatWeekday(isoDate: string): string {
+    const dt = new Date(`${isoDate}T00:00:00Z`);
+    return Number.isNaN(dt.getTime()) ? '' : weekdayNames[dt.getUTCDay()];
+  }
+
+  /* ---------- Ranked List Renderer ---------- */
+  function renderRankList(
+    id: string,
+    countId: string,
+    rows: StatRow[] | undefined,
+    opts: {
+      kind: 'page' | 'source' | 'country' | 'device' | 'os' | 'browser';
+      compact?: boolean;
+      totalForShare: number;
+      emptyNote?: string;
+    },
+  ) {
+    const el = byId(id);
+    const countEl = byId(countId);
+    el.replaceChildren();
+
+    const list = rows ?? [];
+    countEl.textContent = opts.compact ? String(list.length) : `${list.length} 项`;
+
+    if (!list.length) {
       const li = document.createElement('li');
-      const safePath = id === 'pages' && /^\/(?!\/)/.test(row.label) && !/[\\\u0000-\u0020]/.test(row.label);
-      const label = document.createElement(safePath ? 'a' : 'span');
-      label.textContent = names[row.label.replace(/\/$/, '')] || names[row.label] || row.label || '未知页面';
-      if (label instanceof HTMLAnchorElement) { label.href = new URL(row.label, 'https://luyao.studio').href; label.target = '_blank'; label.rel = 'noreferrer'; }
-      const value = document.createElement('b'); value.textContent = number.format(row.count);
-      li.append(label, value); el.append(li);
+      li.className = 'empty-msg';
+      li.textContent = opts.emptyNote || '这段时间还没有记录';
+      el.append(li);
+      return;
     }
+
+    const sorted = [...list].sort((a, b) => metricVal(b) - metricVal(a) || pvOf(b) - pvOf(a));
+    const maxVal = Math.max(1, metricVal(sorted[0]));
+    const denom = Math.max(1, opts.totalForShare || sorted.reduce((acc, r) => acc + metricVal(r), 0));
+
+    sorted.forEach((row, index) => {
+      const li = document.createElement('li');
+      li.className = 'rank-row';
+
+      const bar = document.createElement('span');
+      bar.className = 'rank-bar';
+      const barPct = Math.max(2, (metricVal(row) / maxVal) * 100);
+      bar.style.width = `${barPct.toFixed(1)}%`;
+      bar.setAttribute('aria-hidden', 'true');
+      li.append(bar);
+
+      const left = document.createElement('div');
+      left.className = 'rank-main';
+
+      if (!opts.compact) {
+        const idx = document.createElement('span');
+        idx.className = 'rank-idx';
+        idx.textContent = String(index + 1).padStart(2, '0');
+        left.append(idx);
+      }
+
+      const nameWrap = document.createElement('div');
+      nameWrap.className = 'rank-name-wrap';
+
+      if (opts.kind === 'page') {
+        const info = formatPageLabel(row.label);
+        const primary = document.createElement(info.href ? 'a' : 'span');
+        primary.className = 'rank-title';
+        primary.textContent = info.title;
+        if (primary instanceof HTMLAnchorElement && info.href) {
+          primary.href = info.href;
+          primary.target = '_blank';
+          primary.rel = 'noreferrer';
+        }
+        nameWrap.append(primary);
+        if (info.sub) {
+          const sub = document.createElement('span');
+          sub.className = 'rank-sub';
+          sub.textContent = info.sub;
+          nameWrap.append(sub);
+        }
+      } else {
+        let display = row.label;
+        let subText = '';
+        if (opts.kind === 'source') {
+          if (sourceLabels[row.label]) {
+            display = sourceLabels[row.label];
+            if (display !== row.label && row.label !== 'Others') subText = row.label;
+          }
+        } else if (opts.kind === 'country') {
+          display = formatCountry(row.label);
+          if (display !== row.label && /^[A-Za-z]{2}$/.test(row.label)) subText = row.label.toUpperCase();
+        } else if (opts.kind === 'device') {
+          display = deviceLabels[row.label] || row.label;
+        } else if (row.label === 'Others') {
+          display = '其他';
+        }
+
+        const primary = document.createElement('span');
+        primary.className = 'rank-title';
+        primary.textContent = display;
+        nameWrap.append(primary);
+
+        if (subText && !opts.compact) {
+          const sub = document.createElement('span');
+          sub.className = 'rank-sub';
+          sub.textContent = subText;
+          nameWrap.append(sub);
+        }
+      }
+
+      left.append(nameWrap);
+      li.append(left);
+
+      const nums = document.createElement('div');
+      nums.className = opts.compact ? 'rank-nums compact' : 'rank-nums';
+
+      const pvEl = document.createElement('span');
+      pvEl.className = activeMetric === 'pageviews' ? 'num-val is-primary' : 'num-val';
+      pvEl.textContent = numFmt.format(pvOf(row));
+      nums.append(pvEl);
+
+      const uvEl = document.createElement('span');
+      uvEl.className = activeMetric === 'visitors' ? 'num-val is-primary' : 'num-val';
+      uvEl.textContent = numFmt.format(uvOf(row));
+      nums.append(uvEl);
+
+      if (!opts.compact) {
+        const share = (metricVal(row) / denom) * 100;
+        const pctEl = document.createElement('span');
+        pctEl.className = 'num-pct';
+        pctEl.textContent = `${pctFmt.format(share)}%`;
+        nums.append(pctEl);
+      }
+
+      li.append(nums);
+      el.append(li);
+    });
   }
-  function chart(rows: { date: string; pageviews: number }[]) {
-    const el = byId('chart'); el.replaceChildren();
-    if (!rows.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = '这段时间还没有访问记录'; el.append(p); return; }
+
+  /* ---------- Interactive Dual-Series SVG Chart + Two-Way Sync ---------- */
+  let chartSyncFns: { highlight: (index: number) => void } = { highlight: () => {} };
+
+  function renderTrend(rows: TrendRow[]) {
+    const el = byId('chart');
+    const readout = byId('chart-readout');
+    const dailyGrid = byId('daily-grid');
+    const dailyCount = byId('daily-count');
+
+    el.replaceChildren();
+    dailyGrid.replaceChildren();
+    dailyCount.textContent = `${rows.length} 天`;
+
+    if (!rows.length) {
+      const p = document.createElement('p');
+      p.className = 'empty-msg';
+      p.textContent = '这段时间还没有访问记录';
+      el.append(p);
+      const p2 = document.createElement('p');
+      p2.className = 'empty-msg';
+      p2.textContent = '这段时间还没有每日记录';
+      dailyGrid.append(p2);
+      readout.textContent = '暂无趋势数据';
+      chartSyncFns = { highlight: () => {} };
+      return;
+    }
+
     const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 900 230'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', '每日浏览量趋势，可展开下方数据表查看具体数值');
-    const max = Math.max(1, ...rows.map(r => r.pageviews));
-    for (let i = 0; i <= 3; i++) {
-      const line = document.createElementNS(ns,'line');
-      Object.entries({x1:'40', x2:'880', y1:String(20+i*60),y2:String(20+i*60),stroke:'currentColor',opacity:'.12'}).forEach(([k,v])=>line.setAttribute(k,v)); svg.append(line);
+    const W = 1120;
+    const H = 252;
+    const padL = 44;
+    const padR = 20;
+    const padT = 18;
+    const padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const maxPv = Math.max(1, ...rows.map((r) => r.pageviews), ...rows.map((r) => r.visitors));
+    const niceMax = maxPv <= 4 ? 4 : Math.ceil(maxPv / 4) * 4;
+
+    const xAt = (i: number) => (rows.length === 1 ? padL + plotW / 2 : padL + (i * plotW) / (rows.length - 1));
+    const yAt = (v: number) => padT + plotH - (v / niceMax) * plotH;
+
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', '每日浏览量与访客数双曲线趋势图');
+    svg.classList.add('trend-svg');
+
+    // Gradient fill under pageviews curve
+    const defs = document.createElementNS(ns, 'defs');
+    const grad = document.createElementNS(ns, 'linearGradient');
+    grad.setAttribute('id', 'pv-area-grad');
+    grad.setAttribute('x1', '0');
+    grad.setAttribute('y1', '0');
+    grad.setAttribute('x2', '0');
+    grad.setAttribute('y2', '1');
+    const stop1 = document.createElementNS(ns, 'stop');
+    stop1.setAttribute('offset', '0%');
+    stop1.setAttribute('stop-color', 'var(--color-link)');
+    stop1.setAttribute('stop-opacity', '0.16');
+    const stop2 = document.createElementNS(ns, 'stop');
+    stop2.setAttribute('offset', '100%');
+    stop2.setAttribute('stop-color', 'var(--color-link)');
+    stop2.setAttribute('stop-opacity', '0');
+    grad.append(stop1, stop2);
+    defs.append(grad);
+    svg.append(defs);
+
+    // Horizontal Y-axis gridlines & labels
+    for (let step = 0; step <= 4; step++) {
+      const val = Math.round((niceMax * (4 - step)) / 4);
+      const y = padT + (plotH * step) / 4;
+      const line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', String(padL));
+      line.setAttribute('x2', String(W - padR));
+      line.setAttribute('y1', String(y));
+      line.setAttribute('y2', String(y));
+      line.setAttribute('class', step === 4 ? 'grid-base' : 'grid-line');
+      svg.append(line);
+
+      if (step === 0 || step === 2 || step === 4) {
+        const txt = document.createElementNS(ns, 'text');
+        txt.setAttribute('x', String(padL - 10));
+        txt.setAttribute('y', String(y + 4));
+        txt.setAttribute('text-anchor', 'end');
+        txt.setAttribute('class', 'axis-label');
+        txt.textContent = numFmt.format(val);
+        svg.append(txt);
+      }
     }
-    const points = rows.map((row,i)=>[40+(rows.length===1?420:i*840/(rows.length-1)), 200-row.pageviews/max*180]);
-    const path = document.createElementNS(ns,'polyline');
-    path.setAttribute('points',points.map(p=>p.join(',')).join(' ')); path.setAttribute('fill','none'); path.setAttribute('stroke','currentColor'); path.setAttribute('stroke-width','2.5'); svg.append(path);
-    points.forEach(([x,y],i)=>{ const circle = document.createElementNS(ns,'circle'); circle.setAttribute('cx',String(x)); circle.setAttribute('cy',String(y)); circle.setAttribute('r','4'); circle.setAttribute('fill','currentColor'); const title = document.createElementNS(ns,'title'); title.textContent = `${rows[i].date}：${rows[i].pageviews} 次浏览`; circle.append(title); svg.append(circle); });
+
+    const pvPoints = rows.map((r, i) => [xAt(i), yAt(r.pageviews)] as const);
+    const uvPoints = rows.map((r, i) => [xAt(i), yAt(r.visitors)] as const);
+
+    // Area path
+    if (rows.length > 1) {
+      const areaD = [
+        `M ${pvPoints[0][0].toFixed(1)} ${(padT + plotH).toFixed(1)}`,
+        ...pvPoints.map(([x, y]) => `L ${x.toFixed(1)} ${y.toFixed(1)}`),
+        `L ${pvPoints[pvPoints.length - 1][0].toFixed(1)} ${(padT + plotH).toFixed(1)}`,
+        'Z',
+      ].join(' ');
+      const area = document.createElementNS(ns, 'path');
+      area.setAttribute('d', areaD);
+      area.setAttribute('fill', 'url(#pv-area-grad)');
+      svg.append(area);
+    }
+
+    // Visitors dashed polyline
+    if (rows.length > 1) {
+      const uvLine = document.createElementNS(ns, 'polyline');
+      uvLine.setAttribute('points', uvPoints.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' '));
+      uvLine.setAttribute('class', 'series-uv');
+      svg.append(uvLine);
+
+      const pvLine = document.createElementNS(ns, 'polyline');
+      pvLine.setAttribute('points', pvPoints.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' '));
+      pvLine.setAttribute('class', 'series-pv');
+      svg.append(pvLine);
+    }
+
+    // Active crosshair & indicator circles
+    const guide = document.createElementNS(ns, 'line');
+    guide.setAttribute('y1', String(padT));
+    guide.setAttribute('y2', String(padT + plotH));
+    guide.setAttribute('class', 'scrub-guide');
+    svg.append(guide);
+
+    // Static small dots
+    const pvDots: SVGCircleElement[] = [];
+    const uvDots: SVGCircleElement[] = [];
+    rows.forEach((row, i) => {
+      const uvDot = document.createElementNS(ns, 'circle');
+      uvDot.setAttribute('cx', uvPoints[i][0].toFixed(1));
+      uvDot.setAttribute('cy', uvPoints[i][1].toFixed(1));
+      uvDot.setAttribute('r', rows.length > 16 ? '2.4' : '3.2');
+      uvDot.setAttribute('class', 'dot-uv');
+      svg.append(uvDot);
+      uvDots.push(uvDot);
+
+      const pvDot = document.createElementNS(ns, 'circle');
+      pvDot.setAttribute('cx', pvPoints[i][0].toFixed(1));
+      pvDot.setAttribute('cy', pvPoints[i][1].toFixed(1));
+      pvDot.setAttribute('r', rows.length > 16 ? '2.8' : '3.8');
+      pvDot.setAttribute('class', 'dot-pv');
+      svg.append(pvDot);
+      pvDots.push(pvDot);
+    });
+
+    // X-axis date ticks (up to 7 evenly spaced labels, always including first and last)
+    const tickIndices = new Set<number>([0, rows.length - 1]);
+    const tickCount = Math.min(rows.length, 6);
+    if (tickCount > 2) {
+      for (let t = 1; t < tickCount - 1; t++) {
+        tickIndices.add(Math.round((t * (rows.length - 1)) / (tickCount - 1)));
+      }
+    }
+    [...tickIndices].sort((a, b) => a - b).forEach((i) => {
+      const txt = document.createElementNS(ns, 'text');
+      txt.setAttribute('x', xAt(i).toFixed(1));
+      txt.setAttribute('y', String(H - 8));
+      txt.setAttribute(
+        'text-anchor',
+        i === 0 ? 'start' : i === rows.length - 1 ? 'end' : 'middle',
+      );
+      txt.setAttribute('class', 'axis-label');
+      txt.textContent = formatDateShort(rows[i].date);
+      svg.append(txt);
+    });
+
+    // Invisible interactive hit columns for smooth pointer & keyboard scrubbing
+    const hitSlotW = rows.length === 1 ? plotW : plotW / (rows.length - 1);
+    const dayCards: HTMLElement[] = [];
+
+    let peakIdx = 0;
+    rows.forEach((r, i) => {
+      if (r.pageviews > rows[peakIdx].pageviews) peakIdx = i;
+    });
+
+    function highlight(index: number) {
+      if (index < 0 || index >= rows.length) return;
+      activeDayIndex = index;
+      const row = rows[index];
+      const x = xAt(index);
+      guide.setAttribute('x1', x.toFixed(1));
+      guide.setAttribute('x2', x.toFixed(1));
+      guide.classList.add('is-visible');
+
+      pvDots.forEach((d, i) => d.classList.toggle('is-active', i === index));
+      uvDots.forEach((d, i) => d.classList.toggle('is-active', i === index));
+      dayCards.forEach((c, i) => c.classList.toggle('is-active', i === index));
+
+      const wk = formatWeekday(row.date);
+      readout.textContent = `${row.date} (${wk}) · 浏览 ${numFmt.format(row.pageviews)} · 访客 ${numFmt.format(row.visitors)}`;
+    }
+
+    rows.forEach((row, i) => {
+      const rect = document.createElementNS(ns, 'rect');
+      const cx = xAt(i);
+      const x0 = Math.max(padL, cx - hitSlotW / 2);
+      const x1 = Math.min(W - padR, cx + hitSlotW / 2);
+      rect.setAttribute('x', x0.toFixed(1));
+      rect.setAttribute('y', String(padT));
+      rect.setAttribute('width', Math.max(8, x1 - x0).toFixed(1));
+      rect.setAttribute('height', String(plotH));
+      rect.setAttribute('class', 'hit-col');
+      rect.setAttribute('tabindex', '0');
+      rect.setAttribute('role', 'button');
+      rect.setAttribute('aria-label', `${row.date}：浏览 ${row.pageviews} 次，访客 ${row.visitors} 人`);
+      rect.addEventListener('pointerenter', () => highlight(i));
+      rect.addEventListener('focus', () => highlight(i));
+      svg.append(rect);
+    });
+
     el.append(svg);
-    const dates = document.createElement('p'); dates.className='dates'; const first = document.createElement('span'); first.textContent=rows[0].date; const last=document.createElement('span'); last.textContent=rows.at(-1)!.date; dates.append(first,last); el.append(dates);
-    const details = document.createElement('details'); const summary=document.createElement('summary'); summary.textContent='查看每日数字'; details.append(summary);
-    const table = document.createElement('table');
-    for (const row of rows) { const tr=document.createElement('tr'); const th=document.createElement('th'); th.scope='row'; th.textContent=row.date; const td=document.createElement('td'); td.textContent=`${number.format(row.pageviews)} 次浏览`; tr.append(th,td); table.append(tr); } details.append(table); el.append(details);
+
+    // Build full daily matrix (newest first? No, chronological left-to-right matches the chart!)
+    const peakPv = Math.max(1, rows[peakIdx].pageviews);
+    rows.forEach((row, i) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'day-cell';
+      if (i === peakIdx && row.pageviews > 0) card.classList.add('is-peak');
+      if (row.pageviews === 0 && row.visitors === 0) card.classList.add('is-zero');
+
+      const top = document.createElement('div');
+      top.className = 'day-top';
+      const dateSpan = document.createElement('span');
+      dateSpan.className = 'day-date';
+      dateSpan.textContent = formatDateShort(row.date);
+      const wkSpan = document.createElement('span');
+      wkSpan.className = 'day-wk';
+      wkSpan.textContent = i === peakIdx && row.pageviews > 0 ? '峰值' : formatWeekday(row.date);
+      top.append(dateSpan, wkSpan);
+
+      const nums = document.createElement('div');
+      nums.className = 'day-nums';
+      const pv = document.createElement('strong');
+      pv.textContent = `${numFmt.format(row.pageviews)}`;
+      const uv = document.createElement('span');
+      uv.textContent = `${numFmt.format(row.visitors)} 人`;
+      nums.append(pv, uv);
+
+      const barWrap = document.createElement('div');
+      barWrap.className = 'day-bar-track';
+      barWrap.setAttribute('aria-hidden', 'true');
+      const barFill = document.createElement('span');
+      barFill.className = 'day-bar-fill';
+      barFill.style.width = `${row.pageviews > 0 ? Math.max(4, (row.pageviews / peakPv) * 100) : 0}%`;
+      barWrap.append(barFill);
+
+      card.append(top, nums, barWrap);
+      card.addEventListener('pointerenter', () => highlight(i));
+      card.addEventListener('focus', () => highlight(i));
+      card.addEventListener('click', () => highlight(i));
+      dailyGrid.append(card);
+      dayCards.push(card);
+    });
+
+    chartSyncFns = { highlight };
+    highlight(peakIdx);
   }
+
+  function setKpiWithUnit(id: string, value: string, unit: string) {
+    const el = byId(id);
+    el.replaceChildren(document.createTextNode(value));
+    if (unit) {
+      const span = document.createElement('span');
+      span.className = 'kpi-unit';
+      span.textContent = unit;
+      el.append(span);
+    }
+  }
+
+  /* ---------- Full Dashboard Render ---------- */
+  function renderAll(data: StatsPayload) {
+    const pv = data.summary.pageviews;
+    const uv = data.summary.visitors;
+    byId('kpi-visitors').textContent = numFmt.format(uv);
+    byId('kpi-pageviews').textContent = numFmt.format(pv);
+    if (uv > 0) setKpiWithUnit('kpi-depth', (pv / uv).toFixed(2), '页');
+    else byId('kpi-depth').textContent = '-';
+
+    const dayCount = Math.max(1, data.trend.length || data.days);
+    const avg = pv / dayCount;
+    setKpiWithUnit('kpi-avg', avg >= 10 ? String(Math.round(avg)) : avg.toFixed(1), '次/日');
+
+    if (data.trend.length) {
+      const peak = data.trend.reduce((best, r) => (r.pageviews > best.pageviews ? r : best), data.trend[0]);
+      byId('kpi-peak').textContent = peak.pageviews > 0
+        ? `峰值 ${formatDateShort(peak.date)} · ${numFmt.format(peak.pageviews)} 浏览 / ${numFmt.format(peak.visitors)} 访客`
+        : '周期内暂无访问峰值';
+    } else {
+      byId('kpi-peak').textContent = '暂无每日数据';
+    }
+
+    renderTrend(data.trend);
+
+    const shareBase = activeMetric === 'visitors' ? uv : pv;
+    renderRankList('pages', 'pages-count', data.pages, {
+      kind: 'page',
+      totalForShare: shareBase,
+    });
+    renderRankList('sources', 'sources-count', data.sources, {
+      kind: 'source',
+      totalForShare: shareBase,
+    });
+    renderRankList('countries', 'countries-count', data.countries, {
+      kind: 'country',
+      compact: true,
+      totalForShare: shareBase,
+      emptyNote: '暂无地区数据或套餐未开放',
+    });
+    renderRankList('devices', 'devices-count', data.devices, {
+      kind: 'device',
+      compact: true,
+      totalForShare: shareBase,
+    });
+    renderRankList('os', 'os-count', data.os, {
+      kind: 'os',
+      compact: true,
+      totalForShare: shareBase,
+      emptyNote: '暂无系统数据或套餐未开放',
+    });
+    renderRankList('browsers', 'browsers-count', data.browsers, {
+      kind: 'browser',
+      compact: true,
+      totalForShare: shareBase,
+      emptyNote: '暂无浏览器数据或套餐未开放',
+    });
+  }
+
+  /* ---------- Data Fetching ---------- */
   async function load() {
     const version = ++currentRequest;
-    byId('report').setAttribute('aria-busy','true'); byId('status').textContent='正在读取访问数据…';
-    byId('visitors').textContent='—'; byId('pageviews').textContent='—';
-    for (const id of ['chart','pages','sources','devices']) byId(id).replaceChildren();
+    const report = byId('report');
+    const status = byId('status');
+    report.setAttribute('aria-busy', 'true');
+    status.textContent = '正在读取访问数据…';
+
     try {
-      const response=await fetch(`/api/stats?days=${days}`, {cache:'no-store',signal:AbortSignal.timeout(20_000)});
-      if (response.status===401) throw new Error('登录已失效，请重新打开本页登录。');
-      const body=await response.json();
+      const response = await fetch(`/api/stats?days=${days}`, {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(20_000),
+      });
+      if (response.status === 401) throw new Error('登录已失效，请重新打开本页登录。');
+      const body = await response.json();
       if (!response.ok) throw new Error(body.message || '暂时无法读取统计，请稍后重试。');
-      if (version!==currentRequest) return;
-      byId('visitors').textContent=number.format(body.summary.visitors); byId('pageviews').textContent=number.format(body.summary.pageviews);
-      chart(body.trend); list('pages',body.pages); list('sources',body.sources); list('devices',body.devices);
-      byId('status').textContent=`${body.since.slice(0,10)} — ${body.until.slice(0,10)} · 更新于 ${new Date(body.updatedAt).toLocaleString('zh-CN')}`;
-    } catch(error) { if(version===currentRequest) byId('status').textContent=error instanceof Error ? error.message : '连接失败，请稍后重试。'; }
-    finally { if(version===currentRequest) byId('report').setAttribute('aria-busy','false'); }
+      if (version !== currentRequest) return;
+
+      latestData = body as StatsPayload;
+      renderAll(latestData);
+      status.textContent = `${latestData.since.slice(0, 10)} 至 ${latestData.until.slice(0, 10)} · 更新于 ${new Date(latestData.updatedAt).toLocaleString('zh-CN')}`;
+    } catch (error) {
+      if (version === currentRequest) {
+        status.textContent = error instanceof Error ? error.message : '连接失败，请稍后重试。';
+      }
+    } finally {
+      if (version === currentRequest) report.setAttribute('aria-busy', 'false');
+    }
   }
-  document.querySelectorAll<HTMLButtonElement>('[data-days]').forEach(button=>button.addEventListener('click',()=>{ days=Number(button.dataset.days); document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',String(b===button))); load(); }));
-  byId('refresh').addEventListener('click',load);
+
+  document.querySelectorAll<HTMLButtonElement>('[data-days]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      days = Number(btn.dataset.days);
+      document.querySelectorAll<HTMLButtonElement>('[data-days]').forEach((other) => {
+        other.setAttribute('aria-pressed', String(other === btn));
+      });
+      load();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-metric]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeMetric = btn.dataset.metric === 'visitors' ? 'visitors' : 'pageviews';
+      document.querySelectorAll<HTMLButtonElement>('[data-metric]').forEach((other) => {
+        other.setAttribute('aria-pressed', String(other === btn));
+      });
+      if (latestData) {
+        const shareBase = activeMetric === 'visitors' ? latestData.summary.visitors : latestData.summary.pageviews;
+        renderRankList('pages', 'pages-count', latestData.pages, { kind: 'page', totalForShare: shareBase });
+        renderRankList('sources', 'sources-count', latestData.sources, { kind: 'source', totalForShare: shareBase });
+        renderRankList('countries', 'countries-count', latestData.countries, {
+          kind: 'country',
+          compact: true,
+          totalForShare: shareBase,
+          emptyNote: '暂无地区数据或套餐未开放',
+        });
+        renderRankList('devices', 'devices-count', latestData.devices, { kind: 'device', compact: true, totalForShare: shareBase });
+        renderRankList('os', 'os-count', latestData.os, {
+          kind: 'os',
+          compact: true,
+          totalForShare: shareBase,
+          emptyNote: '暂无系统数据或套餐未开放',
+        });
+        renderRankList('browsers', 'browsers-count', latestData.browsers, {
+          kind: 'browser',
+          compact: true,
+          totalForShare: shareBase,
+          emptyNote: '暂无浏览器数据或套餐未开放',
+        });
+      }
+    });
+  });
+
+  byId('refresh').addEventListener('click', load);
   load();
 </script>
+
 <style>
-  .stats{max-width:var(--width-content);margin:var(--space-48) auto 0}.intro{margin-bottom:var(--space-48)}.eyebrow{font-size:var(--text-caption);letter-spacing:.16em;color:var(--color-text-secondary)}h1{font-size:var(--text-title-page);font-weight:var(--weight-medium);margin:var(--space-16) 0}.muted,.notes,#status{color:var(--color-text-secondary);font-size:var(--text-intro)}.toolbar,.ranges,.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8)}button{font:inherit;font-size:var(--text-intro);cursor:pointer;background:transparent;border:1px solid var(--color-border);padding:var(--space-8) var(--space-16);border-radius:8px;color:var(--color-text)}button[aria-pressed=true]{background:var(--color-text);color:var(--color-bg)}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:4px}#status{min-height:2em;margin:var(--space-24) 0}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-24);margin-bottom:var(--space-24)}.metrics article,.panel{border:1px solid var(--color-border);border-radius:12px;padding:var(--space-24);background:var(--color-surface)}.metrics p{margin:0;font-size:var(--text-summary)}.metrics span{font-size:var(--text-caption);color:var(--color-text-secondary);margin-left:var(--space-8)}.metrics strong{display:block;font-size:clamp(40px,7vw,64px);font-weight:var(--weight-medium);font-variant-numeric:tabular-nums;line-height:1.6}.metrics small{font-size:var(--text-caption);color:var(--color-text-secondary)}h2{font-size:var(--text-summary);font-weight:var(--weight-medium);margin:0}.panel-heading>span{font-size:var(--text-caption);color:var(--color-text-secondary)}.trend{margin-bottom:var(--space-24)}#chart{min-height:180px;padding-top:var(--space-24)}#chart :global(svg){width:100%;height:auto;color:var(--color-text-secondary)}#chart :global(.dates){display:flex;justify-content:space-between;font-size:var(--text-caption);color:var(--color-text-secondary)}#chart :global(details){font-size:var(--text-caption);margin-top:var(--space-16)}#chart :global(summary){cursor:pointer}#chart :global(table){width:100%;text-align:left;margin-top:var(--space-16)}#chart :global(th){font-weight:var(--weight-normal)}.breakdowns{display:grid;grid-template-columns:1.2fr 1fr;gap:var(--space-24)}.side{display:grid;gap:var(--space-24)}ol{list-style:none;padding:0;margin:var(--space-20) 0 0;max-height:420px;overflow:auto}ol :global(li){display:flex;justify-content:space-between;gap:var(--space-16);padding:var(--space-12) 0;border-bottom:1px solid var(--color-border);font-size:var(--text-intro)}ol :global(a),ol :global(span){overflow-wrap:anywhere;min-width:0;color:inherit}ol :global(b){font-weight:var(--weight-medium);font-variant-numeric:tabular-nums;flex-shrink:0}.stats :global(.empty){color:var(--color-text-secondary);font-size:var(--text-intro)}.notes{margin-top:var(--space-32);line-height:1.8}.notes p{margin:var(--space-4) 0}.notes a{color:inherit;display:inline-block;margin-top:var(--space-12)}[aria-busy=true]{opacity:.55}@media(max-width:720px){.stats{margin-top:var(--space-24)}.intro{margin-bottom:var(--space-32)}.breakdowns{grid-template-columns:1fr}.metrics{gap:var(--space-12)}.metrics article,.panel{padding:var(--space-16)}.metrics span{display:block;margin:var(--space-4) 0 0}.toolbar{flex-wrap:wrap;gap:var(--space-12)}button{padding:var(--space-8) var(--space-12)}}
+  .stats-shell {
+    --ink-accent: var(--color-link);
+    --ink-bar: color-mix(in srgb, var(--color-link) 9%, transparent);
+    --ink-bar-hover: color-mix(in srgb, var(--color-link) 14%, transparent);
+    --ink-chip: color-mix(in srgb, var(--color-link) 10%, transparent);
+    --r-sm: 4px;
+    --r-md: 8px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1200px;
+    margin: var(--space-32) auto var(--space-72);
+    padding-inline: var(--space-8);
+  }
+
+  /* ==================== UTILITY HEADER ==================== */
+  .stats-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-20) var(--space-24);
+    padding-bottom: var(--space-24);
+    border-bottom: var(--divider-strong);
+  }
+
+  .eyebrow {
+    margin: 0 0 var(--space-8);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--color-text-secondary);
+  }
+
+  h1 {
+    margin: 0;
+    color: var(--color-text-heading);
+    font: var(--weight-medium) clamp(26px, 3.2vw, 34px)/1.22 var(--font-serif);
+  }
+
+  .status-line {
+    margin: var(--space-8) 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-secondary);
+  }
+
+  .head-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-12);
+  }
+
+  .control-group {
+    display: inline-flex;
+    padding: 3px;
+    border: var(--divider-subtle);
+    border-radius: var(--r-md);
+    background: var(--color-surface);
+  }
+
+  .seg-btn,
+  .refresh-btn {
+    min-height: 34px;
+    padding: 0 var(--space-12);
+    border: 0;
+    border-radius: calc(var(--r-md) - 2px);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: var(--text-meta);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 140ms ease, color 140ms ease, transform 110ms ease;
+  }
+
+  .seg-btn:active,
+  .refresh-btn:active {
+    transform: scale(0.97);
+  }
+
+  .seg-btn[aria-pressed='true'] {
+    background: var(--color-text-heading);
+    color: var(--color-bg);
+    font-weight: var(--weight-medium);
+  }
+
+  .refresh-btn {
+    min-height: 40px;
+    padding: 0 var(--space-16);
+    border: var(--divider-subtle);
+    border-radius: var(--r-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  @media (hover: hover) {
+    .seg-btn:not([aria-pressed='true']):hover {
+      color: var(--color-text-heading);
+      background: var(--color-hover);
+    }
+    .refresh-btn:hover {
+      border-color: var(--color-border-strong);
+      color: var(--color-link);
+    }
+  }
+
+  .seg-btn:focus-visible,
+  .refresh-btn:focus-visible,
+  .text-action:focus-visible,
+  .vercel-link:focus-visible,
+  .day-cell:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+
+  .stats-report {
+    transition: opacity 180ms ease;
+  }
+
+  .stats-report[aria-busy='true'] {
+    opacity: 0.56;
+  }
+
+  /* ==================== 4-COLUMN KPI LEDGER STRIP ==================== */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: var(--divider-strong);
+    background: var(--color-surface);
+  }
+
+  .kpi-cell {
+    padding: var(--space-24) var(--space-24) var(--space-20);
+    border-right: var(--divider-subtle);
+  }
+
+  .kpi-cell:last-child {
+    border-right: 0;
+  }
+
+  .kpi-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+
+  .kpi-label {
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    color: var(--color-text);
+  }
+
+  .kpi-en {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--color-text-secondary);
+  }
+
+  .kpi-val {
+    display: block;
+    margin: var(--space-12) 0 var(--space-8);
+    color: var(--color-text-heading);
+    font-family: var(--font-heading);
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .kpi-val :global(.kpi-unit) {
+    margin-left: 5px;
+    font-size: 0.44em;
+    font-weight: var(--weight-normal);
+    letter-spacing: 0;
+    color: var(--color-text-secondary);
+  }
+
+  .kpi-sub {
+    margin: 0;
+    font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-secondary);
+    line-height: 1.45;
+  }
+
+  /* ==================== LEDGER PANELS ==================== */
+  .ledger-panel {
+    margin-top: var(--space-28);
+    padding: var(--space-20) var(--space-24) var(--space-24);
+    border-top: var(--divider-strong);
+    border-bottom: var(--divider-subtle);
+    background: var(--color-surface);
+  }
+
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-12);
+    padding-bottom: var(--space-16);
+    border-bottom: var(--divider-subtle);
+  }
+
+  .panel-title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-12);
+  }
+
+  h2 {
+    margin: 0;
+    color: var(--color-text-heading);
+    font: var(--weight-medium) 17px/1.3 var(--font-serif);
+  }
+
+  .count-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-secondary);
+  }
+
+  .panel-hint {
+    font-size: var(--text-caption);
+    color: var(--color-text-secondary);
+  }
+
+  /* ==================== INTERACTIVE DUAL-SERIES TREND ==================== */
+  .chart-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-16);
+    font-size: var(--text-caption);
+    color: var(--color-text-secondary);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .swatch {
+    display: inline-block;
+    width: 14px;
+    height: 2px;
+  }
+
+  .swatch-pv {
+    background: var(--ink-accent);
+  }
+
+  .swatch-uv {
+    border-top: 2px dashed var(--color-text-secondary);
+    height: 0;
+  }
+
+  .chart-readout {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-link);
+  }
+
+  .chart-stage {
+    padding-top: var(--space-16);
+    min-height: 220px;
+  }
+
+  .chart-stage :global(.trend-svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .chart-stage :global(.grid-line) {
+    stroke: var(--color-border);
+    stroke-width: 1;
+    stroke-dasharray: 2 4;
+  }
+
+  .chart-stage :global(.grid-base) {
+    stroke: var(--color-border-strong);
+    stroke-width: 1;
+  }
+
+  .chart-stage :global(.axis-label) {
+    fill: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-stage :global(.series-pv) {
+    fill: none;
+    stroke: var(--color-link);
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .chart-stage :global(.series-uv) {
+    fill: none;
+    stroke: var(--color-text-secondary);
+    stroke-width: 1.6;
+    stroke-dasharray: 4 4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .chart-stage :global(.scrub-guide) {
+    stroke: var(--color-link);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .chart-stage :global(.scrub-guide.is-visible) {
+    opacity: 0.45;
+  }
+
+  .chart-stage :global(.dot-pv) {
+    fill: var(--color-link);
+    stroke: var(--color-surface);
+    stroke-width: 1.5;
+    pointer-events: none;
+    transition: r 120ms ease;
+  }
+
+  .chart-stage :global(.dot-uv) {
+    fill: var(--color-text-secondary);
+    stroke: var(--color-surface);
+    stroke-width: 1.2;
+    pointer-events: none;
+  }
+
+  .chart-stage :global(.dot-pv.is-active) {
+    r: 5.5;
+  }
+
+  .chart-stage :global(.dot-uv.is-active) {
+    r: 4.5;
+    fill: var(--color-text-heading);
+  }
+
+  .chart-stage :global(.hit-col) {
+    fill: transparent;
+    cursor: crosshair;
+  }
+
+  .chart-stage :global(.hit-col:focus-visible) {
+    outline: none;
+    fill: var(--ink-bar);
+  }
+
+  /* ==================== PRIMARY GRID: PAGES + SOURCES ==================== */
+  .primary-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: var(--space-24);
+    align-items: start;
+  }
+
+  .col-headers {
+    display: grid;
+    grid-template-columns: 54px 54px 54px;
+    gap: var(--space-8);
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-text-secondary);
+  }
+
+  .col-headers.compact {
+    grid-template-columns: 46px 42px;
+  }
+
+  .rank-list {
+    list-style: none;
+    margin: var(--space-8) 0 0;
+    padding: 0;
+  }
+
+  .rank-list :global(.rank-row) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+    padding: 9px var(--space-8);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
+    overflow: hidden;
+  }
+
+  .rank-list :global(.rank-row:last-child) {
+    border-bottom: 0;
+  }
+
+  .rank-list :global(.rank-bar) {
+    position: absolute;
+    inset: 2px auto 2px 0;
+    background: var(--ink-bar);
+    border-radius: 3px;
+    pointer-events: none;
+    transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @media (hover: hover) {
+    .rank-list :global(.rank-row:hover .rank-bar) {
+      background: var(--ink-bar-hover);
+    }
+  }
+
+  .rank-list :global(.rank-main) {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-12);
+    min-width: 0;
+  }
+
+  .rank-list :global(.rank-idx) {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-secondary);
+  }
+
+  .rank-list :global(.rank-name-wrap) {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .rank-list :global(.rank-title) {
+    color: var(--color-text-heading);
+    font-size: var(--text-intro);
+    line-height: 1.4;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .rank-list :global(a.rank-title:hover) {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .rank-list :global(.rank-sub) {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .rank-list :global(.rank-nums) {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: 54px 54px 54px;
+    gap: var(--space-8);
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rank-list :global(.rank-nums.compact) {
+    grid-template-columns: 46px 42px;
+  }
+
+  .rank-list :global(.num-val) {
+    color: var(--color-text-secondary);
+  }
+
+  .rank-list :global(.num-val.is-primary) {
+    color: var(--color-text-heading);
+    font-weight: var(--weight-semibold);
+  }
+
+  .rank-list :global(.num-pct) {
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+  }
+
+  /* ==================== 4-COLUMN ENVIRONMENT & GEO GRID ==================== */
+  .env-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-20);
+    align-items: start;
+  }
+
+  .env-grid .ledger-panel {
+    padding: var(--space-20) var(--space-16) var(--space-20);
+  }
+
+  /* ==================== FULL DAILY MATRIX ==================== */
+  .daily-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: var(--space-8);
+    padding-top: var(--space-16);
+  }
+
+  .daily-grid :global(.day-cell) {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border: var(--divider-subtle);
+    border-radius: var(--r-sm);
+    background: var(--color-bg);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: border-color 140ms ease, background-color 140ms ease, transform 110ms ease;
+  }
+
+  .daily-grid :global(.day-cell:active) {
+    transform: scale(0.98);
+  }
+
+  .daily-grid :global(.day-cell.is-zero) {
+    opacity: 0.52;
+  }
+
+  .daily-grid :global(.day-cell.is-peak) {
+    border-color: color-mix(in srgb, var(--color-link) 45%, var(--color-border));
+  }
+
+  .daily-grid :global(.day-cell.is-active) {
+    border-color: var(--color-link);
+    background: var(--ink-bar);
+  }
+
+  .daily-grid :global(.day-top) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-secondary);
+  }
+
+  .daily-grid :global(.day-cell.is-peak .day-wk) {
+    color: var(--color-link);
+    font-weight: var(--weight-medium);
+  }
+
+  .daily-grid :global(.day-nums) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .daily-grid :global(.day-nums strong) {
+    font-size: 16px;
+    font-weight: var(--weight-semibold);
+    color: var(--color-text-heading);
+  }
+
+  .daily-grid :global(.day-nums span) {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+  }
+
+  .daily-grid :global(.day-bar-track) {
+    height: 3px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--color-border) 80%, transparent);
+    overflow: hidden;
+  }
+
+  .daily-grid :global(.day-bar-fill) {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--color-link);
+  }
+
+  .stats-shell :global(.empty-msg) {
+    margin: 0;
+    padding: var(--space-16) 0;
+    font-size: var(--text-meta);
+    color: var(--color-text-secondary);
+  }
+
+  /* ==================== FOOTER ==================== */
+  .stats-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-16);
+    margin-top: var(--space-32);
+    padding-top: var(--space-20);
+    border-top: var(--divider-subtle);
+    font-size: var(--text-caption);
+    color: var(--color-text-secondary);
+  }
+
+  .foot-notes p {
+    margin: 0 0 6px;
+    line-height: 1.6;
+  }
+
+  .self-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-12);
+  }
+
+  .text-action {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-link);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .vercel-link {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) {
+    .vercel-link:hover,
+    .text-action:hover {
+      color: var(--color-link);
+    }
+  }
+
+  /* ==================== RESPONSIVE BREAKPOINTS ==================== */
+  @media (max-width: 1040px) {
+    .kpi-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .kpi-cell:nth-child(2) {
+      border-right: 0;
+    }
+
+    .kpi-cell:nth-child(1),
+    .kpi-cell:nth-child(2) {
+      border-bottom: var(--divider-subtle);
+    }
+
+    .primary-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .env-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 720px) {
+    .stats-shell {
+      margin-top: var(--space-16);
+      padding-inline: 0;
+    }
+
+    .head-controls {
+      width: 100%;
+    }
+
+    .kpi-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .kpi-cell {
+      padding: var(--space-16);
+    }
+
+    .kpi-en {
+      display: none;
+    }
+
+    .ledger-panel {
+      padding: var(--space-16);
+    }
+
+    .env-grid {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .col-headers,
+    .rank-list :global(.rank-nums) {
+      grid-template-columns: 42px 38px 44px;
+      gap: 4px;
+    }
+
+    .rank-list :global(.rank-row) {
+      gap: var(--space-8);
+    }
+
+    .rank-list :global(.rank-idx) {
+      display: none;
+    }
+
+    .daily-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seg-btn,
+    .refresh-btn,
+    .stats-report,
+    .rank-list :global(.rank-bar),
+    .daily-grid :global(.day-cell),
+    .chart-stage :global(.dot-pv) {
+      transition: none;
+    }
+  }
 </style>

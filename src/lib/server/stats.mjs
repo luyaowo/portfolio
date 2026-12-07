@@ -46,6 +46,15 @@ function metric(value) {
   return value;
 }
 
+function mapDimension(rows, key, fallbackLabel) {
+  return rows.map(row => ({
+    label: String(row[key] || fallbackLabel),
+    count: row.pageviews,
+    pageviews: row.pageviews,
+    visitors: row.visitors,
+  }));
+}
+
 const cache = new Map();
 export async function readStats(days, { env = process.env, fetcher = fetch, now = new Date(), useCache = true } = {}) {
   const range = dateRange(days, now);
@@ -57,9 +66,9 @@ export async function readStats(days, { env = process.env, fetcher = fetch, now 
   const cached = cache.get(key);
   if (useCache && cached && now.getTime() - cached.at < 300_000) return cached.data;
 
-  async function query(by) {
+  async function query(by, limit = '100') {
     const url = new URL('https://api.vercel.com/v1/query/web-analytics/visits/aggregate');
-    for (const [key, value] of Object.entries({ projectId, ...range, by, limit: '50', filter: "environment eq 'production'" })) url.searchParams.set(key, value);
+    for (const [k, value] of Object.entries({ projectId, ...range, by, limit, filter: "environment eq 'production'" })) url.searchParams.set(k, value);
     if (teamId) url.searchParams.set('teamId', teamId);
     let response;
     try {
@@ -81,9 +90,31 @@ export async function readStats(days, { env = process.env, fetcher = fetch, now 
     if (!Array.isArray(body.data)) throw new StatsError('统计接口返回格式异常，请稍后重试。');
     return body.data.map(row => ({ ...row, pageviews: metric(row.pageviews), visitors: metric(row.visitors) }));
   }
+
+  // Optional dimensions degrade gracefully to [] when unavailable on the plan or unsupported.
+  async function queryOptional(candidates, fallbackLabel) {
+    for (const field of candidates) {
+      try {
+        const rows = await query(field, '50');
+        return mapDimension(rows, field, fallbackLabel);
+      } catch (error) {
+        if (error instanceof StatsError && [400, 402, 403, 404].includes(error.status)) continue;
+        return [];
+      }
+    }
+    return [];
+  }
+
   // Query the whole period independently: daily unique visitor counts must not be summed.
-  const [summary, trend, pages, sources, devices] = await Promise.all([
-    query('environment'), query('day'), query('requestPath'), query('referrerHostname'), query('deviceType'),
+  const [summary, trend, pages, sources, devices, countries, os, browsers] = await Promise.all([
+    query('environment', '10'),
+    query('day', '50'),
+    query('requestPath', '100'),
+    query('referrerHostname', '50'),
+    query('deviceType', '20'),
+    queryOptional(['country'], '未知地区'),
+    queryOptional(['osName'], '未知系统'),
+    queryOptional(['browserName', 'clientName'], '未知浏览器'),
   ]);
   if (summary.length > 1 || (summary[0] && summary[0].environment !== 'production')) throw new StatsError('统计环境与预期不符，请核对接口。');
   const data = {
@@ -93,9 +124,12 @@ export async function readStats(days, { env = process.env, fetcher = fetch, now 
       if (typeof row.timestamp !== 'string' || !Number.isFinite(Date.parse(row.timestamp))) throw new StatsError('统计日期格式异常。');
       return { date: row.timestamp.slice(0, 10), pageviews: row.pageviews, visitors: row.visitors };
     }).sort((a, b) => a.date.localeCompare(b.date)),
-    pages: pages.map(row => ({ label: String(row.requestPath ?? ''), count: row.pageviews })),
-    sources: sources.map(row => ({ label: String(row.referrerHostname || '直接访问 / 来源未知'), count: row.pageviews })),
-    devices: devices.map(row => ({ label: String(row.deviceType || '未知设备'), count: row.pageviews })),
+    pages: mapDimension(pages, 'requestPath', '未知页面'),
+    sources: mapDimension(sources, 'referrerHostname', '直接访问 / 来源未知'),
+    devices: mapDimension(devices, 'deviceType', '未知设备'),
+    countries,
+    os,
+    browsers,
   };
   if (useCache) { if (cache.size >= 12) cache.clear(); cache.set(key, { at: now.getTime(), data }); }
   return data;
