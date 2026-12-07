@@ -146,6 +146,29 @@ const isCurrent = (href: string) => Astro.url.pathname === href ||
 				});
 			})();
 		</script>
+		{!privatePage && (
+			<script is:inline>
+				(() => {
+					const KEY = 'luyao-self';
+					try {
+						const url = new URL(window.location.href);
+						const flag = url.searchParams.get('self');
+						if (flag === '1' || flag === '0') {
+							if (flag === '1') localStorage.setItem(KEY, '1');
+							else localStorage.removeItem(KEY);
+							url.searchParams.delete('self');
+							history.replaceState(null, '', url.pathname + url.search + url.hash);
+						}
+					} catch {}
+					window.webAnalyticsBeforeSend = (event) => {
+						try {
+							if (localStorage.getItem(KEY) === '1') return null;
+						} catch {}
+						return event;
+					};
+				})();
+			</script>
+		)}
 		<slot name="head" />
 	</head>
 	<body>
