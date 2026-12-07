@@ -39,54 +39,73 @@ const sortedProjects = projects.sort((a, b) => {
 });
 const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
 const pmWorkbenchWebsite = 'https://luyaowo.github.io/pm-proto-agent/';
+const workListSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 240px, 312px';
+const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) calc((100vw - 72px) / 2), 452px';
 ---
 
 <Layout title="应用开发与设计作品 · 路遥知玛丽" description="我做的个人应用，以及参与过的产品设计、交互设计与 AI 应用实践。">
-  <div class="work-shell">
+  <div class="work-shell is-grid" data-default-view="grid">
     <section class="work-column work-overview" aria-labelledby="work-title">
-      <h1 id="work-title">Work</h1>
+      <div class="work-header-row">
+        <h1 id="work-title">Work</h1>
+        <div class="view-toggle" role="group" aria-label="视图切换">
+          <button type="button" class="toggle-btn" data-view="list" aria-pressed="false" title="列表视图" aria-label="列表视图">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <path d="M2 2h12v2.5H2V2zm0 4.75h12v2.5H2v-2.5zm0 4.75h12V14H2v-2.5z" />
+            </svg>
+          </button>
+          <button type="button" class="toggle-btn" data-view="grid" aria-pressed="true" title="网格视图" aria-label="网格视图">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <path d="M1 1h6v6H1V1zm8 0h6v6H9V1zM1 9h6v6H1V9zm8 0h6v6H9V9z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
       <section class="apps" aria-labelledby="apps-title">
         <h2 class="section-title" id="apps-title">应用开发</h2>
-        <a class="app-card project-card" href={qiejiWebsite} aria-label="且记官网">
-          <figure class="item-cover app-image">
-            <Image
-              src={qiejiDesktop}
-              alt="显示器右侧展开了且记任务纸"
-              widths={[176, 230, 360, 480, 720, 960]}
-              sizes="(max-width: 720px) calc(74vw - 60px), (max-width: 960px) 176px, 230px"
-              format="webp"
-              loading="eager"
-            />
-          </figure>
-          <div class="item-copy">
-            <p class="item-roles">macOS 桌面应用</p>
-            <h3>且记</h3>
-            <p class="item-summary">一张放在 Mac 桌边、随手记待办的任务纸。</p>
-          </div>
-          <span class="case-arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="app-card project-card" href="/work/guitar-score-folder">
-          <figure class="item-cover score-cover" aria-hidden="true">
-            <GuitarScoreCover thumbnail />
-          </figure>
-          <div class="item-copy">
-            <p class="item-roles">iPad 网页应用</p>
-            <h3>吉他谱夹</h3>
-            <p class="item-summary">把纸质谱、相册截图和 PDF 收进本地电子谱夹，10 秒展开单向连续谱，一键纸墨精印。</p>
-          </div>
-          <span class="case-arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="app-card project-card" href={pmWorkbenchWebsite} aria-label="PM 工作台官网">
-          <figure class="item-cover workbench-cover" aria-hidden="true">
-            <PmWorkbenchCover />
-          </figure>
-          <div class="item-copy">
-            <p class="item-roles">macOS 桌面应用</p>
-            <h3>PM 工作台</h3>
-            <p class="item-summary">原型与 7 章 PRD 实时同源的本地工作台，画板点选批注、防改崩门禁写回，导出单文件断网双击即可评审。</p>
-          </div>
-          <span class="case-arrow" aria-hidden="true">→</span>
-        </a>
+        <div class="apps-list">
+          <a class="app-card project-card" href={qiejiWebsite} aria-label="且记官网">
+            <figure class="item-cover app-image">
+              <Image
+                src={qiejiDesktop}
+                alt="显示器右侧展开了且记任务纸"
+                widths={[176, 230, 360, 480, 720, 960]}
+                sizes="(max-width: 720px) calc(74vw - 24px), (max-width: 960px) 260px, 230px"
+                format="webp"
+                loading="eager"
+              />
+            </figure>
+            <div class="item-copy">
+              <p class="item-roles">macOS 桌面应用</p>
+              <h3>且记</h3>
+              <p class="item-summary">一张放在 Mac 桌边、随手记待办的任务纸。</p>
+            </div>
+            <span class="case-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="app-card project-card" href="/work/guitar-score-folder">
+            <figure class="item-cover score-cover" aria-hidden="true">
+              <GuitarScoreCover thumbnail />
+            </figure>
+            <div class="item-copy">
+              <p class="item-roles">iPad 网页应用</p>
+              <h3>吉他谱夹</h3>
+              <p class="item-summary">把纸质谱、相册截图和 PDF 收进本地电子谱夹，10 秒展开单向连续谱，一键纸墨精印。</p>
+            </div>
+            <span class="case-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="app-card project-card" href={pmWorkbenchWebsite} aria-label="PM 工作台官网">
+            <figure class="item-cover workbench-cover" aria-hidden="true">
+              <PmWorkbenchCover />
+            </figure>
+            <div class="item-copy">
+              <p class="item-roles">macOS 桌面应用</p>
+              <h3>PM 工作台</h3>
+              <p class="item-summary">原型与 7 章 PRD 实时同源的本地工作台，画板点选批注、防改崩门禁写回，导出单文件断网双击即可评审。</p>
+            </div>
+            <span class="case-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
       </section>
     </section>
 
@@ -121,8 +140,10 @@ const pmWorkbenchWebsite = 'https://luyaowo.github.io/pm-proto-agent/';
                     <Image
                       src={cover}
                       alt=""
-                      widths={[240, 312, 480, 640, 960]}
-                      sizes="(max-width: 720px) calc(100vw - 80px), (max-width: 960px) 240px, 312px"
+                      widths={[240, 360, 480, 640, 960]}
+                      sizes={workGridSizes}
+                      data-list-sizes={workListSizes}
+                      data-grid-sizes={workGridSizes}
                       format="webp"
                       loading="lazy"
                     />
@@ -153,6 +174,26 @@ const pmWorkbenchWebsite = 'https://luyaowo.github.io/pm-proto-agent/';
 
 <script is:inline>
   (() => {
+    const shell = document.querySelector('.work-shell');
+    if (shell) {
+      const viewButtons = Array.from(shell.querySelectorAll('.toggle-btn'));
+      const coverImages = Array.from(shell.querySelectorAll('.work-list .item-cover img[data-grid-sizes]'));
+      const VIEW_KEY = 'list-view-work';
+      const applyView = (view) => {
+        const isGrid = view === 'grid';
+        shell.classList.toggle('is-grid', isGrid);
+        viewButtons.forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.view === view ? 'true' : 'false'));
+        coverImages.forEach((img) => {
+          img.sizes = isGrid ? img.dataset.gridSizes : img.dataset.listSizes;
+        });
+        try { localStorage.setItem(VIEW_KEY, view); } catch {}
+      };
+      let savedView = null;
+      try { savedView = localStorage.getItem(VIEW_KEY); } catch {}
+      applyView(savedView === 'list' || savedView === 'grid' ? savedView : (shell.dataset.defaultView || 'grid'));
+      viewButtons.forEach((btn) => btn.addEventListener('click', () => applyView(btn.dataset.view)));
+    }
+
     const links = Array.from(document.querySelectorAll('.work-toc-link'));
     const items = links
       .map((link) => {
@@ -219,11 +260,63 @@ const pmWorkbenchWebsite = 'https://luyaowo.github.io/pm-proto-agent/';
     padding-inline: var(--space-24);
   }
 
+  .work-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+    margin-bottom: var(--space-32);
+  }
+
   h1 {
-    margin: 0 0 var(--space-32);
+    margin: 0;
     color: var(--color-text-heading);
     font-size: var(--text-title-page);
     font-weight: var(--weight-semibold);
+  }
+
+  .view-toggle {
+    display: flex;
+    flex-shrink: 0;
+    padding: var(--space-4);
+    gap: var(--space-4);
+    border: var(--divider-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+  }
+
+  .toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-tertiary);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
+  }
+
+  .toggle-btn:active {
+    transform: scale(0.95);
+  }
+
+  .toggle-btn:hover {
+    color: var(--color-text-heading);
+  }
+
+  .toggle-btn[aria-pressed='true'] {
+    background: var(--color-hover);
+    color: var(--color-link);
+  }
+
+  .toggle-btn:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
   }
 
   .section-title {
@@ -232,6 +325,7 @@ const pmWorkbenchWebsite = 'https://luyaowo.github.io/pm-proto-agent/';
     font: var(--weight-medium) var(--text-heading-2)/1.35 var(--font-serif);
   }
 
+  /* ==================== LIST VIEW (DEFAULT BASE) ==================== */
   .app-card {
     border-top: var(--divider-strong);
   }
@@ -261,9 +355,12 @@ const pmWorkbenchWebsite = 'https://luyaowo.github.io/pm-proto-agent/';
     font: inherit;
     font-size: var(--text-meta);
     cursor: pointer;
+    touch-action: manipulation;
+    transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
   }
 
-  .work-filter:hover { border-color: var(--color-border-strong); }
+  .work-filter:active { transform: scale(0.97); }
+  .work-filter:hover { border-color: var(--color-border-strong); color: var(--color-text-heading); }
   .work-filter[aria-pressed='true'] {
     border-color: var(--color-link);
     background: var(--color-link);
@@ -314,6 +411,7 @@ const pmWorkbenchWebsite = 'https://luyaowo.github.io/pm-proto-agent/';
     border: var(--divider-subtle);
     background: var(--color-surface);
     overflow: hidden;
+    transition: border-color 0.22s ease;
   }
 
   .item-cover img {
@@ -321,6 +419,7 @@ const pmWorkbenchWebsite = 'https://luyaowo.github.io/pm-proto-agent/';
     width: 100%;
     height: 100%;
     object-fit: contain;
+    transition: transform 0.35s ease;
   }
 
   .score-cover,
@@ -337,11 +436,16 @@ const pmWorkbenchWebsite = 'https://luyaowo.github.io/pm-proto-agent/';
     mask-image: linear-gradient(to bottom, transparent, #000 4%, #000 94%, transparent 96%);
   }
 
+  .item-copy {
+    min-width: 0;
+  }
+
   .item-copy h3 {
     margin: 0;
     color: var(--color-text-heading);
     font: var(--weight-medium) clamp(22px, 2.35vw, 28px)/var(--leading-heading) var(--font-serif);
     text-wrap: pretty;
+    transition: color 0.2s ease;
   }
 
   .item-roles,
@@ -366,24 +470,102 @@ const pmWorkbenchWebsite = 'https://luyaowo.github.io/pm-proto-agent/';
   .case-arrow {
     margin-top: var(--space-28);
     color: var(--color-text-secondary);
+    transition: color 0.2s ease, transform 0.2s ease;
   }
 
-  .project-card:hover h3,
-  .project-card:hover .case-arrow { color: var(--color-link); }
+  @media (hover: hover) {
+    .project-card:hover .item-cover {
+      border-color: color-mix(in srgb, var(--color-link) 52%, var(--color-border-strong));
+    }
+    .work-card:hover .item-cover img {
+      transform: scale(1.018);
+    }
+    .project-card:hover h3,
+    .project-card:hover .case-arrow { color: var(--color-link); }
+    .project-card:hover .case-arrow { transform: translateX(3px); }
+  }
+
+  /* ==================== GRID VIEW (APPS 3-COL · PORTFOLIO 2-COL) ==================== */
+  .is-grid .apps-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-28) var(--space-24);
+    padding-top: var(--space-24);
+    border-top: var(--divider-strong);
+  }
+
+  .is-grid .work-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-40) var(--space-28);
+    padding-top: var(--space-28);
+    border-top: var(--divider-strong);
+    border-bottom: none;
+  }
+
+  .is-grid .app-card,
+  .is-grid .app-card:last-child,
+  .is-grid .work-item {
+    border-top: none;
+    border-bottom: none;
+  }
+
+  .is-grid .project-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-16);
+    padding-block: 0;
+  }
+
+  .is-grid .case-arrow {
+    display: none;
+  }
+
+  .is-grid .apps-list .item-roles {
+    margin-bottom: 6px;
+    font-size: var(--text-caption);
+  }
+
+  .is-grid .apps-list .item-copy h3 {
+    font-size: clamp(19px, 1.7vw, 22px);
+    line-height: 1.38;
+  }
+
+  .is-grid .apps-list .item-summary {
+    margin-top: var(--space-8);
+    font-size: 14px;
+    line-height: 1.66;
+  }
+
+  .is-grid .work-list .item-roles {
+    margin-bottom: 6px;
+  }
+
+  .is-grid .work-list .item-copy h3 {
+    font-size: clamp(20px, 1.9vw, 24px);
+    line-height: 1.38;
+  }
+
+  .is-grid .work-list .item-summary {
+    margin-top: var(--space-8);
+    font-size: 14px;
+    line-height: 1.68;
+  }
 
   .work-toc { display: none; }
 
   @media (min-width: 90em) {
-    .work-shell {
+    .work-shell:not(.is-grid) {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, var(--width-content)) minmax(0, 1fr);
       align-items: start;
     }
 
-    .work-overview { grid-area: 1 / 2; }
-    .design-portfolio { grid-area: 2 / 2; }
+    .work-shell:not(.is-grid) .work-overview { grid-area: 1 / 2; }
+    .work-shell:not(.is-grid) .design-portfolio { grid-area: 2 / 2; }
 
-    .work-toc {
+    .work-shell:not(.is-grid) .work-toc {
       display: block;
       grid-area: 2 / 3;
       position: sticky;
@@ -415,26 +597,79 @@ const pmWorkbenchWebsite = 'https://luyaowo.github.io/pm-proto-agent/';
       gap: var(--space-24);
       padding-block: var(--space-24) var(--space-32);
     }
+
+    .is-grid .apps-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-28) var(--space-20);
+    }
+
+    .is-grid .work-list {
+      gap: var(--space-32) var(--space-20);
+    }
   }
 
   @media (max-width: 720px) {
     .work-shell { margin-top: var(--space-20); }
     .work-column { padding-inline: var(--space-16); }
-    h1 { margin-bottom: var(--space-24); }
+    .work-header-row { margin-bottom: var(--space-24); }
+    .view-toggle { display: none; }
     .design-portfolio { margin-top: var(--space-40); }
     .work-filters { margin-bottom: var(--space-24); }
     .work-filter { min-height: 38px; }
-    .project-card {
+
+    .is-grid .apps-list,
+    .is-grid .work-list {
+      display: block;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .is-grid .work-list {
+      border-bottom: var(--divider-subtle);
+    }
+
+    .is-grid .app-card,
+    .is-grid .work-item {
+      border-top: var(--divider-strong);
+    }
+
+    .is-grid .app-card:last-child {
+      border-bottom: var(--divider-subtle);
+    }
+
+    .project-card,
+    .is-grid .project-card {
+      display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
       gap: var(--space-16);
       padding-block: var(--space-24) var(--space-28);
     }
 
+    .is-grid .case-arrow {
+      display: inline;
+    }
+
     .item-cover { grid-column: 1 / -1; }
-    .item-copy h3 { font-size: var(--text-heading-3); }
-    .item-summary {
+    .item-copy h3,
+    .is-grid .apps-list .item-copy h3,
+    .is-grid .work-list .item-copy h3 { font-size: var(--text-heading-3); }
+    .item-summary,
+    .is-grid .apps-list .item-summary,
+    .is-grid .work-list .item-summary {
       margin-top: var(--space-8);
       font-size: var(--text-intro);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toggle-btn,
+    .work-filter,
+    .item-cover,
+    .item-cover img,
+    .item-copy h3,
+    .case-arrow {
+      transition: none;
     }
   }
 </style>
