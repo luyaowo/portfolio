@@ -8,13 +8,13 @@ interface Props {
   description: string;
   collection: 'writing' | 'study';
   posts: Array<CollectionEntry<'writing'> | CollectionEntry<'study'>>;
-  /** 提供网格/列表切换;默认列表视图 */
+  /** 提供网格/列表切换;默认网格视图 */
   toggle?: boolean;
   /** 提供轻量标签筛选;顺序即页面展示顺序 */
   tags?: string[];
 }
 const { title, seoTitle = title, description, collection, posts, toggle = false, tags = [] } = Astro.props;
-const defaultView = 'list';
+const defaultView = toggle ? 'grid' : 'list';
 /** 优先按 frontmatter 的 order 字段排序(手动顺序),否则按 date 降序 */
 const sortedPosts = [...posts].sort((a, b) => {
   const ao = (a.data as { order?: number }).order;
@@ -54,12 +54,12 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
         </div>
         {toggle && (
           <div class="view-toggle" role="group" aria-label="视图切换">
-            <button type="button" class="toggle-btn" data-view="list" aria-pressed="true" title="列表视图" aria-label="列表视图">
+            <button type="button" class="toggle-btn" data-view="list" aria-pressed={defaultView === 'list' ? 'true' : 'false'} title="列表视图" aria-label="列表视图">
               <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
                 <path d="M2 2h12v2.5H2V2zm0 4.75h12v2.5H2v-2.5zm0 4.75h12V14H2v-2.5z" />
               </svg>
             </button>
-            <button type="button" class="toggle-btn" data-view="grid" aria-pressed="false" title="网格视图" aria-label="网格视图">
+            <button type="button" class="toggle-btn" data-view="grid" aria-pressed={defaultView === 'grid' ? 'true' : 'false'} title="网格视图" aria-label="网格视图">
               <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
                 <path d="M1 1h6v6H1V1zm8 0h6v6H9V1zM1 9h6v6H1V9zm8 0h6v6H9V9z" />
               </svg>
@@ -89,7 +89,7 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
                     src={post.data.cover}
                     alt=""
                     widths={[320, 640, 960]}
-                    sizes={listImageSizes}
+                    sizes={toggle && defaultView === 'grid' ? gridImageSizes : listImageSizes}
                     data-list-sizes={listImageSizes}
                     data-grid-sizes={gridImageSizes}
                     format="webp"
@@ -129,19 +129,21 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
         const buttons = root.querySelectorAll('.toggle-btn');
         const tagButtons = root.querySelectorAll('.tag-filter');
         const list = root.querySelector('.item-list');
-        const key = 'list-view-' + root.dataset.collection;
-        const apply = (view) => {
+        const key = 'view-mode-' + root.dataset.collection;
+        const apply = (view, persist = false) => {
           list.classList.toggle('is-grid', view === 'grid');
           list.querySelectorAll('.cover img').forEach((image) => {
             image.sizes = view === 'grid' ? image.dataset.gridSizes : image.dataset.listSizes;
           });
           buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === view ? 'true' : 'false'));
-          try { localStorage.setItem(key, view); } catch {}
+          if (persist) {
+            try { localStorage.setItem(key, view); } catch {}
+          }
         };
         let saved = null;
         try { saved = localStorage.getItem(key); } catch {}
-        apply(saved || root.dataset.defaultView);
-        buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.view)));
+        apply(saved === 'list' || saved === 'grid' ? saved : root.dataset.defaultView);
+        buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.view, true)));
 
         tagButtons.forEach((button) => {
           button.addEventListener('click', () => {

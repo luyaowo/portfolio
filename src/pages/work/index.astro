@@ -178,20 +178,22 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px)
     if (shell) {
       const viewButtons = Array.from(shell.querySelectorAll('.toggle-btn'));
       const coverImages = Array.from(shell.querySelectorAll('.work-list .item-cover img[data-grid-sizes]'));
-      const VIEW_KEY = 'list-view-work';
-      const applyView = (view) => {
+      const VIEW_KEY = 'view-mode-work';
+      const applyView = (view, persist = false) => {
         const isGrid = view === 'grid';
         shell.classList.toggle('is-grid', isGrid);
         viewButtons.forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.view === view ? 'true' : 'false'));
         coverImages.forEach((img) => {
           img.sizes = isGrid ? img.dataset.gridSizes : img.dataset.listSizes;
         });
-        try { localStorage.setItem(VIEW_KEY, view); } catch {}
+        if (persist) {
+          try { localStorage.setItem(VIEW_KEY, view); } catch {}
+        }
       };
       let savedView = null;
       try { savedView = localStorage.getItem(VIEW_KEY); } catch {}
       applyView(savedView === 'list' || savedView === 'grid' ? savedView : (shell.dataset.defaultView || 'grid'));
-      viewButtons.forEach((btn) => btn.addEventListener('click', () => applyView(btn.dataset.view)));
+      viewButtons.forEach((btn) => btn.addEventListener('click', () => applyView(btn.dataset.view, true)));
     }
 
     const links = Array.from(document.querySelectorAll('.work-toc-link'));
