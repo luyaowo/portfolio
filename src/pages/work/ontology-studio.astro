@@ -13,57 +13,90 @@ const courseHome = '/demos/enterprise-ai-course/index.html';
 const demoTabs = [
   {
     id: 'incident',
-    index: '01',
-    label: '异常中心与 S01 闭环',
-    badge: '产品闭环',
+    index: '主线 01',
+    label: '异常闭环与 409 拦截',
+    badge: '必讲 · 业务闭环',
+    primary: true,
     standalone: '/demos/ontology-studio/interactive/incident.html',
-    summary: '选中 INC-001 查看业务证据与关联订单，运行 Agent 调查后提交审批；可勾选「设备已恢复 V18」触发 409 状态冲突拦截，或正常创建模拟工单 WO-001。',
-    cue: '演示要点：说明为什么 AI 不能直接写业务库，以及「工单创建成功 ≠ 设备故障解决」。',
+    summary: '演示点法：选 INC-001 → 进入智能调查 → 模拟 Agent 出报告 → 提交并模拟批准 → 勾选「模拟设备已恢复 V18」再点执行，触发 409 拦截。',
+    cue: '一句话要点：AI 不直接改业务库；执行前必须再核对一次实时状态，而且「开出工单 ≠ 故障修好」。',
   },
   {
     id: 'graph02',
-    index: '02',
+    index: '主线 02',
     label: '本体关系图谱',
-    badge: '本体模型',
+    badge: '必讲 · 本体价值',
+    primary: true,
     standalone: '/demos/ontology-studio/interactive/graph02.html',
-    summary: '切换起点对象（EQ-002 / MAT-001 / SUP-001）与 1–4 跳深度，勾选「分配已失效」实时验证有效关系如何裁剪受影响订单。',
-    cue: '演示要点：说明「双向图可达性」与「有效业务影响路径」的边界。',
+    summary: '演示点法：起点保持 EQ-002，先看 2 跳影响到的任务和订单，再勾选「EQ-002 与 T-003 分配已失效」，观察受影响订单立刻减少。',
+    cue: '一句话要点：本体层不是画关系图，而是按「当前有效关系」精准算影响范围，避免任务转产后还误报。',
   },
   {
     id: 'action02',
-    index: '03',
-    label: '受控 Action 与对账',
-    badge: '工程治理',
+    index: '主线 03',
+    label: '审批、幂等与对账',
+    badge: '必讲 · 防重防错',
+    primary: true,
     standalone: '/demos/ontology-studio/interactive/action02.html',
-    summary: '模拟权限、审批绑定、MES 版本从 V17 变为 V18 的 409 冲突，以及「EAM 提交成功但响应超时（UNKNOWN）」后按原幂等键对账找回回执。',
-    cue: '演示要点：体现 FDE 工程思维：权限、审批哈希、幂等键与 UNKNOWN 对账。',
+    summary: '演示点法：勾选「模拟 EAM 提交成功但接口超时」点执行，出现 UNKNOWN；再点「按原键查询回执」，成功找回已创建的 WO-001。',
+    cue: '一句话要点：企业写操作最怕超时重发导致重复开单，用同一幂等键先查回执对账，就能避免重复建单。',
   },
   {
     id: 'allocation02',
-    index: '04',
-    label: '共享库存池分配',
-    badge: '数据口径',
+    index: '补充 04',
+    label: '共享库存防重算',
+    badge: '选讲 · 数据口径',
+    primary: false,
     standalone: '/demos/ontology-studio/interactive/allocation02.html',
-    summary: '调节可用库存与 T-002 / T-003 需求并切换优先级，直观对比「各自独立查库存导致虚增」与「统一资源池顺序扣减」的差异。',
-    cue: '演示要点：CR-08 评审修订：禁止多个任务重复计入同一份未分配库存。',
+    summary: '演示点法：把可用库存拉到 65 件，对比「两个任务各自查库存」虚增的分配量，和「同一库存池按优先级顺序扣减」的真实缺口。',
+    cue: '一句话要点：多个任务共用同一批料时，各自独立查库存会把同一批货算两遍，必须按统一库存池扣减。',
   },
   {
     id: 'consistency02',
-    index: '05',
+    index: '补充 05',
     label: '跨系统状态冲突',
-    badge: '三值规则',
+    badge: '选讲 · 三值逻辑',
+    primary: false,
     standalone: '/demos/ontology-studio/interactive/consistency02.html',
-    summary: '组合 MES 运行态、EAM 维修态、停机要求与数据时效，区分「R04 状态冲突」「设备故障待维修信号」与「过期数据先标 UNKNOWN」。',
-    cue: '演示要点：CR-06 评审修订：不把缺数据或数据过期草率判成无异常。',
+    summary: '演示点法：保持 MES=RUNNING、EAM=REPAIRING 看 R04 冲突；再取消勾选「记录在时效内」，系统马上改判 UNKNOWN。',
+    cue: '一句话要点：数据过期或缺失时绝不硬判「正常」或「冲突」，先标 UNKNOWN 提醒核实，降低误判风险。',
   },
   {
     id: 'scenario02',
-    index: '06',
+    index: '补充 06',
     label: '五场景规则扫描',
-    badge: '主动感知',
+    badge: '选讲 · 主动发现',
+    primary: false,
     standalone: '/demos/ontology-studio/interactive/scenario02.html',
-    summary: '自由注入设备故障、无效 ERP 引用、物料缺口、推进业务时间与 EAM 过期，点击扫描一次性触发 R01–R07 多类异常信号。',
-    cue: '演示要点：先用确定性规则低成本发现问题，再由 Agent 调查高价值异常。',
+    summary: '演示点法：勾选「EQ-002 故障」、把库存拉低或推进业务时间 1 天，点「执行规则扫描」，一次扫出 R01–R07 多条预警。',
+    cue: '一句话要点：平时用便宜稳定的确定性规则扫描，命中高风险再叫 Agent 上场调查，既省成本又可控。',
+  },
+];
+
+const plainLayers = [
+  {
+    step: '01',
+    role: '底层 · 四个各记各账的部门',
+    title: 'ERP / MES / WMS / EAM 独立源库',
+    plain: 'ERP 管订单交期，MES 管机床和进度，WMS 管仓库库存，EAM 管维修工单。四个库保持各自权威，本体和 AI 只读不乱改原账。',
+  },
+  {
+    step: '02',
+    role: '中间层 · 统一翻译官与关系地图',
+    title: 'Ontology 本体投影层',
+    plain: '做两件事：把 MES 的 MC-002 和 EAM 的 ASSET-B-02 对齐成同一台设备 EQ-002，再把「设备 → 任务 → 订单」连成可查的关系网。',
+  },
+  {
+    step: '03',
+    role: '上层前半段 · 报警器 + 调查医生',
+    title: '确定性规则 + LangGraph Agent',
+    plain: '便宜稳定的规则先当烟雾报警器，发现风险再叫 Agent 上场查库存、翻维修手册，输出每条结论都带数据出处的调查报告。',
+  },
+  {
+    step: '04',
+    role: '上层后半段 · 签字审批 + 防错防重',
+    title: '受控 Action 与回执对账',
+    plain: 'AI 只能提建议，必须人工审批；执行前再核对一次实时状态（防过期误操作），并用幂等键防止超时重发开出两张维修单。',
   },
 ];
 
@@ -71,93 +104,89 @@ const scenarios = [
   {
     code: 'S01',
     tag: '端到端主场景',
-    title: '设备故障影响订单交付',
-    chain: 'MES 设备故障 → 关联任务 T-002 / T-003 → 关联订单 O-102 / O-103 → Agent 调查 → 审批创建 EAM 维修工单',
+    title: '机床故障影响订单交付',
+    chain: 'MES 机床停机 → 找到关联任务 T-002 / T-003 → 定位急单 O-102 / O-103 → Agent 调查出报告 → 审批开维修单',
   },
   {
     code: 'S02',
     tag: '供应链风险',
-    title: '共享库存缺口识别',
-    chain: 'WMS 未分配可用库存不足 → 统一资源池按优先级扣减 → 计算真实任务缺口与受影响订单',
+    title: '共用原料库存不够',
+    chain: 'WMS 可用库存不足 → 同一库存池按订单优先级扣减 → 算出真实缺口，防止把同一批料算两遍',
   },
   {
     code: 'S03',
     tag: '交期预警',
-    title: '订单临期与进度落后',
-    chain: 'ERP 交期 + MES 合格量加权进度 → 命中 R01 规则 → 深入核查设备、库存与备用产能',
+    title: '订单快到期但进度太慢',
+    chain: 'ERP 剩余交期 + MES 按合格件数算的真实进度 → 命中 R01 预警 → 进一步查设备、库存和备用产能',
   },
   {
     code: 'S04',
-    tag: '跨系统一致性',
-    title: 'MES 与 EAM 状态冲突',
-    chain: '设备显示 RUNNING 但 EAM 处于要求停机的 REPAIRING → 对齐新鲜度与版本 → 提交人工核查',
+    tag: '数据打架',
+    title: 'MES 说在运行，EAM 说在停机维修',
+    chain: '先核对两边数据时效 → 确认未过期后触发 R04 状态冲突 → 提交人工核查，不让脏数据误导决策',
   },
   {
     code: 'S05',
     tag: '数据治理',
-    title: '无效引用与完整性异常',
-    chain: '生产任务引用不存在的 ERP 订单或设备 → 保留原始事实并标记 INVALID / 隔离修复',
+    title: '任务挂了不存在的订单或设备',
+    chain: '发现跨系统无效编号引用 → 保留原始记录但标成 INVALID 隔离提醒，不让脏数据悄悄混进报表',
   },
 ];
 
 const decisions = [
   {
-    id: 'D01–D02',
-    title: '单场景切入 + 四套逻辑独立源库',
-    detail: '以「订单交付风险」串联 ERP / MES / WMS / EAM 四个独立 SQLite 源库，不绕过业务边界，真实复现跨系统语义映射与脏数据问题。',
+    id: '取舍 01',
+    title: '只打透一个主场景，但保留四个独立库',
+    detail: '用「订单交付风险」串联 ERP / MES / WMS / EAM 四个独立 SQLite 库，既不把范围铺太大，又能真实复现跨系统数据打架的问题。',
   },
   {
-    id: 'D03–D05',
-    title: '模块化单体起步，拒绝过早分布式',
-    detail: '采用 React / TypeScript + FastAPI + SQLite + NetworkX 起步；Neo4j、OWL 与 KAG 留作独立对照实验，按真实业务复杂度渐进演进。',
+    id: '取舍 02',
+    title: '先单体跑通，不上重型分布式',
+    detail: '用 React + FastAPI + SQLite + NetworkX 起步，把精力花在业务建模和闭环验证上；Neo4j、OWL 和 KAG 作为后续对照实验。',
   },
   {
-    id: 'D06–D07',
-    title: '确定性规则在前，单主 Agent 调查在后',
-    detail: '先由规则引擎完成低成本主动发现，再触发单个 LangGraph 主调查 Agent 动态取证与持久化中断（Interrupt），避免多智能体黑盒。',
+    id: '取舍 03',
+    title: '规则先报警，单 Agent 后调查',
+    detail: '常规监控交给确定性规则，便宜且稳定；高价值异常才触发单个 LangGraph 调查 Agent，不用多智能体增加不可控风险。',
   },
   {
-    id: 'D08',
-    title: '首期只开放一个受控写入 Action',
-    detail: 'MVP 写入动作严格收敛为 CreateMaintenanceOrder，把权限、审批哈希、MES 版本复核、幂等回执与 UNKNOWN 对账一次做实。',
+    id: '取舍 04',
+    title: '首期只放开一个写入动作',
+    detail: '第一版只允许「创建维修工单」这一种回写操作，把权限、审批绑定、状态复核、幂等防重和超时对账一次打磨扎实。',
   },
 ];
 
 const governanceGroups = [
   {
-    pillar: '01 · 权威源、血缘与口径',
+    pillar: '01 · 谁说了算 & 没数据时不瞎猜',
     codes: 'CR-01 · CR-06 · CR-09',
     points: [
-      '区分 SOURCE / DERIVED / INFERRED 三类事实，派生进度完整记录多输入来源与版本血缘。',
-      '区分源系统不可用（OFFLINE）与历史事实过期（STALE），缺失事实输出 UNKNOWN 而非强行判安全。',
-      '订单进度按合格件数加权计算，先核验 MES 任务计划总量是否匹配 ERP 订单目标量。',
+      '分清「原始数据」「算出来的进度」和「AI 推断」，进度按合格件数加权算，先核对 MES 任务总量和 ERP 订单总量是否对得上。',
+      '分清「系统连不上（OFFLINE）」和「数据太旧了（STALE）」，缺事实就老实标 UNKNOWN，绝不强行判断成「一切正常」。',
     ],
   },
   {
-    pillar: '02 · 并发写入、事件与投影重建',
+    pillar: '02 · 防止并发写乱 & 重建不丢记录',
     codes: 'CR-02 · CR-03 · CR-07',
     points: [
-      '放弃进程内锁方案，改由单实例 Command Worker 串行化关键写入，不虚构跨库分布式事务。',
-      '补齐 outbox / inbox / jobs / commands / dead_letter 持久表，支持事件重放与死信排查。',
-      '投影重建采用维护状态 + 水位线 + 事务发布，严格保留历史审批、证据快照与身份映射。',
+      '关键业务写入由单一 Command Worker 排队执行，配合 Outbox / Inbox 事件表和死信表，避免多路并发写坏数据。',
+      '重新同步本体视图时走维护水位线发布，严格保留历史审批记录、证据快照和设备身份映射。',
     ],
   },
   {
-    pillar: '03 · 双周期分离、审批幂等与库存池',
+    pillar: '03 · 开单不等于修好 & 超时不重复建单',
     codes: 'CR-04 · CR-05 · CR-08',
     points: [
-      '分离「设备故障周期」与「订单影响周期」，工单绑定源故障周期；创建工单不等于故障恢复。',
-      '审批绑定请求参数哈希与预期业务版本；EAM 提交后接口超时进入 UNKNOWN，通过原幂等键对账。',
-      '同仓库同物料的共享库存池统一扣减虚拟余额，彻底消除并发查询导致的库存重复计入。',
+      '把「设备故障周期」和「订单受影响周期」拆开：任务转产可先解除订单风险，但设备没修好前故障事件不关闭。',
+      '审批绑定参数哈希与设备版本；万一接口超时（UNKNOWN），用原幂等键查回执对账，确保绝不重复开单；共享库存池统一扣减不重算。',
     ],
   },
   {
-    pillar: '04 · Agent 预算、报告核验与环境隔离',
+    pillar: '04 · 管住 Agent 成本与幻觉',
     codes: 'CR-10 · CR-11 · CR-12',
     points: [
-      '工具调用次数与成本预算持久化存储，断点恢复不重置预算，避免循环失控。',
-      '引入 Report Validator 对调查报告做证据存在性、权限边界与关键数值硬核验。',
-      '演示环境重置受权限门禁控制，执行前先排空队列并对账，防止破坏进行中的事务状态。',
+      'Agent 的调用次数和预算持久化落库，任务断点重启也不会清空计数，防止死循环烧干 token。',
+      '报告发布前经过 Report Validator 硬核验：引用的证据记录必须真实存在、数值对得上、不越权，才能展示给业务人员。',
     ],
   },
 ];
@@ -272,9 +301,9 @@ const plannedItems = [
         <div class="stage-head">
           <div class="stage-intro">
             <p class="eyebrow eyebrow-light">Live Prototype · 现场可操作演示台</p>
-            <h2 id="live-demo-title">六个核心交互原型，一屏切换演示。</h2>
+            <h2 id="live-demo-title">主线三步演示，外加三项细节实验。</h2>
             <p class="stage-desc">
-              以下全部加载自项目归档内的真实交互组件（前端内存状态模拟，不依赖外部后端或模型 Key），可直接按从业务闭环到工程治理的顺序逐步点击演示。
+              先按「主线 01 → 02 → 03」顺着点，3 分钟就能把业务闭环、本体关系和审批防重讲完整；如果进一步追问库存、数据过期或规则扫描，再切到「补充 04–06」。全部为前端本地模拟，点开即用。
             </p>
           </div>
           <div class="stage-actions">
@@ -292,7 +321,7 @@ const plannedItems = [
             <button
               type="button"
               role="tab"
-              class="demo-tab"
+              class:list={['demo-tab', { 'is-primary-tab': tab.primary }]}
               data-widget-tab={tab.id}
               data-standalone={tab.standalone}
               data-summary={tab.summary}
@@ -394,10 +423,23 @@ const plannedItems = [
       <div class="os-container">
         <div class="section-head">
           <p class="eyebrow">02 · 技术架构与数据建模</p>
-          <h2 id="arch-title">三个业务世界分离：事实权威、本体投影与智能运行态</h2>
+          <h2 id="arch-title">四步看懂整套架构：原账不动 · 关系翻译 · 规则在前 · 审批回写</h2>
           <p class="section-sub">
-            本体层不是拿来替代业务系统的超级数据库。设计上严格划分 Source World（4 个独立权威源库）、Ontology World（统一对象、关系与身份映射投影）和 Intelligence World（规则、异常、调查证据、审批与 Checkpoint），写边界不可绕过。
+            本体层不是拿来替代原有 ERP / MES 的超级大库，而是架在四个独立业务库上面的一层「统一翻译官 + 关系地图」。底下各记各的账，中间连关系，上面先靠规则报警、再靠 AI 调查、最后人工审批回写。
           </p>
+        </div>
+
+        <div class="plain-layers" aria-label="架构四层白话拆解">
+          {plainLayers.map((layer) => (
+            <article class="plain-layer-card">
+              <div class="plain-layer-meta">
+                <span class="plain-layer-step">{layer.step}</span>
+                <span class="plain-layer-role">{layer.role}</span>
+              </div>
+              <h3>{layer.title}</h3>
+              <p>{layer.plain}</p>
+            </article>
+          ))}
         </div>
 
         <div class="arch-layout">
@@ -1121,6 +1163,10 @@ const plannedItems = [
     transform: scale(0.98);
   }
 
+  .demo-tab.is-primary-tab {
+    border-color: rgba(94, 234, 212, 0.24);
+  }
+
   .demo-tab[aria-selected='true'] {
     border-color: #38c5b5;
     background: rgba(13, 148, 136, 0.16);
@@ -1316,6 +1362,51 @@ const plannedItems = [
   }
 
   /* ==================== ARCHITECTURE LAYOUT ==================== */
+  .plain-layers {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-16);
+    margin-bottom: var(--space-28);
+  }
+
+  .plain-layer-card {
+    padding: 18px 18px 20px;
+    border: 1px solid var(--os-line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--os-surface);
+  }
+
+  .plain-layer-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .plain-layer-step {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: var(--weight-semibold);
+    color: var(--os-accent);
+  }
+
+  .plain-layer-role {
+    font-size: 12px;
+    color: var(--os-muted);
+  }
+
+  .plain-layer-card h3 {
+    font-size: 15px;
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+
+  .plain-layer-card p {
+    font-size: 13.5px;
+    line-height: 1.68;
+    color: var(--os-copy);
+  }
+
   .arch-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1677,6 +1768,7 @@ const plannedItems = [
     }
 
     .decision-grid,
+    .plain-layers,
     .shelf-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -1727,6 +1819,7 @@ const plannedItems = [
     }
 
     .demo-tabs,
+    .plain-layers,
     .scenario-grid,
     .decision-grid,
     .shelf-grid {

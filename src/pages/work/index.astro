@@ -6,6 +6,7 @@ import GuitarScoreCover from '../../components/GuitarScoreCover.astro';
 import PmWorkbenchCover from '../../components/PmWorkbenchCover.astro';
 import OntologyStudioCover from '../../components/OntologyStudioCover.astro';
 import EnterpriseCourseCover from '../../components/EnterpriseCourseCover.astro';
+import SoraUiCover from '../../components/SoraUiCover.astro';
 import qiejiDesktop from '../../assets/apps/qieji-desktop.jpg';
 
 const projects = (await getCollection('work')).filter((project) => !project.data.draft);
@@ -41,6 +42,7 @@ const sortedProjects = projects.sort((a, b) => {
 });
 const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
 const pmWorkbenchWebsite = 'https://luyaowo.github.io/pm-proto-agent/';
+const soraUiWebsite = 'https://luyaowo.github.io/sora-ui/';
 const workListSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 240px, 312px';
 const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) calc((100vw - 72px) / 2), 452px';
 ---
@@ -67,6 +69,17 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px)
       <section class="apps" aria-labelledby="apps-title">
         <h2 class="section-title" id="apps-title">应用开发</h2>
         <div class="apps-list">
+          <a class="app-card project-card" href={soraUiWebsite} target="_blank" rel="noreferrer" aria-label="Sora UI 开源设计系统">
+            <figure class="item-cover workbench-cover" aria-hidden="true">
+              <SoraUiCover />
+            </figure>
+            <div class="item-copy">
+              <p class="item-roles">开源设计系统 · React 组件库</p>
+              <h3>Sora UI</h3>
+              <p class="item-summary">面向移动端的开源设计系统与 React 组件库，包含 60 个感官校准色彩令牌、200 枚 48×48 矢量图标、35 个移动端交互组件与实时 375px 模拟器文档站。</p>
+            </div>
+            <span class="case-arrow" aria-hidden="true">→</span>
+          </a>
           <a class="app-card project-card" href="/work/ontology-studio">
             <figure class="item-cover workbench-cover" aria-hidden="true">
               <OntologyStudioCover />
