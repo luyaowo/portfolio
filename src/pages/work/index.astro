@@ -4,6 +4,8 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import GuitarScoreCover from '../../components/GuitarScoreCover.astro';
 import PmWorkbenchCover from '../../components/PmWorkbenchCover.astro';
+import OntologyStudioCover from '../../components/OntologyStudioCover.astro';
+import EnterpriseCourseCover from '../../components/EnterpriseCourseCover.astro';
 import qiejiDesktop from '../../assets/apps/qieji-desktop.jpg';
 
 const projects = (await getCollection('work')).filter((project) => !project.data.draft);
@@ -65,6 +67,28 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px)
       <section class="apps" aria-labelledby="apps-title">
         <h2 class="section-title" id="apps-title">应用开发</h2>
         <div class="apps-list">
+          <a class="app-card project-card" href="/work/ontology-studio">
+            <figure class="item-cover workbench-cover" aria-hidden="true">
+              <OntologyStudioCover />
+            </figure>
+            <div class="item-copy">
+              <p class="item-roles">AI 产品与工程架构 · 交互原型</p>
+              <h3>Ontology Studio</h3>
+              <p class="item-summary">面向制造业 ERP / MES / WMS / EAM 数据孤岛的主动式本体智能体平台，涵盖五库建模、规则检测、LangGraph 调查与受控 Action 闭环。</p>
+            </div>
+            <span class="case-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="app-card project-card" href="/demos/enterprise-ai-course/index.html">
+            <figure class="item-cover workbench-cover" aria-hidden="true">
+              <EnterpriseCourseCover />
+            </figure>
+            <div class="item-copy">
+              <p class="item-roles">交互式工程课程 · 8 讲归档</p>
+              <h3>企业级 AI 与本体智能体实战课</h3>
+              <p class="item-summary">面向 AI 产品工程师与 FDE 的八讲体系化交互教材，贯通业务本体、SQL 映射、FastAPI、图谱 KAG、LangGraph 与 OWL，含 165 张图示与 45 个交互实验。</p>
+            </div>
+            <span class="case-arrow" aria-hidden="true">→</span>
+          </a>
           <a class="app-card project-card" href={qiejiWebsite} aria-label="且记官网">
             <figure class="item-cover app-image">
               <Image

@@ -1,0 +1,8 @@
+{
+  "unapproved": "403",
+  "stale_version": "409",
+  "same_key": "existing receipt",
+  "different_key_same_active_fault": "409",
+  "timeout_after_commit": "UNKNOWN then reconcile",
+  "unknown_data": "no new write"
+}

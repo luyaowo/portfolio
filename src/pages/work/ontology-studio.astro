@@ -1,0 +1,1760 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const description =
+  '面向制造业跨系统数据孤岛的主动式本体智能体平台。围绕 ERP / MES / WMS / EAM 统一业务对象、语义映射、确定性规则、LangGraph 智能调查与受控 Action，完成 M0 架构设计与交互原型验证。';
+
+const archiveHome = '/demos/ontology-studio/index.html';
+const doc01Url = '/demos/ontology-studio/01-product.html';
+const doc02Url = '/demos/ontology-studio/02-data.html';
+const doc02AUrl = '/demos/ontology-studio/02A-review.html';
+const courseHome = '/demos/enterprise-ai-course/index.html';
+
+const demoTabs = [
+  {
+    id: 'incident',
+    index: '01',
+    label: '异常中心与 S01 闭环',
+    badge: '产品闭环',
+    standalone: '/demos/ontology-studio/interactive/incident.html',
+    summary: '选中 INC-001 查看业务证据与关联订单，运行 Agent 调查后提交审批；可勾选「设备已恢复 V18」触发 409 状态冲突拦截，或正常创建模拟工单 WO-001。',
+    cue: '演示要点：说明为什么 AI 不能直接写业务库，以及「工单创建成功 ≠ 设备故障解决」。',
+  },
+  {
+    id: 'graph02',
+    index: '02',
+    label: '本体关系图谱',
+    badge: '本体模型',
+    standalone: '/demos/ontology-studio/interactive/graph02.html',
+    summary: '切换起点对象（EQ-002 / MAT-001 / SUP-001）与 1–4 跳深度，勾选「分配已失效」实时验证有效关系如何裁剪受影响订单。',
+    cue: '演示要点：说明「双向图可达性」与「有效业务影响路径」的边界。',
+  },
+  {
+    id: 'action02',
+    index: '03',
+    label: '受控 Action 与对账',
+    badge: '工程治理',
+    standalone: '/demos/ontology-studio/interactive/action02.html',
+    summary: '模拟权限、审批绑定、MES 版本从 V17 变为 V18 的 409 冲突，以及「EAM 提交成功但响应超时（UNKNOWN）」后按原幂等键对账找回回执。',
+    cue: '演示要点：体现 FDE 工程思维：权限、审批哈希、幂等键与 UNKNOWN 对账。',
+  },
+  {
+    id: 'allocation02',
+    index: '04',
+    label: '共享库存池分配',
+    badge: '数据口径',
+    standalone: '/demos/ontology-studio/interactive/allocation02.html',
+    summary: '调节可用库存与 T-002 / T-003 需求并切换优先级，直观对比「各自独立查库存导致虚增」与「统一资源池顺序扣减」的差异。',
+    cue: '演示要点：CR-08 评审修订：禁止多个任务重复计入同一份未分配库存。',
+  },
+  {
+    id: 'consistency02',
+    index: '05',
+    label: '跨系统状态冲突',
+    badge: '三值规则',
+    standalone: '/demos/ontology-studio/interactive/consistency02.html',
+    summary: '组合 MES 运行态、EAM 维修态、停机要求与数据时效，区分「R04 状态冲突」「设备故障待维修信号」与「过期数据先标 UNKNOWN」。',
+    cue: '演示要点：CR-06 评审修订：不把缺数据或数据过期草率判成无异常。',
+  },
+  {
+    id: 'scenario02',
+    index: '06',
+    label: '五场景规则扫描',
+    badge: '主动感知',
+    standalone: '/demos/ontology-studio/interactive/scenario02.html',
+    summary: '自由注入设备故障、无效 ERP 引用、物料缺口、推进业务时间与 EAM 过期，点击扫描一次性触发 R01–R07 多类异常信号。',
+    cue: '演示要点：先用确定性规则低成本发现问题，再由 Agent 调查高价值异常。',
+  },
+];
+
+const scenarios = [
+  {
+    code: 'S01',
+    tag: '端到端主场景',
+    title: '设备故障影响订单交付',
+    chain: 'MES 设备故障 → 关联任务 T-002 / T-003 → 关联订单 O-102 / O-103 → Agent 调查 → 审批创建 EAM 维修工单',
+  },
+  {
+    code: 'S02',
+    tag: '供应链风险',
+    title: '共享库存缺口识别',
+    chain: 'WMS 未分配可用库存不足 → 统一资源池按优先级扣减 → 计算真实任务缺口与受影响订单',
+  },
+  {
+    code: 'S03',
+    tag: '交期预警',
+    title: '订单临期与进度落后',
+    chain: 'ERP 交期 + MES 合格量加权进度 → 命中 R01 规则 → 深入核查设备、库存与备用产能',
+  },
+  {
+    code: 'S04',
+    tag: '跨系统一致性',
+    title: 'MES 与 EAM 状态冲突',
+    chain: '设备显示 RUNNING 但 EAM 处于要求停机的 REPAIRING → 对齐新鲜度与版本 → 提交人工核查',
+  },
+  {
+    code: 'S05',
+    tag: '数据治理',
+    title: '无效引用与完整性异常',
+    chain: '生产任务引用不存在的 ERP 订单或设备 → 保留原始事实并标记 INVALID / 隔离修复',
+  },
+];
+
+const decisions = [
+  {
+    id: 'D01–D02',
+    title: '单场景切入 + 四套逻辑独立源库',
+    detail: '以「订单交付风险」串联 ERP / MES / WMS / EAM 四个独立 SQLite 源库，不绕过业务边界，真实复现跨系统语义映射与脏数据问题。',
+  },
+  {
+    id: 'D03–D05',
+    title: '模块化单体起步，拒绝过早分布式',
+    detail: '采用 React / TypeScript + FastAPI + SQLite + NetworkX 起步；Neo4j、OWL 与 KAG 留作独立对照实验，按真实业务复杂度渐进演进。',
+  },
+  {
+    id: 'D06–D07',
+    title: '确定性规则在前，单主 Agent 调查在后',
+    detail: '先由规则引擎完成低成本主动发现，再触发单个 LangGraph 主调查 Agent 动态取证与持久化中断（Interrupt），避免多智能体黑盒。',
+  },
+  {
+    id: 'D08',
+    title: '首期只开放一个受控写入 Action',
+    detail: 'MVP 写入动作严格收敛为 CreateMaintenanceOrder，把权限、审批哈希、MES 版本复核、幂等回执与 UNKNOWN 对账一次做实。',
+  },
+];
+
+const governanceGroups = [
+  {
+    pillar: '01 · 权威源、血缘与口径',
+    codes: 'CR-01 · CR-06 · CR-09',
+    points: [
+      '区分 SOURCE / DERIVED / INFERRED 三类事实，派生进度完整记录多输入来源与版本血缘。',
+      '区分源系统不可用（OFFLINE）与历史事实过期（STALE），缺失事实输出 UNKNOWN 而非强行判安全。',
+      '订单进度按合格件数加权计算，先核验 MES 任务计划总量是否匹配 ERP 订单目标量。',
+    ],
+  },
+  {
+    pillar: '02 · 并发写入、事件与投影重建',
+    codes: 'CR-02 · CR-03 · CR-07',
+    points: [
+      '放弃进程内锁方案，改由单实例 Command Worker 串行化关键写入，不虚构跨库分布式事务。',
+      '补齐 outbox / inbox / jobs / commands / dead_letter 持久表，支持事件重放与死信排查。',
+      '投影重建采用维护状态 + 水位线 + 事务发布，严格保留历史审批、证据快照与身份映射。',
+    ],
+  },
+  {
+    pillar: '03 · 双周期分离、审批幂等与库存池',
+    codes: 'CR-04 · CR-05 · CR-08',
+    points: [
+      '分离「设备故障周期」与「订单影响周期」，工单绑定源故障周期；创建工单不等于故障恢复。',
+      '审批绑定请求参数哈希与预期业务版本；EAM 提交后接口超时进入 UNKNOWN，通过原幂等键对账。',
+      '同仓库同物料的共享库存池统一扣减虚拟余额，彻底消除并发查询导致的库存重复计入。',
+    ],
+  },
+  {
+    pillar: '04 · Agent 预算、报告核验与环境隔离',
+    codes: 'CR-10 · CR-11 · CR-12',
+    points: [
+      '工具调用次数与成本预算持久化存储，断点恢复不重置预算，避免循环失控。',
+      '引入 Report Validator 对调查报告做证据存在性、权限边界与关键数值硬核验。',
+      '演示环境重置受权限门禁控制，执行前先排空队列并对账，防止破坏进行中的事务状态。',
+    ],
+  },
+];
+
+const archiveLinks = [
+  { code: '00', title: '项目总览与交互入口', meta: '总览 · 全部 14 个交互实验', href: archiveHome },
+  { code: '01', title: '产品与技术实施方案', meta: '8 部分 · 22 节 · 19 张 SVG', href: doc01Url },
+  { code: '02', title: '本体模型与数据库详细设计', meta: '15 章 · 5 库 DDL · 25 张 SVG', href: doc02Url },
+  { code: '02A', title: '数据库与本体技术评审记录', meta: 'CR-01 到 CR-12 修订追踪', href: doc02AUrl },
+];
+
+const doneItems = [
+  '01 产品与技术实施方案（PRD、信息架构、S01–S05 业务场景与技术选型）',
+  '02 本体模型与数据库详细设计（15 章、五套独立 SQLite DDL 与索引草案）',
+  '02A 工程技术评审（CR-01 到 CR-12 高风险架构问题识别与文档修订合并）',
+  '7 份 JSON 契约定义（本体 Schema、身份映射、权威属性、状态与 Action 契约）',
+  '设计级自动化验证：SQLite 30/30 项结构与计算检查 + Playwright 30/30 项渲染检查',
+  '44 张独立 SVG 架构图示 + 14 个前端内存交互原型与实验台',
+];
+
+const plannedItems = [
+  '03 工程开发计划与验收规范（下一阶段启动）',
+  '04 产品 UI 与交互设计规范（待开展）',
+  'M1–M8 正式工程实施：FastAPI 服务层状态机、真实鉴权与审批流',
+  'LangGraph 真实 Agent 运行时、Checkpointer 持久化与 Report Validator 代码落地',
+  'Outbox/Inbox 事件消费、Command Worker 串行写入与端到端 S01–S05 自动化集成测试',
+];
+---
+
+<Layout title="Ontology Studio · 制造业主动式本体智能体平台 · 路遥知玛丽" description={description}>
+  <article class="os-page">
+    <!-- ==================== 1. TOP NAVIGATION BAR ==================== -->
+    <div class="os-container os-topbar">
+      <a class="os-back" href="/work#apps-title">← 应用开发</a>
+      <nav class="os-anchors" aria-label="页面导览">
+        <a href="#live-demo">交互演示</a>
+        <a href="#business-loop">业务闭环</a>
+        <a href="#architecture">本体与五库</a>
+        <a href="#governance">工程治理</a>
+        <a href="#boundary">阶段边界</a>
+      </nav>
+    </div>
+
+    <!-- ==================== 2. EDITORIAL FOLIO HERO ==================== -->
+    <header class="os-container">
+      <div class="hero-folio">
+        <div class="hero-copy">
+          <div class="brand-lockup">
+            <span class="brand-mark" aria-hidden="true">◉</span>
+            <span class="brand-name">Connect · Understand · Act</span>
+          </div>
+
+          <h1>Ontology Studio</h1>
+          <p class="hero-subtitle">制造业主动式本体智能体平台</p>
+          <p class="hero-lead">
+            面向制造业 ERP、MES、WMS、EAM 跨系统数据孤岛，设计基于运营型本体的企业级 AI 应用架构。用统一业务对象、确定性规则、LangGraph 智能调查与受控 Action，打通从发现异常到审批执行的运营闭环。
+          </p>
+
+          <div class="tag-row" aria-label="项目标签">
+            <span>Ontology</span>
+            <span>Enterprise AI</span>
+            <span>LangGraph</span>
+            <span>FDE</span>
+            <span>AI Product Engineering</span>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn-primary" href={archiveHome} target="_blank" rel="noopener noreferrer">打开完整设计档案 ↗</a>
+            <a class="btn-ghost" href="#live-demo">现场操作交互原型 ↓</a>
+          </div>
+
+          <dl class="hero-stats" aria-label="设计基线指标">
+            <div>
+              <dt>当前阶段</dt>
+              <dd>M0 架构与交互原型</dd>
+            </div>
+            <div>
+              <dt>设计资产</dt>
+              <dd>5 库 DDL · 44 张图 · 14 个实验</dd>
+            </div>
+            <div>
+              <dt>设计级验证</dt>
+              <dd>SQLite 30/30 · 评审 12 项 CR</dd>
+            </div>
+          </dl>
+        </div>
+
+        <figure class="hero-visual">
+          <button
+            type="button"
+            class="diagram-plate hero-plate"
+            data-lightbox-src="/demos/ontology-studio/assets/diagrams/02-loop.svg"
+            data-lightbox-label="Ontology Studio 核心业务闭环（Connect → Sense → Understand → Act → Verify）"
+            aria-haspopup="dialog"
+            aria-label="放大查看核心业务闭环图"
+          >
+            <img
+              src="/demos/ontology-studio/assets/diagrams/02-loop.svg"
+              alt="Ontology Studio 核心业务闭环：从跨系统连接、主动感知、关系理解，到受控行动与结果验证"
+              loading="eager"
+            />
+            <span class="plate-zoom-hint" aria-hidden="true">点击放大 ↗</span>
+          </button>
+          <figcaption>核心运营闭环：不是被动聊天机器人，而是从跨系统感知到受控回写与复核的持续运营系统。</figcaption>
+        </figure>
+      </div>
+    </header>
+
+    <!-- ==================== 3. FULL-BLEED DEEP INK INTERACTIVE DEMO STAGE ==================== -->
+    <section id="live-demo" class="ink-stage" aria-labelledby="live-demo-title">
+      <div class="os-container">
+        <div class="stage-head">
+          <div class="stage-intro">
+            <p class="eyebrow eyebrow-light">Live Prototype · 现场可操作演示台</p>
+            <h2 id="live-demo-title">六个核心交互原型，一屏切换演示。</h2>
+            <p class="stage-desc">
+              以下全部加载自项目归档内的真实交互组件（前端内存状态模拟，不依赖外部后端或模型 Key），可直接按从业务闭环到工程治理的顺序逐步点击演示。
+            </p>
+          </div>
+          <div class="stage-actions">
+            <a id="demo-popout" class="stage-link" href={demoTabs[0].standalone} target="_blank" rel="noopener noreferrer">
+              独立全屏演示 ↗
+            </a>
+            <a class="stage-link stage-link-muted" href={archiveHome} target="_blank" rel="noopener noreferrer">
+              查看全部 14 个实验
+            </a>
+          </div>
+        </div>
+
+        <div class="demo-tabs" role="tablist" aria-label="选择交互原型">
+          {demoTabs.map((tab, i) => (
+            <button
+              type="button"
+              role="tab"
+              class="demo-tab"
+              data-widget-tab={tab.id}
+              data-standalone={tab.standalone}
+              data-summary={tab.summary}
+              data-cue={tab.cue}
+              aria-selected={i === 0 ? 'true' : 'false'}
+            >
+              <span class="demo-tab-index">{tab.index}</span>
+              <span class="demo-tab-label">{tab.label}</span>
+              <span class="demo-tab-badge">{tab.badge}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="demo-guide" aria-live="polite">
+          <p id="demo-summary" class="demo-summary">{demoTabs[0].summary}</p>
+          <p id="demo-cue" class="demo-cue">{demoTabs[0].cue}</p>
+        </div>
+
+        <div class="demo-frame-shell">
+          <div class="demo-frame-bar" aria-hidden="true">
+            <span class="bar-dot"></span>
+            <span class="bar-dot"></span>
+            <span class="bar-dot"></span>
+            <span id="demo-frame-path" class="bar-path">interactive / incident.html</span>
+            <span class="bar-status">FRONTEND SIMULATION</span>
+          </div>
+          <iframe
+            id="demo-iframe"
+            class="demo-iframe"
+            src="/demos/ontology-studio/interactive/embed.html?widget=incident&theme=dark"
+            title="Ontology Studio 交互原型演示"
+            loading="eager"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. BUSINESS VALUE & S01 CLOSED LOOP ==================== -->
+    <section id="business-loop" class="os-section os-container" aria-labelledby="loop-title">
+      <div class="section-head">
+        <p class="eyebrow">01 · 业务价值与场景切入</p>
+        <h2 id="loop-title">打通四个业务孤岛，先跑透一条真实订单风险闭环</h2>
+        <p class="section-sub">
+          ERP 知道订单快到期，MES 知道机床停机了，WMS 知道物料有缺口，EAM 知道工单在维修。每个单系统都运转正常，唯独跨系统的交付风险只能靠人工拉群拼表。V1.0 刻意克制范围，围绕 5 个可重复验证的制造业场景展开，以 S01 作为端到端主链路。
+        </p>
+      </div>
+
+      <div class="diagram-duo">
+        <figure class="diagram-card">
+          <button
+            type="button"
+            class="diagram-plate"
+            data-lightbox-src="/demos/ontology-studio/assets/diagrams/01-traditional.svg"
+            data-lightbox-label="传统制造业跨系统数据孤岛现状"
+            aria-haspopup="dialog"
+          >
+            <img src="/demos/ontology-studio/assets/diagrams/01-traditional.svg" alt="传统企业 ERP、MES、WMS、EAM 相互隔离的业务环境" loading="lazy" />
+            <span class="plate-zoom-hint" aria-hidden="true">放大 ↗</span>
+          </button>
+          <figcaption><strong>痛点：</strong>业务事实分散在 ERP、MES、WMS、EAM 四个系统中，缺少统一语义关联层。</figcaption>
+        </figure>
+
+        <figure class="diagram-card">
+          <button
+            type="button"
+            class="diagram-plate"
+            data-lightbox-src="/demos/ontology-studio/assets/diagrams/05-impact.svg"
+            data-lightbox-label="S01 设备故障影响网络（EQ-002 → 任务 → 订单 → 异常事件）"
+            aria-haspopup="dialog"
+          >
+            <img src="/demos/ontology-studio/assets/diagrams/05-impact.svg" alt="数控机床 EQ-002 故障沿本体关系传导至任务 T-002/T-003 与订单 O-102/O-103" loading="lazy" />
+            <span class="plate-zoom-hint" aria-hidden="true">放大 ↗</span>
+          </button>
+          <figcaption><strong>S01 影响网络：</strong>EQ-002 停机后沿本体关系自动定位 2 个在制任务与 2 个临期订单，生成可追溯事件 INC-001。</figcaption>
+        </figure>
+      </div>
+
+      <div class="scenario-grid">
+        {scenarios.map((item) => (
+          <article class="scenario-card">
+            <div class="scenario-top">
+              <span class="scenario-code">{item.code}</span>
+              <span class="scenario-tag">{item.tag}</span>
+            </div>
+            <h3>{item.title}</h3>
+            <p>{item.chain}</p>
+          </article>
+        ))}
+      </div>
+
+      <aside class="callout-strip">
+        <strong>关键业务边界：</strong>
+        创建维修工单成功，并不代表设备故障已经解决，更不代表订单一定能够按期交付。系统将「设备故障周期」与「订单影响周期」显式分离，只有重新采集到 MES 权威状态恢复并复核通过，事件才允许关闭。
+      </aside>
+    </section>
+
+    <!-- ==================== 5. ONTOLOGY & FIVE-DATABASE ARCHITECTURE ==================== -->
+    <section id="architecture" class="os-section os-section-tinted" aria-labelledby="arch-title">
+      <div class="os-container">
+        <div class="section-head">
+          <p class="eyebrow">02 · 技术架构与数据建模</p>
+          <h2 id="arch-title">三个业务世界分离：事实权威、本体投影与智能运行态</h2>
+          <p class="section-sub">
+            本体层不是拿来替代业务系统的超级数据库。设计上严格划分 Source World（4 个独立权威源库）、Ontology World（统一对象、关系与身份映射投影）和 Intelligence World（规则、异常、调查证据、审批与 Checkpoint），写边界不可绕过。
+          </p>
+        </div>
+
+        <div class="arch-layout">
+          <div class="arch-diagrams">
+            <figure class="diagram-card">
+              <button
+                type="button"
+                class="diagram-plate"
+                data-lightbox-src="/demos/ontology-studio/assets/diagrams/02d-01-worlds.svg"
+                data-lightbox-label="三个业务世界与六库存储边界（Source / Ontology / Intelligence）"
+                aria-haspopup="dialog"
+              >
+                <img src="/demos/ontology-studio/assets/diagrams/02d-01-worlds.svg" alt="三个业务世界：四个独立源库、studio.db 本体与智能层、checkpoints.db" loading="lazy" />
+                <span class="plate-zoom-hint" aria-hidden="true">放大 ↗</span>
+              </button>
+              <figcaption><strong>三层边界：</strong>订单交期只能由 ERP 修改，设备运行态以 MES 为准，大模型推理结果永远不覆盖源事实。</figcaption>
+            </figure>
+
+            <figure class="diagram-card">
+              <button
+                type="button"
+                class="diagram-plate"
+                data-lightbox-src="/demos/ontology-studio/assets/diagrams/02d-10-ontology.svg"
+                data-lightbox-label="九类核心业务对象与本体关系模型"
+                aria-haspopup="dialog"
+              >
+                <img src="/demos/ontology-studio/assets/diagrams/02d-10-ontology.svg" alt="九类核心业务对象与关系定义：客户、订单、任务、设备、物料、库存、供应商、维修工单与异常" loading="lazy" />
+                <span class="plate-zoom-hint" aria-hidden="true">放大 ↗</span>
+              </button>
+              <figcaption><strong>统一本体模型：</strong>9 类业务对象、显式有效期关系与 7 条核心检测规则，配套 7 份 JSON 契约定义。</figcaption>
+            </figure>
+          </div>
+
+          <figure class="diagram-card arch-tall">
+            <button
+              type="button"
+              class="diagram-plate arch-tall-plate"
+              data-lightbox-src="/demos/ontology-studio/assets/diagrams/02d-25-architecture.svg"
+              data-lightbox-label="Ontology Studio 完整分层技术架构总图"
+              aria-haspopup="dialog"
+            >
+              <img src="/demos/ontology-studio/assets/diagrams/02d-25-architecture.svg" alt="完整分层技术架构：工作台、FastAPI、Rule Engine / LangGraph / Report Validator、Ontology Core、Outbox/Action/Audit 与四源适配器" loading="lazy" />
+              <span class="plate-zoom-hint" aria-hidden="true">放大 ↗</span>
+            </button>
+            <figcaption><strong>逻辑分层总图：</strong>确定性规则、LangGraph 调查与 Report Validator 协同运行，向下通过单实例 Command Worker 受控回写。</figcaption>
+          </figure>
+        </div>
+
+        <div class="decision-grid">
+          {decisions.map((item) => (
+            <article class="decision-card">
+              <span class="decision-id">{item.id}</span>
+              <h3>{item.title}</h3>
+              <p>{item.detail}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. ENGINEERING GOVERNANCE & CR-01~CR-12 ==================== -->
+    <section id="governance" class="os-section os-container" aria-labelledby="gov-title">
+      <div class="section-head">
+        <p class="eyebrow">03 · 工程治理与技术评审（02A）</p>
+        <h2 id="gov-title">把容易翻车的 12 个工程深水区，在写代码前先拆干净</h2>
+        <p class="section-sub">
+          企业级 AI 项目最容易在「Demo 看起来很顺，一进生产就数据打架、重复建单或状态错乱」处翻车。在 02 详细设计完成后，针对数据库、并发写入、审批幂等与 Agent 边界做了一轮 12 项技术评审（CR-01 到 CR-12），并将修订合并进基线与 DDL。
+        </p>
+      </div>
+
+      <div class="gov-diagrams">
+        <figure class="diagram-card">
+          <button
+            type="button"
+            class="diagram-plate"
+            data-lightbox-src="/demos/ontology-studio/assets/diagrams/02d-20-action.svg"
+            data-lightbox-label="受控 Action 审批、版本复核与幂等对账链路"
+            aria-haspopup="dialog"
+          >
+            <img src="/demos/ontology-studio/assets/diagrams/02d-20-action.svg" alt="受控 Action 执行链路：权限校验、审批参数哈希、MES 实时版本复核、幂等键写入与 UNKNOWN 回执对账" loading="lazy" />
+            <span class="plate-zoom-hint" aria-hidden="true">放大 ↗</span>
+          </button>
+          <figcaption><strong>Action 治理链路：</strong>权限、审批参数哈希、实时状态复核、幂等回执与超时对账缺一不可。</figcaption>
+        </figure>
+
+        <figure class="diagram-card">
+          <button
+            type="button"
+            class="diagram-plate"
+            data-lightbox-src="/demos/ontology-studio/assets/diagrams/02d-17-episode.svg"
+            data-lightbox-label="CR-04 双周期分离：设备故障周期 vs 订单影响周期"
+            aria-haspopup="dialog"
+          >
+            <img src="/demos/ontology-studio/assets/diagrams/02d-17-episode.svg" alt="设备故障周期与订单影响周期的独立状态流转与解除策略" loading="lazy" />
+            <span class="plate-zoom-hint" aria-hidden="true">放大 ↗</span>
+          </button>
+          <figcaption><strong>双周期模型（CR-04）：</strong>任务转产可解除订单影响，但不关闭设备故障周期；维修工单严格绑定源故障周期。</figcaption>
+        </figure>
+      </div>
+
+      <div class="gov-grid">
+        {governanceGroups.map((group) => (
+          <article class="gov-card">
+            <div class="gov-card-head">
+              <h3>{group.pillar}</h3>
+              <span class="gov-codes">{group.codes}</span>
+            </div>
+            <ul>
+              {group.points.map((pt) => (
+                <li>{pt}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+
+      <div class="archive-shelf" aria-label="完整归档文档入口">
+        <div class="shelf-head">
+          <h3>完整设计档案直达（站内已托管）</h3>
+          <p>面试如需展开细看某张 ER 图、完整 15 章数据库设计或 CR-01 到 CR-12 原文，可直接点开对应文档。</p>
+        </div>
+        <div class="shelf-grid">
+          {archiveLinks.map((doc) => (
+            <a class="shelf-card" href={doc.href} target="_blank" rel="noopener noreferrer">
+              <span class="shelf-code">{doc.code}</span>
+              <div class="shelf-copy">
+                <strong>{doc.title}</strong>
+                <span>{doc.meta}</span>
+              </div>
+              <span class="shelf-arrow" aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. HONEST BOUNDARY & COMPANION COURSE ==================== -->
+    <section id="boundary" class="os-section os-section-tinted" aria-labelledby="boundary-title">
+      <div class="os-container">
+        <div class="section-head">
+          <p class="eyebrow">04 · 当前边界与项目脉络</p>
+          <h2 id="boundary-title">清楚区分「已验证设计」与「待实施工程」</h2>
+          <p class="section-sub">
+            现阶段定位为个人研究与工程架构设计项目（M0 基线），刻意把设计验证和生产编码划清界线，后续可按文档顺序平滑推进至 M1–M8。
+          </p>
+        </div>
+
+        <div class="boundary-grid">
+          <article class="boundary-card is-done">
+            <div class="boundary-head">
+              <span class="status-pill status-done">已完成并归档</span>
+              <h3>架构设计 · 数据建模 · 交互原型</h3>
+            </div>
+            <ul>
+              {doneItems.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </article>
+
+          <article class="boundary-card is-planned">
+            <div class="boundary-head">
+              <span class="status-pill status-planned">规划中 · 尚未实施</span>
+              <h3>工程开发计划与 M1–M8 完整后端</h3>
+            </div>
+            <ul>
+              {plannedItems.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </article>
+        </div>
+
+        <div class="course-banner">
+          <div class="course-banner-copy">
+            <p class="eyebrow">前置知识沉淀 · 同系列资产</p>
+            <h3>企业级 AI 与本体智能体工程实战课程（V0.8 · 8 讲已归档）</h3>
+            <p>
+              在落笔 Ontology Studio 方案之前，系统梳理了业务本体建模、SQL 跨系统映射、Python 与 FastAPI、规则引擎与事件驱动、图数据库、OpenSPG / KAG、LangGraph 编排以及 OWL / RDF / SHACL 八讲完整教材，共沉淀 165 张 SVG 图示、45 个交互组件与 83 道随堂测验。
+            </p>
+          </div>
+          <div class="course-banner-actions">
+            <a class="btn-primary" href={courseHome} target="_blank" rel="noopener noreferrer">打开 8 讲交互课程 ↗</a>
+            <a class="btn-ghost" href="/work#apps-title">返回应用开发</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <!-- ==================== FULLSCREEN DIAGRAM LIGHTBOX ==================== -->
+  <dialog id="os-lightbox" class="os-lightbox" aria-label="架构图预览">
+    <button type="button" class="lightbox-close" aria-label="关闭大图">关闭 · Esc</button>
+    <button type="button" class="lightbox-nav lightbox-prev" aria-label="上一张图示">←</button>
+    <div class="lightbox-canvas">
+      <img class="lightbox-image" alt="" />
+    </div>
+    <button type="button" class="lightbox-nav lightbox-next" aria-label="下一张图示">→</button>
+    <p class="lightbox-meta" aria-live="polite"></p>
+  </dialog>
+</Layout>
+
+<script>
+  // 1. Live Prototype Workbench Tabs & Auto-height Sync
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-widget-tab]')];
+  const iframe = document.querySelector<HTMLIFrameElement>('#demo-iframe');
+  const summaryEl = document.querySelector<HTMLElement>('#demo-summary');
+  const cueEl = document.querySelector<HTMLElement>('#demo-cue');
+  const popoutEl = document.querySelector<HTMLAnchorElement>('#demo-popout');
+  const pathEl = document.querySelector<HTMLElement>('#demo-frame-path');
+
+  if (tabs.length && iframe) {
+    let currentWidget = 'incident';
+
+    const selectTab = (tab: HTMLButtonElement) => {
+      const widget = tab.dataset.widgetTab ?? 'incident';
+      currentWidget = widget;
+      tabs.forEach((btn) => btn.setAttribute('aria-selected', String(btn === tab)));
+      iframe.src = `/demos/ontology-studio/interactive/embed.html?widget=${encodeURIComponent(widget)}&theme=dark`;
+      iframe.style.height = '580px';
+      if (summaryEl) summaryEl.textContent = tab.dataset.summary ?? '';
+      if (cueEl) cueEl.textContent = tab.dataset.cue ?? '';
+      if (popoutEl && tab.dataset.standalone) popoutEl.href = tab.dataset.standalone;
+      if (pathEl) pathEl.textContent = `interactive / ${widget}.html`;
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => selectTab(tab));
+    });
+
+    window.addEventListener('message', (event) => {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data;
+      if (data && data.type === 'ontology-embed-height' && data.widget === currentWidget) {
+        const nextHeight = Math.max(460, Math.min(920, Number(data.height) + 12));
+        iframe.style.height = `${nextHeight}px`;
+      }
+    });
+  }
+
+  // 2. Diagram Lightbox with Keyboard Navigation
+  const triggers = [...document.querySelectorAll<HTMLButtonElement>('[data-lightbox-src]')];
+  const dialog = document.querySelector<HTMLDialogElement>('#os-lightbox');
+  const lightboxImage = dialog?.querySelector<HTMLImageElement>('.lightbox-image');
+  const lightboxMeta = dialog?.querySelector<HTMLElement>('.lightbox-meta');
+  const lightboxClose = dialog?.querySelector<HTMLButtonElement>('.lightbox-close');
+  const lightboxPrev = dialog?.querySelector<HTMLButtonElement>('.lightbox-prev');
+  const lightboxNext = dialog?.querySelector<HTMLButtonElement>('.lightbox-next');
+
+  if (dialog && lightboxImage && lightboxMeta && lightboxClose && lightboxPrev && lightboxNext && triggers.length) {
+    let activeIndex = 0;
+    let returnFocusTo: HTMLElement | null = null;
+    let previousOverflow = '';
+
+    const showSlide = (index: number) => {
+      activeIndex = (index + triggers.length) % triggers.length;
+      const trigger = triggers[activeIndex];
+      lightboxImage.src = trigger.dataset.lightboxSrc ?? '';
+      lightboxImage.alt = trigger.dataset.lightboxLabel ?? '';
+      lightboxMeta.textContent = `${trigger.dataset.lightboxLabel ?? ''} · ${activeIndex + 1} / ${triggers.length}`;
+    };
+
+    const openLightbox = (index: number, trigger: HTMLButtonElement) => {
+      returnFocusTo = trigger;
+      showSlide(index);
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      dialog.showModal();
+      lightboxClose.focus({ preventScroll: true });
+    };
+
+    const closeLightbox = () => {
+      if (dialog.open) dialog.close();
+    };
+
+    triggers.forEach((trigger, index) => {
+      trigger.addEventListener('click', () => openLightbox(index, trigger));
+    });
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightboxPrev.addEventListener('click', () => showSlide(activeIndex - 1));
+    lightboxNext.addEventListener('click', () => showSlide(activeIndex + 1));
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) closeLightbox();
+    });
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeLightbox();
+    });
+    dialog.addEventListener('close', () => {
+      document.body.style.overflow = previousOverflow;
+      lightboxImage.removeAttribute('src');
+      returnFocusTo?.focus({ preventScroll: true });
+      returnFocusTo = null;
+    });
+    document.addEventListener('keydown', (event) => {
+      if (!dialog.open) return;
+      if (event.key === 'ArrowLeft') showSlide(activeIndex - 1);
+      if (event.key === 'ArrowRight') showSlide(activeIndex + 1);
+    });
+  }
+</script>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:has(.os-page)) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  .os-page {
+    --os-bg: var(--color-bg);
+    --os-tinted: #efece3;
+    --os-surface: var(--color-surface);
+    --os-plate: #ffffff;
+    --os-ink: var(--color-text-heading);
+    --os-copy: var(--color-text);
+    --os-muted: var(--color-text-secondary);
+    --os-line: var(--color-border);
+    --os-line-strong: var(--color-border-strong);
+    --os-accent: var(--color-link);
+    --os-accent-hover: var(--color-link-hover);
+    --os-stage: #14171d;
+    --os-stage-surface: #1b2029;
+    --os-stage-border: rgba(235, 239, 245, 0.14);
+    --os-stage-text: rgba(242, 244, 248, 0.94);
+    --os-stage-muted: rgba(182, 192, 206, 0.8);
+    --os-teal: #0d9488;
+
+    width: calc(100% + var(--space-48));
+    margin-inline: calc(-1 * var(--space-24));
+    color: var(--os-copy);
+  }
+
+  :global(html[data-theme='dark']) .os-page {
+    --os-tinted: #221f1d;
+    --os-stage: #101318;
+    --os-stage-surface: #181c24;
+  }
+
+  .os-container {
+    box-sizing: border-box;
+    width: min(100%, 1184px);
+    margin-inline: auto;
+    padding-inline: var(--space-24);
+  }
+
+  h1, h2, h3, p, figure, ul, dl, dt, dd {
+    margin: 0;
+  }
+
+  h1, h2 {
+    color: var(--os-ink);
+    font-family: var(--font-serif);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.01em;
+  }
+
+  h3 {
+    color: var(--os-ink);
+    font-weight: var(--weight-semibold);
+  }
+
+  /* ==================== TOPBAR ==================== */
+  .os-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+    padding-top: var(--space-20);
+    padding-bottom: var(--space-20);
+    border-bottom: 1px solid var(--os-line);
+  }
+
+  .os-back {
+    color: var(--os-muted);
+    font-size: var(--text-meta);
+    text-decoration: none;
+    transition: color 0.18s ease;
+  }
+
+  .os-back:hover {
+    color: var(--os-accent);
+  }
+
+  .os-anchors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-20);
+  }
+
+  .os-anchors a {
+    color: var(--os-muted);
+    font-size: var(--text-meta);
+    text-decoration: none;
+    transition: color 0.18s ease;
+  }
+
+  .os-anchors a:hover {
+    color: var(--os-ink);
+  }
+
+  /* ==================== HERO FOLIO ==================== */
+  .hero-folio {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 64px);
+    padding-block: clamp(36px, 5vw, 64px) clamp(48px, 6vw, 72px);
+  }
+
+  .brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: var(--space-16);
+    color: var(--os-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .brand-mark {
+    font-size: 14px;
+    color: var(--os-teal);
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(34px, 4.4vw, 50px);
+    line-height: 1.12;
+  }
+
+  .hero-subtitle {
+    margin-top: var(--space-8);
+    color: var(--os-ink);
+    font-family: var(--font-serif);
+    font-size: clamp(20px, 2.2vw, 25px);
+    line-height: 1.35;
+  }
+
+  .hero-lead {
+    max-width: 56ch;
+    margin-top: var(--space-20);
+    font-size: 16px;
+    line-height: 1.78;
+    color: var(--os-copy);
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    margin-top: var(--space-20);
+  }
+
+  .tag-row span {
+    padding: 3px 10px;
+    border: 1px solid var(--os-line-strong);
+    border-radius: 999px;
+    background: var(--os-surface);
+    color: var(--os-muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    margin-top: var(--space-28);
+  }
+
+  .btn-primary,
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 20px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+  }
+
+  .btn-primary:active,
+  .btn-ghost:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary {
+    background: var(--os-accent);
+    color: #fbfaf7;
+    border: 1px solid var(--os-accent);
+  }
+
+  .btn-primary:hover {
+    background: var(--os-accent-hover);
+    border-color: var(--os-accent-hover);
+  }
+
+  :global(html[data-theme='dark']) .btn-primary {
+    color: #161412;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--os-ink);
+    border: 1px solid var(--os-line-strong);
+  }
+
+  .btn-ghost:hover {
+    background: var(--color-hover);
+    border-color: var(--os-accent);
+    color: var(--os-accent);
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-16);
+    margin-top: var(--space-32);
+    padding-top: var(--space-20);
+    border-top: 1px solid var(--os-line);
+  }
+
+  .hero-stats dt {
+    color: var(--os-muted);
+    font-size: var(--text-caption);
+    margin-bottom: 4px;
+  }
+
+  .hero-stats dd {
+    color: var(--os-ink);
+    font-size: 13.5px;
+    font-weight: var(--weight-medium);
+    line-height: 1.45;
+  }
+
+  .hero-visual figcaption,
+  .diagram-card figcaption {
+    margin-top: var(--space-12);
+    color: var(--os-muted);
+    font-size: var(--text-meta);
+    line-height: 1.62;
+  }
+
+  /* ==================== DIAGRAM PLATES ==================== */
+  .diagram-plate {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: clamp(16px, 2.2vw, 24px);
+    border: 1px solid var(--os-line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--os-plate);
+    cursor: zoom-in;
+    transition: border-color 0.2s ease, transform 0.14s ease;
+  }
+
+  .diagram-plate:hover {
+    border-color: var(--os-accent);
+  }
+
+  .diagram-plate:active {
+    transform: scale(0.99);
+  }
+
+  .diagram-plate img {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+  }
+
+  .hero-plate img {
+    max-width: 390px;
+  }
+
+  .plate-zoom-hint {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
+    background: rgba(24, 24, 23, 0.06);
+    color: #52514d;
+    font-size: 11px;
+    opacity: 0.78;
+    transition: opacity 0.18s ease, background-color 0.18s ease;
+  }
+
+  .diagram-plate:hover .plate-zoom-hint {
+    opacity: 1;
+    background: rgba(23, 67, 138, 0.1);
+    color: #17438a;
+  }
+
+  /* ==================== DEEP INK LIVE PROTOTYPE STAGE ==================== */
+  .ink-stage {
+    padding-block: clamp(52px, 6.5vw, 84px);
+    background: var(--os-stage);
+    color: var(--os-stage-text);
+    border-block: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .stage-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-24);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-28);
+  }
+
+  .stage-intro {
+    max-width: 64ch;
+  }
+
+  .eyebrow {
+    margin-bottom: var(--space-12);
+    color: var(--os-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow-light {
+    color: #5eead4;
+  }
+
+  .ink-stage h2 {
+    color: #f8f9fb;
+    font-size: clamp(26px, 3vw, 34px);
+    line-height: 1.25;
+  }
+
+  .stage-desc {
+    margin-top: var(--space-12);
+    color: var(--os-stage-muted);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .stage-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    flex-wrap: wrap;
+  }
+
+  .stage-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(94, 234, 212, 0.4);
+    background: rgba(13, 148, 136, 0.16);
+    color: #99f6e4;
+    font-size: 13px;
+    text-decoration: none;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+  }
+
+  .stage-link:hover {
+    background: rgba(13, 148, 136, 0.28);
+    border-color: #5eead4;
+  }
+
+  .stage-link:active {
+    transform: scale(0.98);
+  }
+
+  .stage-link-muted {
+    border-color: var(--os-stage-border);
+    background: transparent;
+    color: var(--os-stage-muted);
+  }
+
+  .stage-link-muted:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #f8f9fb;
+  }
+
+  .demo-tabs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-8);
+    margin-bottom: var(--space-20);
+  }
+
+  .demo-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 12px 13px;
+    border: 1px solid var(--os-stage-border);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--os-stage-muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+  }
+
+  .demo-tab:hover {
+    background: rgba(255, 255, 255, 0.055);
+    color: #f4f6fa;
+  }
+
+  .demo-tab:active {
+    transform: scale(0.98);
+  }
+
+  .demo-tab[aria-selected='true'] {
+    border-color: #38c5b5;
+    background: rgba(13, 148, 136, 0.16);
+    color: #ffffff;
+  }
+
+  .demo-tab-index {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #5eead4;
+  }
+
+  .demo-tab-label {
+    font-size: 13.5px;
+    font-weight: var(--weight-medium);
+    line-height: 1.35;
+  }
+
+  .demo-tab-badge {
+    font-size: 11px;
+    color: rgba(182, 192, 206, 0.72);
+  }
+
+  .demo-tab[aria-selected='true'] .demo-tab-badge {
+    color: #99f6e4;
+  }
+
+  .demo-guide {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: var(--space-20);
+    padding: 14px 18px;
+    margin-bottom: var(--space-16);
+    border: 1px solid var(--os-stage-border);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .demo-summary {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: rgba(235, 240, 247, 0.9);
+  }
+
+  .demo-cue {
+    font-size: 13px;
+    line-height: 1.65;
+    color: #7ee3d7;
+    padding-left: var(--space-16);
+    border-left: 1px solid rgba(94, 234, 212, 0.25);
+  }
+
+  .demo-frame-shell {
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius-xl);
+    background: #14171d;
+  }
+
+  .demo-frame-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding-inline: 14px;
+    background: #1b2029;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .bar-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .bar-path {
+    margin-left: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: rgba(220, 227, 238, 0.72);
+  }
+
+  .bar-status {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    color: #5eead4;
+  }
+
+  .demo-iframe {
+    display: block;
+    width: 100%;
+    height: 580px;
+    border: 0;
+    background: #14171d;
+  }
+
+  /* ==================== CONTENT SECTIONS ==================== */
+  .os-section {
+    padding-block: clamp(56px, 7vw, 88px);
+  }
+
+  .os-section-tinted {
+    background: var(--os-tinted);
+    border-block: 1px solid var(--os-line);
+  }
+
+  .section-head {
+    max-width: 72ch;
+    margin-bottom: var(--space-32);
+  }
+
+  .section-head h2 {
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.28;
+  }
+
+  .section-sub {
+    margin-top: var(--space-12);
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: var(--os-copy);
+  }
+
+  .diagram-duo,
+  .gov-diagrams {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-24);
+    margin-bottom: var(--space-32);
+  }
+
+  .scenario-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-16);
+  }
+
+  .scenario-card {
+    padding: 18px 16px;
+    border: 1px solid var(--os-line);
+    border-radius: var(--radius-lg);
+    background: var(--os-surface);
+  }
+
+  .scenario-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: var(--space-12);
+  }
+
+  .scenario-code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: var(--weight-semibold);
+    color: var(--os-accent);
+  }
+
+  .scenario-tag {
+    font-size: 11px;
+    color: var(--os-muted);
+  }
+
+  .scenario-card h3 {
+    font-size: 15px;
+    line-height: 1.4;
+    margin-bottom: var(--space-8);
+  }
+
+  .scenario-card p {
+    font-size: 13px;
+    line-height: 1.62;
+    color: var(--os-muted);
+  }
+
+  .callout-strip {
+    margin-top: var(--space-24);
+    padding: 16px 20px;
+    border: 1px solid var(--os-line-strong);
+    border-radius: var(--radius-md);
+    background: var(--os-surface);
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--os-copy);
+  }
+
+  .callout-strip strong {
+    color: var(--os-ink);
+  }
+
+  /* ==================== ARCHITECTURE LAYOUT ==================== */
+  .arch-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-24);
+    align-items: start;
+    margin-bottom: var(--space-32);
+  }
+
+  .arch-diagrams {
+    display: grid;
+    gap: var(--space-24);
+  }
+
+  .arch-tall-plate img {
+    max-width: 370px;
+  }
+
+  .decision-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-16);
+  }
+
+  .decision-card {
+    padding: 20px 18px;
+    border: 1px solid var(--os-line);
+    border-radius: var(--radius-lg);
+    background: var(--os-surface);
+  }
+
+  .decision-id {
+    display: inline-block;
+    margin-bottom: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--os-accent);
+  }
+
+  .decision-card h3 {
+    font-size: 15.5px;
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+
+  .decision-card p {
+    font-size: 13.5px;
+    line-height: 1.68;
+    color: var(--os-muted);
+  }
+
+  /* ==================== GOVERNANCE & ARCHIVE SHELF ==================== */
+  .gov-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-20);
+  }
+
+  .gov-card {
+    padding: 22px 24px;
+    border: 1px solid var(--os-line);
+    border-radius: var(--radius-lg);
+    background: var(--os-surface);
+  }
+
+  .gov-card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: var(--space-12);
+    padding-bottom: var(--space-12);
+    border-bottom: 1px solid var(--os-line);
+  }
+
+  .gov-card h3 {
+    font-size: 16px;
+  }
+
+  .gov-codes {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--os-accent);
+  }
+
+  .gov-card ul {
+    padding-left: 18px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .gov-card li {
+    font-size: 14px;
+    line-height: 1.68;
+    color: var(--os-copy);
+  }
+
+  .archive-shelf {
+    margin-top: var(--space-32);
+    padding-top: var(--space-28);
+    border-top: 1px solid var(--os-line-strong);
+  }
+
+  .shelf-head {
+    margin-bottom: var(--space-16);
+  }
+
+  .shelf-head h3 {
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+
+  .shelf-head p {
+    font-size: 14px;
+    color: var(--os-muted);
+  }
+
+  .shelf-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-12);
+  }
+
+  .shelf-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--os-line-strong);
+    border-radius: var(--radius-md);
+    background: var(--os-surface);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
+  }
+
+  .shelf-card:hover {
+    border-color: var(--os-accent);
+    background: var(--color-hover);
+  }
+
+  .shelf-card:active {
+    transform: scale(0.985);
+  }
+
+  .shelf-code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: var(--weight-semibold);
+    color: var(--os-accent);
+  }
+
+  .shelf-copy strong {
+    display: block;
+    font-size: 13.5px;
+    color: var(--os-ink);
+    line-height: 1.35;
+  }
+
+  .shelf-copy span {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--os-muted);
+  }
+
+  .shelf-arrow {
+    color: var(--os-muted);
+    font-size: 14px;
+  }
+
+  .shelf-card:hover .shelf-arrow {
+    color: var(--os-accent);
+  }
+
+  /* ==================== SCOPE BOUNDARY & COURSE BANNER ==================== */
+  .boundary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-24);
+  }
+
+  .boundary-card {
+    padding: 24px 26px;
+    border: 1px solid var(--os-line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--os-surface);
+  }
+
+  .boundary-head {
+    margin-bottom: var(--space-16);
+    padding-bottom: var(--space-12);
+    border-bottom: 1px solid var(--os-line);
+  }
+
+  .status-pill {
+    display: inline-block;
+    padding: 2px 9px;
+    margin-bottom: 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: var(--weight-medium);
+  }
+
+  .status-done {
+    background: rgba(13, 148, 136, 0.14);
+    color: #0f766e;
+  }
+
+  :global(html[data-theme='dark']) .status-done {
+    color: #5eead4;
+  }
+
+  .status-planned {
+    background: var(--color-code);
+    color: var(--os-muted);
+  }
+
+  .boundary-head h3 {
+    font-size: 17px;
+  }
+
+  .boundary-card ul {
+    padding-left: 18px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .boundary-card li {
+    font-size: 14px;
+    line-height: 1.68;
+    color: var(--os-copy);
+  }
+
+  .course-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-28);
+    flex-wrap: wrap;
+    margin-top: var(--space-32);
+    padding: 26px 28px;
+    border: 1px solid var(--os-line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--os-surface);
+  }
+
+  .course-banner-copy {
+    max-width: 64ch;
+  }
+
+  .course-banner-copy h3 {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    font-weight: var(--weight-medium);
+    margin-bottom: var(--space-8);
+  }
+
+  .course-banner-copy p:last-child {
+    font-size: 14.5px;
+    line-height: 1.72;
+    color: var(--os-muted);
+  }
+
+  .course-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+  }
+
+  /* ==================== LIGHTBOX ==================== */
+  .os-lightbox {
+    width: min(94vw, 1080px);
+    max-width: none;
+    max-height: 92vh;
+    padding: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--radius-xl);
+    background: #15171c;
+    color: #f4f5f7;
+  }
+
+  .os-lightbox::backdrop {
+    background: rgba(12, 13, 16, 0.82);
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    padding: 6px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .lightbox-canvas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 28px 44px 16px;
+    padding: 24px;
+    border-radius: var(--radius-lg);
+    background: #ffffff;
+    max-height: 74vh;
+    overflow: auto;
+  }
+
+  .lightbox-image {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 68vh;
+    height: auto;
+  }
+
+  .lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .lightbox-prev { left: 14px; }
+  .lightbox-next { right: 14px; }
+
+  .lightbox-meta {
+    text-align: center;
+    font-size: 13px;
+    color: rgba(230, 234, 240, 0.82);
+  }
+
+  /* ==================== FOCUS & RESPONSIVE ==================== */
+  .os-page a:focus-visible,
+  .os-page button:focus-visible {
+    outline: 2px solid var(--os-accent);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 1080px) {
+    .demo-tabs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .scenario-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .decision-grid,
+    .shelf-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 860px) {
+    .hero-folio,
+    .demo-guide,
+    .diagram-duo,
+    .gov-diagrams,
+    .arch-layout,
+    .gov-grid,
+    .boundary-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .demo-cue {
+      padding-left: 0;
+      padding-top: var(--space-12);
+      border-left: 0;
+      border-top: 1px solid rgba(94, 234, 212, 0.25);
+    }
+
+    .hero-stats {
+      grid-template-columns: 1fr;
+      gap: var(--space-12);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .os-page {
+      width: calc(100% + var(--space-32));
+      margin-inline: calc(-1 * var(--space-16));
+    }
+
+    .os-container {
+      padding-inline: var(--space-16);
+    }
+
+    .os-topbar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-12);
+    }
+
+    .os-anchors {
+      gap: var(--space-12);
+    }
+
+    .demo-tabs,
+    .scenario-grid,
+    .decision-grid,
+    .shelf-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .course-banner {
+      padding: 20px;
+    }
+
+    .lightbox-canvas {
+      margin: 34px 6px 12px;
+      padding: 12px;
+    }
+
+    .lightbox-nav {
+      top: auto;
+      bottom: 12px;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .os-page a,
+    .os-page button,
+    .diagram-plate,
+    .plate-zoom-hint {
+      transition: none;
+    }
+  }
+</style>

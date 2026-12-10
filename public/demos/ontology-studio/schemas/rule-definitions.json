@@ -1,0 +1,71 @@
+{
+  "outcomes": [
+    "MATCH",
+    "CLEAR",
+    "UNKNOWN"
+  ],
+  "rules": [
+    {
+      "rule_id": "R01",
+      "name": "临期低进度",
+      "category": "BUSINESS",
+      "version": 1,
+      "parameters": {
+        "days_max": 2,
+        "progress_lt": 50
+      }
+    },
+    {
+      "rule_id": "R02",
+      "name": "设备故障影响",
+      "category": "BUSINESS",
+      "version": 1,
+      "parameters": {}
+    },
+    {
+      "rule_id": "R03",
+      "name": "物料缺口",
+      "category": "BUSINESS",
+      "version": 1,
+      "parameters": {
+        "priority": [
+          "order_priority",
+          "due_date",
+          "task_id"
+        ]
+      }
+    },
+    {
+      "rule_id": "R04",
+      "name": "跨系统状态冲突",
+      "category": "QUALITY",
+      "version": 1,
+      "parameters": {
+        "requires_shutdown": true
+      }
+    },
+    {
+      "rule_id": "R05",
+      "name": "无效关联",
+      "category": "QUALITY",
+      "version": 1,
+      "parameters": {}
+    },
+    {
+      "rule_id": "R06",
+      "name": "属性质量异常",
+      "category": "QUALITY",
+      "version": 1,
+      "parameters": {}
+    },
+    {
+      "rule_id": "R07",
+      "name": "数据时效异常",
+      "category": "QUALITY",
+      "version": 1,
+      "parameters": {
+        "ttl_minutes_example": 5
+      }
+    }
+  ]
+}

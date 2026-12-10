@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ontology Studio · Interactive Widget</title>
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="../style02.css" />
+  <style>
+    :root {
+      --bg: #14171d;
+      --surface: #181c23;
+      --panel: #20252f;
+      --border: #2c3340;
+    }
+    html[data-theme="light"] {
+      --bg: #fbfaf7;
+      --surface: #ffffff;
+      --panel: #f4f2ec;
+      --border: rgba(94, 93, 89, 0.18);
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      overflow-x: hidden;
+    }
+    body {
+      padding: 16px;
+    }
+    .experiment {
+      margin: 0;
+      border-radius: 10px;
+      padding: 20px 22px;
+    }
+    .experiment svg {
+      max-width: 460px;
+    }
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      .experiment { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <button id="theme" hidden aria-hidden="true"></button>
+  <div id="mount-root"></div>
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const widget = params.get('widget') || 'incident';
+      const theme = params.get('theme');
+      if (theme === 'light' || theme === 'dark') {
+        document.documentElement.dataset.theme = theme;
+      }
+
+      const root = document.getElementById('mount-root');
+      const box = document.createElement('div');
+      box.className = 'experiment';
+      box.dataset.widget = widget;
+      root.appendChild(box);
+
+      const isV1 = ['incident', 'rules', 'acceptance'].includes(widget);
+      const scripts = isV1 ? ['./data.js', './widgets.js'] : ['./widgets02.js'];
+
+      const loadNext = (idx) => {
+        if (idx >= scripts.length) {
+          postHeight();
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = scripts[idx];
+        s.onload = () => loadNext(idx + 1);
+        document.body.appendChild(s);
+      };
+
+      const postHeight = () => {
+        const h = Math.ceil(document.documentElement.scrollHeight);
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'ontology-embed-height', widget, height: h }, '*');
+        }
+      };
+
+      const ro = new ResizeObserver(() => postHeight());
+      ro.observe(document.body);
+      window.addEventListener('click', () => requestAnimationFrame(postHeight));
+      window.addEventListener('input', () => requestAnimationFrame(postHeight));
+      window.addEventListener('message', (e) => {
+        if (e.data && e.data.type === 'ontology-embed-theme') {
+          document.documentElement.dataset.theme = e.data.theme === 'light' ? 'light' : 'dark';
+        }
+      });
+
+      loadNext(0);
+    })();
+  </script>
+</body>
+</html>

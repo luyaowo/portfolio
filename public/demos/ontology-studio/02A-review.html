@@ -1,0 +1,101 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>02A-数据库与本体技术评审记录.md</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="style02.css"></head><body><header><div class="brand"><span class="brand-icon">◉</span><div><strong>Ontology Studio</strong><small>PRODUCT & ENGINEERING DESIGN</small></div></div><div class="header-right"><a href="/work/ontology-studio" class="secondary" style="text-decoration:none;padding:6px 11px;border:1px solid var(--border);border-radius:7px;font-size:12px;color:var(--text)">← 返回专题页</a><span class="version">M0 · 02 评审修订归档</span><button id="theme" class="secondary" aria-label="切换主题">切换主题</button></div></header><aside><div class="nav-title">PROJECT DOCUMENTS</div><a href="index.html">00 · 项目总览</a><a href="01-product.html">01 · 产品与技术实施方案</a><a href="02-data.html">02 · 本体模型与数据库详细设计</a><a href="02A-review.html">02A · 技术评审记录</a><div class="nav-title">当前文档</div><a class="h1" href="#section-0">02A｜数据库与本体技术评审记录</a><a class="h2" href="#section-1">复杂度控制</a><a class="h2" href="#section-2">修订说明</a><a class="h2" href="#section-3">参考资料（原讨论相关官方入口，本轮未重新联网核验）</a></aside><main class="with-nav"><article><h1 id="section-0">02A｜数据库与本体技术评审记录</h1>
+<p>V1.0 技术评审修订版 · 静态评审。整体架构通过，详细设计仍需工程验收。以下 12 项已合并到 02 整理稿；未把文档修订等同于代码通过。P0 需正式开发前明确，P1 需对应模块实施前明确。</p>
+<table>
+<thead>
+<tr>
+  <th>编号</th>
+  <th>优先级</th>
+  <th>原风险</th>
+  <th>修订及定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>CR-01</td>
+  <td>P0</td>
+  <td>派生进度无法追溯多个输入</td>
+  <td>第8章 SOURCE/DERIVED/INFERRED 分离；血缘、版本和输入引用</td>
+</tr>
+<tr>
+  <td>CR-02</td>
+  <td>P0</td>
+  <td>进程内锁不能保护多 Worker</td>
+  <td>第10章单实例 Command Worker、持久命令、禁止旁路；不承诺跨库原子性</td>
+</tr>
+<tr>
+  <td>CR-03</td>
+  <td>P0</td>
+  <td>事件队列结构不完整</td>
+  <td>第8章 outbox/inbox/jobs/commands/dead letter；事务及重放</td>
+</tr>
+<tr>
+  <td>CR-04</td>
+  <td>P0</td>
+  <td>业务故障与订单影响周期混淆</td>
+  <td>第9章双周期、resolution_policy；工单绑定源故障周期</td>
+</tr>
+<tr>
+  <td>CR-05</td>
+  <td>P0</td>
+  <td>审批失效、未知执行未定义</td>
+  <td>第10章申请哈希、原键、UNKNOWN 对账、不同请求拒绝</td>
+</tr>
+<tr>
+  <td>CR-06</td>
+  <td>P0</td>
+  <td>源不可用与事实过期混淆</td>
+  <td>第8章独立质量及可用性，Action 实时复核</td>
+</tr>
+<tr>
+  <td>CR-07</td>
+  <td>P0</td>
+  <td>重建覆盖新事件及历史</td>
+  <td>第8章维护状态、水位线、事务发布、保留身份和证据</td>
+</tr>
+<tr>
+  <td>CR-08</td>
+  <td>P1</td>
+  <td>重叠库存池重复计算</td>
+  <td>第4章库存资源边界、统一余额、INVALID 处理</td>
+</tr>
+<tr>
+  <td>CR-09</td>
+  <td>P1</td>
+  <td>数量不一致仍计算可信进度</td>
+  <td>第3章计划和产出核验</td>
+</tr>
+<tr>
+  <td>CR-10</td>
+  <td>P1</td>
+  <td>恢复重置预算</td>
+  <td>第11章持久预算、稳定调用 ID、版本截止时间</td>
+</tr>
+<tr>
+  <td>CR-11</td>
+  <td>P1</td>
+  <td>有引用不等于有依据</td>
+  <td>第11章 Report Validator、权限和数值核验</td>
+</tr>
+<tr>
+  <td>CR-12</td>
+  <td>P1</td>
+  <td>执行中重置破坏状态</td>
+  <td>第12章演示权限、排空任务、对账、隔离数据</td>
+</tr>
+</tbody>
+</table>
+<div class="experiment" data-widget="reviewcheck02"></div>
+
+<h2 id="section-1">复杂度控制</h2>
+<p>保留身份映射、确定性规则、证据、审批、幂等、对账、持久事件。采用 SQLite、单实例 Worker、单审批人、固定 Schema、单 Agent、维护式投影重建。暂不建设 Kafka/Redis、分布式集群、通用 DSL、在线动态 Schema、多智能体、大规模实时推理。</p>
+<h2 id="section-2">修订说明</h2>
+<p>原 01 保持原样作为基线；涉及 CR-04 的“故障未恢复不关闭”需按设备故障与订单影响区分。未新增故障独立规则。EAM 的 CREATED 补入维修状态枚举以覆盖工单已创建的阶段。库存池重叠采用共享余额而非重复加总。初始数据采用固定公式，便于复现。SQL 结构仅验证部分硬约束，审批身份、哈希验证、原子预算、状态迁移、动态质量及重建仍属服务层开发任务。</p>
+<h2 id="section-3">参考资料（原讨论相关官方入口，本轮未重新联网核验）</h2>
+<ul>
+<li>SQLite WAL https://sqlite.org/wal.html</li>
+<li>SQLite Foreign Keys https://sqlite.org/foreignkeys.html</li>
+<li>SQLite Partial Indexes https://sqlite.org/partialindex.html</li>
+<li>Transactional Outbox https://microservices.io/patterns/data/transactional-outbox.html</li>
+<li>LangGraph Interrupts https://docs.langchain.com/oss/python/langgraph/interrupts</li>
+</ul>
+</article></main><script src="interactive/widgets02.js"></script></body></html>

@@ -1,0 +1,1374 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ontology Studio · V1.0 方案归档</title><link rel="stylesheet" href="style.css"></head><body><header><div class="brand"><span class="brand-icon">◉</span><div><strong>Ontology Studio</strong><small>PRODUCT & ENGINEERING DESIGN</small></div></div><div class="header-right"><a href="/work/ontology-studio" class="secondary" style="text-decoration:none;padding:6px 11px;border:1px solid var(--border);border-radius:7px;font-size:12px;color:var(--text)">← 返回专题页</a><span class="version">V1.0 · 待评审</span><button id="theme" class="secondary" aria-label="切换主题">切换主题</button></div></header><aside><div class="nav-title">PROJECT DOCUMENTS</div><a href="index.html">00 · 项目总览</a><a href="01-product.html">01 · 产品与技术实施方案</a><a href="02-data.html">02 · 本体模型与数据库详细设计</a><a href="02A-review.html">02A · 技术评审记录</a><div class="nav-title">01 · 产品与技术实施方案</div><a class="h1" href="#section-0">Ontology Studio — 制造业主动式本体智能体平台</a><a class="h2" href="#section-1">V1.0 产品与技术实施方案</a><a class="h1" href="#section-2">第一部分｜产品需求与定位 PRD</a><a class="h2" href="#section-3">一、项目背景</a><a class="h2" href="#section-4">二、产品目标</a><a class="h2" href="#section-5">三、目标用户</a><a class="h2" href="#section-6">四、V1.0 产品范围</a><a class="h2" href="#section-7">五、核心业务场景</a><a class="h1" href="#section-8">第二部分｜产品功能与交互设计</a><a class="h2" href="#section-9">六、产品信息架构</a><a class="h2" href="#section-10">七、核心工作台交互原型</a><a class="h2" href="#section-11">八、视觉与交互设计规范</a><a class="h1" href="#section-12">第三部分｜本体模型与数据架构</a><a class="h2" href="#section-13">九、模拟企业业务系统</a><a class="h2" href="#section-14">十、统一业务本体模型</a><a class="h2" href="#section-15">十一、规则引擎与数据质量检测</a><a class="h1" href="#section-16">第四部分｜技术架构与工程实施方案</a><a class="h2" href="#section-17">十二、系统总体技术架构</a><a class="h2" href="#section-18">十三、技术选型</a><a class="h2" href="#section-19">十四、主动感知与事件处理架构</a><a class="h2" href="#section-20">十五、Agent 编排设计</a><a class="h2" href="#section-21">十六、Action 受控业务执行设计</a><a class="h1" href="#section-22">第五部分｜接口、工程组织与安全设计</a><a class="h2" href="#section-23">十七、主要 API 接口规划</a><a class="h2" href="#section-24">十八、工程目录规划</a><a class="h2" href="#section-25">十九、系统安全与权限模型</a><a class="h1" href="#section-26">第六部分｜开发计划与验收标准</a><a class="h2" href="#section-27">二十、分阶段开发计划</a><a class="h2" href="#section-28">二十一、V1.0 验收标准</a><a class="h1" href="#section-29">第七部分｜项目与八节课程的对应关系</a><a class="h2" href="#section-30">二十二、如何将学习内容转化为实际工程能力？</a><a class="h1" href="#section-31">第八部分｜最终交付形态</a><a class="h2" href="#section-32">接下来具体怎么做？</a></aside><main class="with-nav"><article><h1 id="section-0">Ontology Studio — 制造业主动式本体智能体平台</h1>
+<h2 id="section-1">V1.0 产品与技术实施方案</h2>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 170" role="img" aria-label="Ontology Studio" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>Ontology Studio</title><path d="M175 85 L75 28" stroke="#0d9488" fill="none"/><circle cx="75" cy="28" r="23" fill="#0d9488" fill-opacity="0.1" stroke="#0d9488"/><text x="75" y="38" fill="currentColor" font-size="8.5" font-weight="400" text-anchor="middle">Order</text><circle cx="75" cy="24" r="3.5" fill="#0d9488" fill-opacity="1" stroke="#0d9488"/><path d="M175 85 L275 28" stroke="#0d9488" fill="none"/><circle cx="275" cy="28" r="23" fill="#0d9488" fill-opacity="0.1" stroke="#0d9488"/><text x="275" y="38" fill="currentColor" font-size="8.5" font-weight="400" text-anchor="middle">Equipment</text><circle cx="275" cy="24" r="3.5" fill="#0d9488" fill-opacity="1" stroke="#0d9488"/><path d="M175 85 L53 85" stroke="#0d9488" fill="none"/><circle cx="53" cy="85" r="23" fill="#0d9488" fill-opacity="0.1" stroke="#0d9488"/><text x="53" y="95" fill="currentColor" font-size="8.5" font-weight="400" text-anchor="middle">Material</text><circle cx="53" cy="81" r="3.5" fill="#0d9488" fill-opacity="1" stroke="#0d9488"/><path d="M175 85 L297 85" stroke="#0d9488" fill="none"/><circle cx="297" cy="85" r="23" fill="#0d9488" fill-opacity="0.1" stroke="#0d9488"/><text x="297" y="95" fill="currentColor" font-size="8.5" font-weight="400" text-anchor="middle">Task</text><circle cx="297" cy="81" r="3.5" fill="#0d9488" fill-opacity="1" stroke="#0d9488"/><path d="M175 85 L75 142" stroke="#0d9488" fill="none"/><circle cx="75" cy="142" r="23" fill="#0d9488" fill-opacity="0.1" stroke="#0d9488"/><text x="75" y="152" fill="currentColor" font-size="8.5" font-weight="400" text-anchor="middle">Supplier</text><circle cx="75" cy="138" r="3.5" fill="#0d9488" fill-opacity="1" stroke="#0d9488"/><path d="M175 85 L275 142" stroke="#0d9488" fill="none"/><circle cx="275" cy="142" r="23" fill="#0d9488" fill-opacity="0.1" stroke="#0d9488"/><text x="275" y="152" fill="currentColor" font-size="8.5" font-weight="400" text-anchor="middle">Incident</text><circle cx="275" cy="138" r="3.5" fill="#0d9488" fill-opacity="1" stroke="#0d9488"/><path d="M75 28 L53 85 L75 142 M275 28 L297 85 L275 142 M75 28 H275 M75 142 H275" stroke="#0d9488" fill="none" stroke-dasharray="4 3"/><circle cx="175" cy="85" r="44" fill="#0d9488" fill-opacity="0.1" stroke="#0d9488"/><text x="175" y="81" fill="#0d9488" font-size="13" font-weight="700" text-anchor="middle">Ontology</text><text x="175" y="98" fill="#0d9488" font-size="13" font-weight="700" text-anchor="middle">Studio</text></svg><figcaption>Ontology Studio</figcaption></figure></p>
+<p><strong>Connect · Understand · Act</strong></p>
+<p>连接企业数据，理解业务关系，主动发现问题，推动业务闭环。</p>
+<table>
+<thead>
+<tr>
+  <th>项目</th>
+  <th>定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>项目定位</td>
+  <td>企业级 AI / FDE 综合实战</td>
+</tr>
+<tr>
+  <td>方案版本</td>
+  <td>V1.0 · 待评审</td>
+</tr>
+<tr>
+  <td>设计体系</td>
+  <td>沿用课程 Design System V1.1</td>
+</tr>
+<tr>
+  <td>项目性质</td>
+  <td>独立、可运行的工程原型（建设目标）</td>
+</tr>
+</tbody>
+</table>
+<p>这一次，我们不再以学习某一项技术为目标，而是以<strong>交付一个能够解决企业实际业务问题的 AI 产品</strong>为目标。</p>
+<p>最终的 Ontology Studio 不是一个换了名字的 Dify，也不是一个只能展示节点和连线的知识图谱工具，更不是一个所有功能都依靠大模型生成的演示系统，而是一个真正拥有独立数据源、统一业务对象、异常检测机制、智能调查能力和受控业务操作的企业 AI 原型。</p>
+<p>本方案将作为后续开发的基础，先确定产品边界、业务场景、数据模型、交互架构、技术选型和验收标准。方案确认前不进入正式编码。</p>
+<h1 id="section-2">第一部分｜产品需求与定位 PRD</h1>
+<h2 id="section-3">一、项目背景</h2>
+<p>制造业企业普遍存在多个相互独立的信息系统。ERP 管理订单与经营数据，MES 管理生产任务及设备状态，WMS 管理物料库存，EAM 管理设备维修，HR 管理人员及组织。每一个系统都可能运行得很好，但跨系统的业务分析仍然需要人员手动完成。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 294" role="img" aria-label="Traditional Enterprise" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>Traditional Enterprise</title><rect x="5" y="5" width="106" height="62" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="58" y="25" fill="currentColor" font-size="14" font-weight="700" text-anchor="middle">ERP</text><text x="58" y="43" fill="currentColor" font-size="11" font-weight="400" text-anchor="middle">订单管理</text><text x="58" y="58" fill="#64748b" font-size="9" font-weight="400" text-anchor="middle">独立数据模型</text><path d="M58 67 V92" stroke="#64748b" fill="none" stroke-dasharray="4 3"/><rect x="5" y="92" width="106" height="32" rx="5" fill="#64748b" fill-opacity="0.07"/><text x="58" y="112" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">人工查询及导出</text><path d="M58 124 V139 H175 V156" stroke="#64748b" fill="none"/><rect x="122" y="5" width="106" height="62" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="175" y="25" fill="currentColor" font-size="14" font-weight="700" text-anchor="middle">MES</text><text x="175" y="43" fill="currentColor" font-size="11" font-weight="400" text-anchor="middle">生产管理</text><text x="175" y="58" fill="#64748b" font-size="9" font-weight="400" text-anchor="middle">独立数据模型</text><path d="M175 67 V92" stroke="#64748b" fill="none" stroke-dasharray="4 3"/><rect x="122" y="92" width="106" height="32" rx="5" fill="#64748b" fill-opacity="0.07"/><text x="175" y="112" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">人工查询及导出</text><path d="M175 124 V139 H175 V156" stroke="#64748b" fill="none"/><rect x="239" y="5" width="106" height="62" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="292" y="25" fill="currentColor" font-size="14" font-weight="700" text-anchor="middle">WMS</text><text x="292" y="43" fill="currentColor" font-size="11" font-weight="400" text-anchor="middle">仓储管理</text><text x="292" y="58" fill="#64748b" font-size="9" font-weight="400" text-anchor="middle">独立数据模型</text><path d="M292 67 V92" stroke="#64748b" fill="none" stroke-dasharray="4 3"/><rect x="239" y="92" width="106" height="32" rx="5" fill="#64748b" fill-opacity="0.07"/><text x="292" y="112" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">人工查询及导出</text><path d="M292 124 V139 H175 V156" stroke="#64748b" fill="none"/><rect x="10" y="156" width="330" height="64" rx="6" fill="#d97706" fill-opacity="0.07" stroke="#d97706"/><text x="175.0" y="176" fill="#d97706" font-size="12.5" font-weight="700" text-anchor="middle">人工跨系统分析</text><rect x="20.0" y="188" width="100.66666666666667" height="23" rx="3" fill="#d97706" fill-opacity="0.12"/><text x="70.33333333333334" y="203.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">Excel 汇总</text><rect x="124.66666666666667" y="188" width="100.66666666666667" height="23" rx="3" fill="#d97706" fill-opacity="0.12"/><text x="175.0" y="203.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">电话沟通</text><rect x="229.33333333333334" y="188" width="100.66666666666667" height="23" rx="3" fill="#d97706" fill-opacity="0.12"/><text x="279.6666666666667" y="203.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">人工核对</text><path d="M175 220 V237" stroke="#64748b" fill="none"/><rect x="10" y="237" width="330" height="47" rx="6" fill="#dc2626" fill-opacity="0.08" stroke="#dc2626"/><text x="175.0" y="257" fill="#dc2626" font-size="12" font-weight="700" text-anchor="middle">问题发现及处理存在滞后</text><text x="175.0" y="274" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">数据不一致 · 信息孤岛 · 跨部门协同困难</text></svg><figcaption>传统企业业务环境</figcaption></figure></p>
+<p>例如，一台设备发生故障：MES 知道设备停机了，ERP 知道客户订单快到交付日期了，WMS 知道某种物料不足了，但没有一个系统能够天然地将这些事实联系起来，分析订单交付风险。这就是 Ontology Studio 的产品切入点。</p>
+<h2 id="section-4">二、产品目标</h2>
+<p>将企业不同系统中的数据映射到统一的业务语义模型中，通过规则、事件、关系查询及 AI 分析，实现从发现问题到处理问题的完整闭环。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 346" role="img" aria-label="核心业务闭环" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>核心业务闭环</title><rect x="5" y="5" width="310" height="47" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="160.0" y="25" fill="#64748b" font-size="12" font-weight="700" text-anchor="middle">01 · Connect 连接</text><text x="160.0" y="42" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">跨系统数据访问、统一标识、业务语义映射</text><path d="M160.0 52 v16 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="68" width="310" height="47" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706"/><text x="160.0" y="88" fill="#d97706" font-size="12" font-weight="700" text-anchor="middle">02 · Sense 感知</text><text x="160.0" y="105" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">定时检测、事件触发、异常规则</text><path d="M160.0 115 v16 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="131" width="310" height="47" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6"/><text x="160.0" y="151" fill="#3b82f6" font-size="12" font-weight="700" text-anchor="middle">03 · Understand 理解</text><text x="160.0" y="168" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">关系追踪、影响范围、知识与证据</text><path d="M160.0 178 v16 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="194" width="310" height="47" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="160.0" y="214" fill="#0d9488" font-size="12" font-weight="700" text-anchor="middle">04 · Act 行动</text><text x="160.0" y="231" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">生成建议、人工审批、受控业务操作</text><path d="M160.0 241 v16 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="257" width="310" height="47" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="160.0" y="277" fill="#0d9488" font-size="12" font-weight="700" text-anchor="middle">05 · Verify 验证</text><text x="160.0" y="294" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">核验处理结果、关闭事件、沉淀记录</text><path d="M315 280 H339 V91 H315 m5 -4 l-5 4 l5 4" stroke="#0d9488" fill="none" stroke-dasharray="4 3"/><text x="332" y="187" fill="#0d9488" font-size="10" font-weight="400" text-anchor="middle" transform="rotate(-90 332 187)">持续感知与反馈</text><text x="175" y="332" fill="#0d9488" font-size="11" font-weight="700" text-anchor="middle">从被动查询走向主动运营</text></svg><figcaption>核心业务闭环</figcaption></figure></p>
+<h2 id="section-5">三、目标用户</h2>
+<table>
+<thead>
+<tr>
+  <th>用户角色</th>
+  <th>核心诉求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>企业管理者</td>
+  <td>了解经营及生产风险，掌握异常处理进度</td>
+</tr>
+<tr>
+  <td>生产计划人员</td>
+  <td>识别临期订单、生产进度及产能问题</td>
+</tr>
+<tr>
+  <td>设备运维人员</td>
+  <td>发现设备故障，分析关联任务，处理维修工单</td>
+</tr>
+<tr>
+  <td>供应链人员</td>
+  <td>识别物料缺口及供应风险</td>
+</tr>
+<tr>
+  <td>数据治理人员</td>
+  <td>发现跨系统数据冲突、缺失及映射错误</td>
+</tr>
+<tr>
+  <td>AI / IT 工程人员</td>
+  <td>配置规则、维护业务模型、监控 Agent 运行</td>
+</tr>
+</tbody>
+</table>
+<p>V1.0 暂不针对每种角色开发一套独立应用，而是采用统一运营工作台，通过权限和业务职责区分可见数据及可执行操作。</p>
+<h2 id="section-6">四、V1.0 产品范围</h2>
+<p>首先围绕一个最核心的场景建设：<strong>制造业订单交付风险管理</strong>。这个场景能够将前面八节课中的绝大多数知识串联起来，而且具有明确的业务价值、跨系统关系和可验证的处理结果。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 333" role="img" aria-label="产品能力边界" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>产品能力边界</title><rect x="5" y="5" width="340" height="316" rx="8" fill="#64748b" fill-opacity="0.035" stroke="#64748b" stroke-dasharray="4 3"/><text x="175" y="24" fill="#64748b" font-size="12" font-weight="700" text-anchor="middle">长期企业级平台能力</text><rect x="15.0" y="36" width="104.0" height="23" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="67.0" y="51.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">供应链风险</text><rect x="123.0" y="36" width="104.0" height="23" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="175.0" y="51.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">人员效能</text><rect x="231.0" y="36" width="104.0" height="23" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="283.0" y="51.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">经营分析</text><rect x="15" y="75" width="320" height="190" rx="7" fill="#0d9488" fill-opacity="0.065" stroke="#0d9488"/><text x="175" y="96" fill="#0d9488" font-size="13" font-weight="700" text-anchor="middle">V1.0 · 订单交付风险管理</text><rect x="25" y="109" width="147" height="41" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="98.5" y="128.5" fill="#0d9488" font-size="11.5" font-weight="700" text-anchor="middle">设备故障</text><text x="98.5" y="140" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">故障影响哪些生产任务</text><rect x="178" y="109" width="147" height="41" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="251.5" y="128.5" fill="#0d9488" font-size="11.5" font-weight="700" text-anchor="middle">物料短缺</text><text x="251.5" y="140" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">库存能否满足生产需求</text><rect x="25" y="157" width="147" height="41" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="98.5" y="176.5" fill="#0d9488" font-size="11.5" font-weight="700" text-anchor="middle">订单临期</text><text x="98.5" y="188" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">进度能否满足交付计划</text><rect x="178" y="157" width="147" height="41" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="251.5" y="176.5" fill="#0d9488" font-size="11.5" font-weight="700" text-anchor="middle">数据冲突</text><text x="251.5" y="188" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">跨系统状态是否一致</text><rect x="25" y="209" width="300" height="43" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6"/><text x="175.0" y="229" fill="#3b82f6" font-size="11.5" font-weight="700" text-anchor="middle">智能调查与受控处理</text><text x="175.0" y="242" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">异常 → 证据 → 建议 → 审批 → 执行 → 核验</text><rect x="15.0" y="280" width="104.0" height="23" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="67.0" y="295.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">通用本体编辑器</text><rect x="123.0" y="280" width="104.0" height="23" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="175.0" y="295.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">多租户管理</text><rect x="231.0" y="280" width="104.0" height="23" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="283.0" y="295.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">企业系统连接市场</text></svg><figcaption>产品能力边界</figcaption></figure></p>
+<p>绿色区域为本次重点建设范围，灰色区域为未来可扩展能力。</p>
+<table>
+<thead>
+<tr>
+  <th>功能模块</th>
+  <th>V1.0 范围</th>
+  <th>优先级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>数据源管理</td>
+  <td>ERP、MES、WMS、EAM 模拟系统</td>
+  <td>P0</td>
+</tr>
+<tr>
+  <td>本体模型</td>
+  <td>对象、属性、关系、来源、状态</td>
+  <td>P0</td>
+</tr>
+<tr>
+  <td>本体浏览器</td>
+  <td>对象检索、详情、关系网络</td>
+  <td>P0</td>
+</tr>
+<tr>
+  <td>规则中心</td>
+  <td>预置规则、启停、阈值配置</td>
+  <td>P0</td>
+</tr>
+<tr>
+  <td>异常中心</td>
+  <td>自动检测、去重、分级、事件详情</td>
+  <td>P0</td>
+</tr>
+<tr>
+  <td>Agent 调查</td>
+  <td>动态查询、证据收集、报告生成</td>
+  <td>P0</td>
+</tr>
+<tr>
+  <td>Action 中心</td>
+  <td>维修工单创建、审批及结果核验</td>
+  <td>P0</td>
+</tr>
+<tr>
+  <td>数据质量中心</td>
+  <td>缺失、冲突、无效关联、数据过期</td>
+  <td>P0</td>
+</tr>
+<tr>
+  <td>运行监控</td>
+  <td>工具调用、执行轨迹、耗时、失败原因</td>
+  <td>P0</td>
+</tr>
+<tr>
+  <td>语义知识实验室</td>
+  <td>RDF、OWL、SHACL 等对照实验</td>
+  <td>P1</td>
+</tr>
+<tr>
+  <td>KAG / 图数据库集成</td>
+  <td>可选技术验证模块</td>
+  <td>P1</td>
+</tr>
+<tr>
+  <td>通用拖拽式本体编辑器</td>
+  <td>暂不建设</td>
+  <td>P2</td>
+</tr>
+<tr>
+  <td>多企业、多租户 SaaS</td>
+  <td>暂不建设</td>
+  <td>P2</td>
+</tr>
+</tbody>
+</table>
+<p>这里的 P0、P1、P2 指产品开发优先级，不是之前课程的学习阶段。<strong>第一版一定要有真实业务闭环，但不需要一开始就是一个通用平台。</strong></p>
+<h2 id="section-7">五、核心业务场景</h2>
+<p>设计五个可以实际运行、重复测试的业务场景：</p>
+<table>
+<thead>
+<tr>
+  <th>场景</th>
+  <th>名称</th>
+  <th>业务链路</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>S01</td>
+  <td>设备故障影响订单交付</td>
+  <td>MES 设备故障 → 关联生产任务 → 关联订单 → 分析交期及影响 → 创建维修工单</td>
+</tr>
+<tr>
+  <td>S02</td>
+  <td>物料不足导致生产风险</td>
+  <td>WMS 可用库存不足 → 分析物料需求及关联任务 → 识别受影响订单 → 生成补货处理建议</td>
+</tr>
+<tr>
+  <td>S03</td>
+  <td>订单临期与生产进度不足</td>
+  <td>ERP 交期 + MES 生产进度 → 规则命中 → 进一步调查设备、库存及备用产能</td>
+</tr>
+<tr>
+  <td>S04</td>
+  <td>跨系统业务数据冲突</td>
+  <td>MES 设备状态与 EAM 维修状态出现不一致 → 对齐语义及版本 → 提交核查任务</td>
+</tr>
+<tr>
+  <td>S05</td>
+  <td>数据完整性与关联异常</td>
+  <td>生产任务关联不存在的设备或订单 → 检测无效关系 → 数据治理人员处理</td>
+</tr>
+</tbody>
+</table>
+<p>其中 S01 将作为第一个完整的端到端开发场景。</p>
+<h3>S01 业务案例详解</h3>
+<p>假设某制造企业的数控机床 EQ-002 发生故障。MES 中存在两个与它关联的生产任务，分别对应两个客户订单。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 316" role="img" aria-label="设备故障影响网络" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>设备故障影响网络</title><path d="M175 52 V69 H86 V89 M175 69 H264 V89 M86 139 V168 M264 139 V168 M86 218 V240 H175 V256 M264 218 V240 H175" stroke="#64748b" fill="none"/><rect x="102" y="5" width="146" height="47" rx="6" fill="#dc2626" fill-opacity="0.08" stroke="#dc2626"/><text x="175.0" y="25" fill="#dc2626" font-size="12" font-weight="700" text-anchor="middle">EQ-002</text><text x="175.0" y="42" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">数控机床 B · FAULT</text><text x="175" y="80" fill="#64748b" font-size="9.5" font-weight="400" text-anchor="middle">assignedTo</text><rect x="11" y="89" width="150" height="50" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="86.0" y="109" fill="#0d9488" font-size="12" font-weight="700" text-anchor="middle">T-002</text><text x="86.0" y="129" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">生产进度 45%</text><text x="92" y="157" fill="#64748b" font-size="9" font-weight="400" text-anchor="start">belongsTo</text><rect x="11" y="168" width="150" height="50" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706"/><text x="86.0" y="188" fill="#d97706" font-size="12" font-weight="700" text-anchor="middle">O-102</text><text x="86.0" y="208" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">剩余交期 2 天</text><rect x="189" y="89" width="150" height="50" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="264.0" y="109" fill="#0d9488" font-size="12" font-weight="700" text-anchor="middle">T-003</text><text x="264.0" y="129" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">生产进度 30%</text><text x="270" y="157" fill="#64748b" font-size="9" font-weight="400" text-anchor="start">belongsTo</text><rect x="189" y="168" width="150" height="50" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706"/><text x="264.0" y="188" fill="#d97706" font-size="12" font-weight="700" text-anchor="middle">O-103</text><text x="264.0" y="208" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">剩余交期 1 天</text><rect x="10" y="256" width="330" height="48" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6"/><text x="175.0" y="276" fill="#3b82f6" font-size="12" font-weight="700" text-anchor="middle">INC-001 · 订单交付风险事件</text><text x="175.0" y="294" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">关联 2 个任务、2 个订单，需要进一步核实产能</text></svg><figcaption>设备故障影响网络</figcaption></figure></p>
+<p>系统应该能够完成以下业务动作：</p>
+<ol>
+<li>模拟 MES 设备状态发生变化。</li>
+<li>业务事件触发异常检测。</li>
+<li>根据本体关系查询受影响的生产任务及订单。</li>
+<li>根据交期、进度等规则计算风险信号。</li>
+<li>调用 Agent 进一步调查相关库存、维修知识及已有工单。</li>
+<li>形成有证据依据的调查报告。</li>
+<li>提出创建维修工单的候选动作。</li>
+<li>授权人员审核批准。</li>
+<li>重新校验设备实时状态及业务版本。</li>
+<li>创建真实的模拟 EAM 工单，并核验接口返回结果。</li>
+</ol>
+<p>需要特别区分：<strong>创建工单成功并不代表设备故障已经解决，更不代表订单一定能够按期交付。</strong> 只有后续重新检测确认异常消除，相关事件才能正式关闭。</p>
+<h1 id="section-8">第二部分｜产品功能与交互设计</h1>
+<h2 id="section-9">六、产品信息架构</h2>
+<p>Ontology Studio 应该是一套专业的 B 端运营工作台，而不是传统的聊天机器人界面。对话只是系统中的一种交互方式，业务对象、数据关系、异常事件和处理任务才是产品主体。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 426" role="img" aria-label="Information Architecture" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>Information Architecture</title><rect x="5" y="5" width="340" height="39" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="175.0" y="28.5" fill="#0d9488" font-size="14" font-weight="700" text-anchor="middle">Ontology Studio</text><path d="M175 44 V62" stroke="#64748b" fill="none"/><rect x="5" y="62" width="340" height="74" rx="6" fill="#d97706" fill-opacity="0.07" stroke="#d97706"/><text x="175.0" y="82" fill="#d97706" font-size="12.5" font-weight="700" text-anchor="middle">运营中心</text><rect x="15.0" y="94" width="104.0" height="23" rx="3" fill="#d97706" fill-opacity="0.12"/><text x="67.0" y="109.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">全局概览</text><rect x="123.0" y="94" width="104.0" height="23" rx="3" fill="#d97706" fill-opacity="0.12"/><text x="175.0" y="109.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">异常中心</text><rect x="231.0" y="94" width="104.0" height="23" rx="3" fill="#d97706" fill-opacity="0.12"/><text x="283.0" y="109.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">待办审批</text><path d="M175 136 V151" stroke="#64748b" fill="none"/><rect x="5" y="151" width="340" height="74" rx="6" fill="#0d9488" fill-opacity="0.07" stroke="#0d9488"/><text x="175.0" y="171" fill="#0d9488" font-size="12.5" font-weight="700" text-anchor="middle">本体中心</text><rect x="15.0" y="183" width="104.0" height="23" rx="3" fill="#0d9488" fill-opacity="0.12"/><text x="67.0" y="198.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">对象浏览</text><rect x="123.0" y="183" width="104.0" height="23" rx="3" fill="#0d9488" fill-opacity="0.12"/><text x="175.0" y="198.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">关系探索</text><rect x="231.0" y="183" width="104.0" height="23" rx="3" fill="#0d9488" fill-opacity="0.12"/><text x="283.0" y="198.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">模型定义</text><path d="M175 225 V240" stroke="#64748b" fill="none"/><rect x="5" y="240" width="340" height="74" rx="6" fill="#3b82f6" fill-opacity="0.07" stroke="#3b82f6"/><text x="175.0" y="260" fill="#3b82f6" font-size="12.5" font-weight="700" text-anchor="middle">智能中心</text><rect x="15.0" y="272" width="104.0" height="23" rx="3" fill="#3b82f6" fill-opacity="0.12"/><text x="67.0" y="287.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">Agent 调查</text><rect x="123.0" y="272" width="104.0" height="23" rx="3" fill="#3b82f6" fill-opacity="0.12"/><text x="175.0" y="287.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">知识管理</text><rect x="231.0" y="272" width="104.0" height="23" rx="3" fill="#3b82f6" fill-opacity="0.12"/><text x="283.0" y="287.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">运行记录</text><path d="M175 314 V329" stroke="#64748b" fill="none"/><rect x="5" y="329" width="340" height="74" rx="6" fill="#64748b" fill-opacity="0.07" stroke="#64748b"/><text x="175.0" y="349" fill="#64748b" font-size="12.5" font-weight="700" text-anchor="middle">治理中心</text><rect x="15.0" y="361" width="104.0" height="23" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="67.0" y="376.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">数据源管理</text><rect x="123.0" y="361" width="104.0" height="23" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="175.0" y="376.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">规则管理</text><rect x="231.0" y="361" width="104.0" height="23" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="283.0" y="376.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">操作审计</text><text x="175" y="420" fill="#64748b" font-size="10" font-weight="400" text-anchor="middle">统一工作台 · 四大业务中心</text></svg><figcaption>产品信息架构</figcaption></figure></p>
+<h3>页面规划</h3>
+<table>
+<thead>
+<tr>
+  <th>一级模块</th>
+  <th>二级页面</th>
+  <th>主要内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>运营中心</td>
+  <td>全局概览</td>
+  <td>异常指标、订单风险、处理趋势</td>
+</tr>
+<tr>
+  <td></td>
+  <td>异常中心</td>
+  <td>异常列表、证据详情、关联对象、处理记录</td>
+</tr>
+<tr>
+  <td></td>
+  <td>待办审批</td>
+  <td>动作请求、审批意见、业务影响</td>
+</tr>
+<tr>
+  <td>本体中心</td>
+  <td>对象浏览</td>
+  <td>设备、任务、订单、物料、工单</td>
+</tr>
+<tr>
+  <td></td>
+  <td>关系探索</td>
+  <td>多跳查询、节点详情、影响路径</td>
+</tr>
+<tr>
+  <td></td>
+  <td>模型定义</td>
+  <td>对象类型、属性、关系、数据映射</td>
+</tr>
+<tr>
+  <td>智能中心</td>
+  <td>Agent 调查</td>
+  <td>自然语言查询、异常调查、执行轨迹</td>
+</tr>
+<tr>
+  <td></td>
+  <td>知识管理</td>
+  <td>专业文档、版本、适用范围、证据检索</td>
+</tr>
+<tr>
+  <td></td>
+  <td>运行记录</td>
+  <td>执行状态、工具结果、调用成本</td>
+</tr>
+<tr>
+  <td>治理中心</td>
+  <td>数据源管理</td>
+  <td>模拟系统、同步状态、数据质量</td>
+</tr>
+<tr>
+  <td></td>
+  <td>规则管理</td>
+  <td>规则启停、阈值、版本、命中历史</td>
+</tr>
+<tr>
+  <td></td>
+  <td>操作审计</td>
+  <td>审批记录、Action 结果、状态变更</td>
+</tr>
+</tbody>
+</table>
+<p>第一版采用四个一级中心、十二个二级页面的规划。其中复杂页面可以分阶段实现，不要求所有页面同时达到生产级功能深度。</p>
+<h2 id="section-10">七、核心工作台交互原型</h2>
+<p>先确定产品的核心体验。下面是能够进行基本操作的异常处理概念原型：切换异常事件、查看关联对象、阅读调查结果，并体验审批与执行之间的状态变化。</p>
+<div class="experiment" data-widget="incident"></div>
+
+<p><a href="interactive/incident.html">独立打开异常中心原型</a></p>
+<p>原型仅展示交互设计，全部为预设数据及前端状态模拟，不会真实调用模型、数据库、审批服务或维修接口。</p>
+<p>正式产品的桌面端布局建议采用：</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 244" role="img" aria-label="桌面端信息布局" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>桌面端信息布局</title><rect x="3" y="5" width="344" height="222" rx="6" fill="#64748b" fill-opacity="0.035" stroke="#64748b"/><rect x="3" y="5" width="344" height="23" rx="5" fill="#64748b" fill-opacity="0.11"/><circle cx="14" cy="16.5" r="2.5" fill="#0d9488" fill-opacity="1" stroke="#0d9488"/><text x="23" y="20" fill="currentColor" font-size="8.5" font-weight="700" text-anchor="start">Ontology Studio</text><text x="335" y="20" fill="#64748b" font-size="8" font-weight="400" text-anchor="end">工作台</text><rect x="3" y="28" width="76" height="199" rx="0" fill="#64748b" fill-opacity="0.05"/><path d="M79 28 V227 M224 28 V227" stroke="#64748b" fill="none"/><text x="14" y="48" fill="currentColor" font-size="8.5" font-weight="400" text-anchor="start">全局概览</text><rect x="8" y="57" width="65" height="17" rx="3" fill="#0d9488" fill-opacity="0.16"/><text x="14" y="69" fill="#0d9488" font-size="8.5" font-weight="400" text-anchor="start">异常中心</text><text x="14" y="90" fill="currentColor" font-size="8.5" font-weight="400" text-anchor="start">待办审批</text><text x="14" y="111" fill="currentColor" font-size="8.5" font-weight="400" text-anchor="start">本体浏览</text><text x="14" y="132" fill="currentColor" font-size="8.5" font-weight="400" text-anchor="start">关系探索</text><text x="14" y="153" fill="currentColor" font-size="8.5" font-weight="400" text-anchor="start">Agent 调查</text><text x="14" y="174" fill="currentColor" font-size="8.5" font-weight="400" text-anchor="start">数据治理</text><text x="14" y="195" fill="currentColor" font-size="8.5" font-weight="400" text-anchor="start">运行监控</text><text x="89" y="44" fill="currentColor" font-size="10" font-weight="700" text-anchor="start">异常事件</text><rect x="89" y="54" width="39" height="28" rx="3" fill="#64748b" fill-opacity="0.09"/><text x="108.5" y="65" fill="#64748b" font-size="6.5" font-weight="400" text-anchor="middle">总计</text><text x="108.5" y="77" fill="currentColor" font-size="10" font-weight="700" text-anchor="middle">3</text><rect x="131" y="54" width="39" height="28" rx="3" fill="#64748b" fill-opacity="0.09"/><text x="150.5" y="65" fill="#64748b" font-size="6.5" font-weight="400" text-anchor="middle">高风险</text><text x="150.5" y="77" fill="#dc2626" font-size="10" font-weight="700" text-anchor="middle">2</text><rect x="173" y="54" width="39" height="28" rx="3" fill="#64748b" fill-opacity="0.09"/><text x="192.5" y="65" fill="#64748b" font-size="6.5" font-weight="400" text-anchor="middle">待审批</text><text x="192.5" y="77" fill="currentColor" font-size="10" font-weight="700" text-anchor="middle">1</text><rect x="89" y="94" width="125" height="29" rx="3" fill="#0d9488" fill-opacity="0.1" stroke="#0d9488"/><circle cx="97" cy="104" r="2.5" fill="#dc2626" fill-opacity="1" stroke="#dc2626"/><text x="104" y="108" fill="currentColor" font-size="8" font-weight="400" text-anchor="start">设备故障风险</text><text x="97" y="118" fill="#64748b" font-size="6.5" font-weight="400" text-anchor="start">INC-001 · Open</text><rect x="89" y="129" width="125" height="29" rx="3" fill="#64748b" fill-opacity="0.04" stroke="#64748b"/><circle cx="97" cy="139" r="2.5" fill="#dc2626" fill-opacity="1" stroke="#dc2626"/><text x="104" y="143" fill="currentColor" font-size="8" font-weight="400" text-anchor="start">物料短缺风险</text><text x="97" y="153" fill="#64748b" font-size="6.5" font-weight="400" text-anchor="start">INC-002 · Open</text><rect x="89" y="164" width="125" height="29" rx="3" fill="#64748b" fill-opacity="0.04" stroke="#64748b"/><circle cx="97" cy="174" r="2.5" fill="#d97706" fill-opacity="1" stroke="#d97706"/><text x="104" y="178" fill="currentColor" font-size="8" font-weight="400" text-anchor="start">跨系统数据冲突</text><text x="97" y="188" fill="#64748b" font-size="6.5" font-weight="400" text-anchor="start">INC-003 · Open</text><text x="234" y="44" fill="currentColor" font-size="10" font-weight="700" text-anchor="start">事件详情</text><rect x="234" y="54" width="103" height="26" rx="3" fill="#dc2626" fill-opacity="0.09"/><text x="242" y="65" fill="#dc2626" font-size="8" font-weight="700" text-anchor="start">EQ-002 · FAULT</text><text x="242" y="75" fill="#64748b" font-size="6.5" font-weight="400" text-anchor="start">2 个关联订单</text><path d="M285 107 V115 H254 V125 M285 115 H315 V125" stroke="#64748b" fill="none"/><rect x="268" y="91" width="34" height="16" rx="3" fill="#0d9488" fill-opacity="0.11" stroke="#0d9488"/><text x="285" y="102" fill="currentColor" font-size="6.5" font-weight="400" text-anchor="middle">EQ-002</text><rect x="237" y="125" width="34" height="16" rx="3" fill="#0d9488" fill-opacity="0.11" stroke="#0d9488"/><text x="254" y="136" fill="currentColor" font-size="6.5" font-weight="400" text-anchor="middle">O-102</text><rect x="298" y="125" width="34" height="16" rx="3" fill="#0d9488" fill-opacity="0.11" stroke="#0d9488"/><text x="315" y="136" fill="currentColor" font-size="6.5" font-weight="400" text-anchor="middle">O-103</text><rect x="234" y="153" width="103" height="34" rx="3" fill="#3b82f6" fill-opacity="0.08"/><text x="242" y="165" fill="#3b82f6" font-size="8" font-weight="400" text-anchor="start">Agent 调查报告</text><rect x="242" y="170" width="79" height="2.5" rx="1" fill="#64748b" fill-opacity="0.45"/><rect x="242" y="175" width="65" height="2.5" rx="1" fill="#64748b" fill-opacity="0.45"/><rect x="242" y="180" width="85" height="2.5" rx="1" fill="#64748b" fill-opacity="0.45"/><rect x="234" y="198" width="103" height="17" rx="3" fill="#0d9488" fill-opacity="0.8"/><text x="285.5" y="209" fill="#ffffff" font-size="7.5" font-weight="400" text-anchor="middle">查看处理建议</text><text x="175" y="238" fill="#64748b" font-size="8.5" font-weight="400" text-anchor="middle">左侧导航 · 中部业务列表 · 右侧上下文工作区</text></svg><figcaption>桌面端信息布局</figcaption></figure></p>
+<p>左侧导航 · 中部业务列表 · 右侧上下文工作区。桌面端信息布局示意，非最终高保真视觉稿。</p>
+<h2 id="section-11">八、视觉与交互设计规范</h2>
+<p>继续复用已经沉淀的课程 V1.1 语义设计体系，并将它扩展为企业级产品设计系统。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 248" role="img" aria-label="Ontology Studio Design System" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>Ontology Studio Design System</title><rect x="5" y="5" width="65" height="30" rx="5" fill="#0d9488" fill-opacity="1"/><text x="37.5" y="49" fill="currentColor" font-size="11" font-weight="700" text-anchor="middle">本体</text><text x="37.5" y="63" fill="#64748b" font-size="9.5" font-weight="400" text-anchor="middle">#0d9488</text><text x="37.5" y="77" fill="currentColor" font-size="9" font-weight="400" text-anchor="middle">业务对象</text><rect x="74" y="5" width="65" height="30" rx="5" fill="#3b82f6" fill-opacity="1"/><text x="106.5" y="49" fill="currentColor" font-size="11" font-weight="700" text-anchor="middle">智能</text><text x="106.5" y="63" fill="#64748b" font-size="9.5" font-weight="400" text-anchor="middle">#3b82f6</text><text x="106.5" y="77" fill="currentColor" font-size="9" font-weight="400" text-anchor="middle">AI 分析</text><rect x="143" y="5" width="65" height="30" rx="5" fill="#d97706" fill-opacity="1"/><text x="175.5" y="49" fill="currentColor" font-size="11" font-weight="700" text-anchor="middle">治理</text><text x="175.5" y="63" fill="#64748b" font-size="9.5" font-weight="400" text-anchor="middle">#d97706</text><text x="175.5" y="77" fill="currentColor" font-size="9" font-weight="400" text-anchor="middle">风险审批</text><rect x="212" y="5" width="65" height="30" rx="5" fill="#dc2626" fill-opacity="1"/><text x="244.5" y="49" fill="currentColor" font-size="11" font-weight="700" text-anchor="middle">异常</text><text x="244.5" y="63" fill="#64748b" font-size="9.5" font-weight="400" text-anchor="middle">#dc2626</text><text x="244.5" y="77" fill="currentColor" font-size="9" font-weight="400" text-anchor="middle">错误故障</text><rect x="281" y="5" width="65" height="30" rx="5" fill="#64748b" fill-opacity="1"/><text x="313.5" y="49" fill="currentColor" font-size="11" font-weight="700" text-anchor="middle">基础</text><text x="313.5" y="63" fill="#64748b" font-size="9.5" font-weight="400" text-anchor="middle">#64748b</text><text x="313.5" y="77" fill="currentColor" font-size="9" font-weight="400" text-anchor="middle">基础设施</text><rect x="5" y="91" width="165" height="69" rx="6" fill="#64748b" fill-opacity="0.04" stroke="#64748b"/><text x="15" y="106" fill="#64748b" font-size="10" font-weight="400" text-anchor="start">Object Card</text><text x="15" y="126" fill="#0d9488" font-size="10.5" font-weight="700" text-anchor="start">EQ-002 · 数控机床 B</text><text x="15" y="144" fill="currentColor" font-size="10" font-weight="400" text-anchor="start">故障停机</text><rect x="180" y="91" width="165" height="69" rx="6" fill="#64748b" fill-opacity="0.04" stroke="#64748b"/><text x="190" y="106" fill="#64748b" font-size="10" font-weight="400" text-anchor="start">Risk Metric</text><text x="190" y="126" fill="#d97706" font-size="10.5" font-weight="700" text-anchor="start">45%</text><text x="190" y="144" fill="currentColor" font-size="10" font-weight="400" text-anchor="start">生产进度 · 临期订单</text><rect x="5" y="169" width="165" height="69" rx="6" fill="#64748b" fill-opacity="0.04" stroke="#64748b"/><text x="15" y="184" fill="#64748b" font-size="10" font-weight="400" text-anchor="start">Source Evidence</text><text x="15" y="204" fill="#64748b" font-size="10.5" font-weight="700" text-anchor="start">MES 数据源 · Record: EQ-002</text><text x="15" y="222" fill="currentColor" font-size="10" font-weight="400" text-anchor="start">Version: V17</text><rect x="180" y="169" width="165" height="69" rx="6" fill="#64748b" fill-opacity="0.04" stroke="#64748b"/><text x="190" y="184" fill="#64748b" font-size="10" font-weight="400" text-anchor="start">Agent Trace</text><text x="190" y="204" fill="#3b82f6" font-size="10.5" font-weight="700" text-anchor="start">✓ 查询设备 · ✓ 查询关联订单</text><text x="190" y="222" fill="currentColor" font-size="10" font-weight="400" text-anchor="start">◷ 分析业务影响</text></svg><figcaption>Ontology Studio Design System</figcaption></figure></p>
+<p>视觉上强调专业、克制、信息密度适中；默认优先设计桌面深色主题，同时支持浅色主题。交互上统一对象卡片、证据卡片、状态标签、关系节点、执行轨迹、审批弹窗和风险指标。</p>
+<p>尤其重要的是，颜色始终表达业务含义，而不是单纯用于装饰。故障、警告和审批状态也应有文字或图标辅助，不能只依靠颜色区分。</p>
+<h1 id="section-12">第三部分｜本体模型与数据架构</h1>
+<h2 id="section-13">九、模拟企业业务系统</h2>
+<p>为了让项目真正具有跨系统数据集成的特点，不建议直接创建一个包含全部业务数据的大表。应该模拟四套逻辑独立的企业系统，分别拥有自己的数据库、字段命名、状态定义及业务接口。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 318" role="img" aria-label="Simulated Enterprise Systems" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>Simulated Enterprise Systems</title><rect x="5" y="5" width="165" height="106" rx="6" fill="#64748b" fill-opacity="0.065" stroke="#64748b"/><text x="87.5" y="23" fill="currentColor" font-size="13" font-weight="700" text-anchor="middle">ERP</text><text x="87.5" y="39" fill="#64748b" font-size="10" font-weight="400" text-anchor="middle">企业资源计划</text><rect x="15.0" y="48" width="145.0" height="16" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="87.5" y="59.6" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">客户订单</text><rect x="15.0" y="67" width="145.0" height="16" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="87.5" y="78.6" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">客户资料</text><rect x="15.0" y="86" width="145.0" height="16" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="87.5" y="97.6" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">交付计划</text><rect x="180" y="5" width="165" height="106" rx="6" fill="#64748b" fill-opacity="0.065" stroke="#64748b"/><text x="262.5" y="23" fill="currentColor" font-size="13" font-weight="700" text-anchor="middle">MES</text><text x="262.5" y="39" fill="#64748b" font-size="10" font-weight="400" text-anchor="middle">制造执行系统</text><rect x="190.0" y="48" width="145.0" height="16" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="262.5" y="59.6" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">生产任务</text><rect x="190.0" y="67" width="145.0" height="16" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="262.5" y="78.6" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">设备档案</text><rect x="190.0" y="86" width="145.0" height="16" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="262.5" y="97.6" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">设备分配</text><rect x="5" y="125" width="165" height="106" rx="6" fill="#64748b" fill-opacity="0.065" stroke="#64748b"/><text x="87.5" y="143" fill="currentColor" font-size="13" font-weight="700" text-anchor="middle">WMS</text><text x="87.5" y="159" fill="#64748b" font-size="10" font-weight="400" text-anchor="middle">仓储管理系统</text><rect x="15.0" y="168" width="145.0" height="16" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="87.5" y="179.6" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">物料档案</text><rect x="15.0" y="187" width="145.0" height="16" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="87.5" y="198.6" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">库存记录</text><rect x="15.0" y="206" width="145.0" height="16" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="87.5" y="217.6" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">库存预留</text><rect x="180" y="125" width="165" height="106" rx="6" fill="#64748b" fill-opacity="0.065" stroke="#64748b"/><text x="262.5" y="143" fill="currentColor" font-size="13" font-weight="700" text-anchor="middle">EAM</text><text x="262.5" y="159" fill="#64748b" font-size="10" font-weight="400" text-anchor="middle">设备资产管理</text><rect x="190.0" y="168" width="145.0" height="16" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="262.5" y="179.6" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">资产档案</text><rect x="190.0" y="187" width="145.0" height="16" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="262.5" y="198.6" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">维修工单</text><rect x="190.0" y="206" width="145.0" height="16" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="262.5" y="217.6" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">维修记录</text><path d="M87.5 231 V244 H175 V258 M262.5 231 V244 H175 M170 58 H175 V244 M180 58 H175" stroke="#64748b" fill="none"/><rect x="5" y="258" width="340" height="48" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="175.0" y="278" fill="#0d9488" font-size="12" font-weight="700" text-anchor="middle">Source Adapter · 数据源适配层</text><text x="175.0" y="296" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">接口访问 · 字段转换 · 身份映射 · 来源追踪</text></svg><figcaption>模拟企业业务系统</figcaption></figure></p>
+<h3>1. 初始数据规模</h3>
+<p>以下数据规模为开发目标，不是已经存在的真实企业数据。</p>
+<table>
+<thead>
+<tr>
+  <th>对象类型</th>
+  <th style="text-align:right">初始数量</th>
+  <th>权威来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>客户</td>
+  <td style="text-align:right">8</td>
+  <td>ERP</td>
+</tr>
+<tr>
+  <td>客户订单</td>
+  <td style="text-align:right">30</td>
+  <td>ERP</td>
+</tr>
+<tr>
+  <td>生产任务</td>
+  <td style="text-align:right">60</td>
+  <td>MES</td>
+</tr>
+<tr>
+  <td>生产设备</td>
+  <td style="text-align:right">20</td>
+  <td>MES</td>
+</tr>
+<tr>
+  <td>车间</td>
+  <td style="text-align:right">4</td>
+  <td>MES</td>
+</tr>
+<tr>
+  <td>物料</td>
+  <td style="text-align:right">40</td>
+  <td>WMS</td>
+</tr>
+<tr>
+  <td>供应商</td>
+  <td style="text-align:right">10</td>
+  <td>ERP</td>
+</tr>
+<tr>
+  <td>维修工单</td>
+  <td style="text-align:right">15</td>
+  <td>EAM</td>
+</tr>
+</tbody>
+</table>
+<p>所有数据均采用虚构数据，使用固定随机种子生成，保证每次初始化都可以复现相同的测试场景。</p>
+<h3>2. 故意注入异常数据</h3>
+<p>不应该只生成完全干净的数据。必须预置设备故障、库存不足、进度异常、主数据映射缺失、跨系统状态不一致、无效关联和数据过期等情况。</p>
+<p>同时提供独立的 <strong>Scenario Simulator（业务场景模拟器）</strong>，允许我们改变模拟系统中的真实记录，触发后续检测流程。这是整个项目很重要的演示能力，否则每次演示都是打开一批已经写好的异常卡片，无法证明系统真的具有主动发现问题的能力。</p>
+<h2 id="section-14">十、统一业务本体模型</h2>
+<p>本体是整个项目的核心。先定义九种主要业务对象，包括新产生的异常事件。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 389" role="img" aria-label="Manufacturing Ontology Model" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>Manufacturing Ontology Model</title><path d="M180 48 V76 M180 120 V148 M120 170 H101 M240 170 H259 M180 192 V220 M57 148 V120 M303 192 V220 M120 242 H101" stroke="#64748b" fill="none"/><path d="M180 264 V293 M57 264 V315 H120 M303 264 V315 H240" stroke="#64748b" fill="none" stroke-dasharray="4 3"/><rect x="120.0" y="4" width="120" height="44" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="180.0" y="24" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle">Customer</text><text x="180.0" y="38" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">客户</text><rect x="120.0" y="76" width="120" height="44" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="180.0" y="96" fill="#0d9488" font-size="11" font-weight="700" text-anchor="middle">Order</text><text x="180.0" y="110" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">客户订单</text><rect x="120.0" y="148" width="120" height="44" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="180.0" y="168" fill="#0d9488" font-size="11" font-weight="700" text-anchor="middle">Task</text><text x="180.0" y="182" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">生产任务</text><rect x="13.0" y="148" width="88" height="44" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="57.0" y="168" fill="#0d9488" font-size="11" font-weight="700" text-anchor="middle">Material</text><text x="57.0" y="182" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">物料</text><rect x="259.0" y="148" width="88" height="44" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="303.0" y="168" fill="#0d9488" font-size="11" font-weight="700" text-anchor="middle">Equipment</text><text x="303.0" y="182" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">设备</text><rect x="13.0" y="76" width="88" height="44" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="57.0" y="96" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle">Supplier</text><text x="57.0" y="110" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">供应商</text><rect x="120.0" y="220" width="120" height="44" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="180.0" y="240" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle">Workshop</text><text x="180.0" y="254" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">车间</text><rect x="259.0" y="220" width="88" height="44" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706"/><text x="303.0" y="240" fill="#d97706" font-size="11" font-weight="700" text-anchor="middle">Work Order</text><text x="303.0" y="254" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">维修工单</text><rect x="120.0" y="293" width="120" height="44" rx="6" fill="#dc2626" fill-opacity="0.08" stroke="#dc2626"/><text x="180.0" y="313" fill="#dc2626" font-size="11" font-weight="700" text-anchor="middle">Incident</text><text x="180.0" y="327" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">异常事件</text><text x="188" y="65" fill="#64748b" font-size="9" font-weight="400" text-anchor="start">places</text><text x="188" y="138" fill="#64748b" font-size="9" font-weight="400" text-anchor="start">hasTask</text><text x="110" y="138" fill="#64748b" font-size="9" font-weight="400" text-anchor="middle">requires</text><text x="250" y="138" fill="#64748b" font-size="9" font-weight="400" text-anchor="middle">uses</text><text x="65" y="135" fill="#64748b" font-size="9" font-weight="400" text-anchor="start">supplies</text><text x="188" y="210" fill="#64748b" font-size="9" font-weight="400" text-anchor="start">runsIn</text><text x="311" y="210" fill="#64748b" font-size="9" font-weight="400" text-anchor="start">repair</text><rect x="10" y="355" width="340" height="27" rx="5" fill="#0d9488" fill-opacity="0.07"/><text x="180" y="372" fill="#0d9488" font-size="10.5" font-weight="400" text-anchor="middle">统一对象标识 · 关系定义 · 数据来源 · 版本</text></svg><figcaption>制造业本体模型</figcaption></figure></p>
+<p>核心领域模型概念图。实线表示主要业务关系，虚线表示可关联异常的业务上下文；完整关系及方向以关系定义表为准。</p>
+<h3>1. Object Type 定义</h3>
+<p>以 Equipment 为例：</p>
+<table>
+<thead>
+<tr>
+  <th>属性</th>
+  <th>类型</th>
+  <th>含义</th>
+  <th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>object_id</td>
+  <td>String</td>
+  <td>全局唯一业务标识</td>
+  <td>本体层</td>
+</tr>
+<tr>
+  <td>name</td>
+  <td>String</td>
+  <td>设备名称</td>
+  <td>MES</td>
+</tr>
+<tr>
+  <td>model</td>
+  <td>String</td>
+  <td>设备型号</td>
+  <td>MES</td>
+</tr>
+<tr>
+  <td>status</td>
+  <td>Enum</td>
+  <td>当前运行状态</td>
+  <td>MES</td>
+</tr>
+<tr>
+  <td>workshop_id</td>
+  <td>String</td>
+  <td>所属车间</td>
+  <td>MES</td>
+</tr>
+<tr>
+  <td>temperature</td>
+  <td>Decimal</td>
+  <td>当前采集温度</td>
+  <td>MES 模拟数据</td>
+</tr>
+<tr>
+  <td>maintenance_status</td>
+  <td>Enum</td>
+  <td>维修状态</td>
+  <td>EAM</td>
+</tr>
+<tr>
+  <td>updated_at</td>
+  <td>Datetime</td>
+  <td>来源记录更新时间</td>
+  <td>来源系统</td>
+</tr>
+<tr>
+  <td>version</td>
+  <td>Integer</td>
+  <td>来源对象版本</td>
+  <td>来源系统</td>
+</tr>
+</tbody>
+</table>
+<p>运行状态与维修状态是两个独立属性，而不是直接合并为同一个状态字段。这正是之前课程中反复强调的语义治理问题。</p>
+<h3>2. Link Type 定义</h3>
+<table>
+<thead>
+<tr>
+  <th>关系名称</th>
+  <th>起点</th>
+  <th>终点</th>
+  <th>基数假设</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>PLACES</td>
+  <td>Customer</td>
+  <td>Order</td>
+  <td>1:N</td>
+</tr>
+<tr>
+  <td>HAS_TASK</td>
+  <td>Order</td>
+  <td>Task</td>
+  <td>1:N</td>
+</tr>
+<tr>
+  <td>ASSIGNED_TO</td>
+  <td>Equipment</td>
+  <td>Task</td>
+  <td>M:N</td>
+</tr>
+<tr>
+  <td>REQUIRES</td>
+  <td>Task</td>
+  <td>Material</td>
+  <td>M:N</td>
+</tr>
+<tr>
+  <td>RUNS_IN</td>
+  <td>Task</td>
+  <td>Workshop</td>
+  <td>N:1</td>
+</tr>
+<tr>
+  <td>LOCATED_IN</td>
+  <td>Equipment</td>
+  <td>Workshop</td>
+  <td>N:1</td>
+</tr>
+<tr>
+  <td>SUPPLIES</td>
+  <td>Supplier</td>
+  <td>Material</td>
+  <td>M:N</td>
+</tr>
+<tr>
+  <td>HAS_WORK_ORDER</td>
+  <td>Equipment</td>
+  <td>WorkOrder</td>
+  <td>1:N</td>
+</tr>
+<tr>
+  <td>AFFECTS</td>
+  <td>Incident</td>
+  <td>业务对象</td>
+  <td>M:N</td>
+</tr>
+</tbody>
+</table>
+<p>这些关系基数是当前项目的领域建模假设，不代表所有制造企业都必须采用相同定义。设备分配、物料需求等具有数量、有效期和状态的关系，应使用独立的关联记录进行维护，不能只保存两端的对象 ID。</p>
+<h3>3. 统一对象身份映射</h3>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 187" role="img" aria-label="Identity Mapping" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>Identity Mapping</title><rect x="5" y="5" width="106" height="43" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="58.0" y="25" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle">MES</text><text x="58.0" y="38" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">MC-002</text><path d="M58 48 V64 H175 V78" stroke="#64748b" fill="none"/><rect x="122" y="5" width="106" height="43" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="175.0" y="25" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle">EAM</text><text x="175.0" y="38" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">ASSET-B-02</text><path d="M175 48 V64 H175 V78" stroke="#64748b" fill="none"/><rect x="239" y="5" width="106" height="43" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="292.0" y="25" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle">设备档案</text><text x="292.0" y="38" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">数控机床 B</text><path d="M292 48 V64 H175 V78" stroke="#64748b" fill="none"/><rect x="10" y="78" width="330" height="36" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706"/><text x="175.0" y="100.0" fill="#d97706" font-size="11.5" font-weight="700" text-anchor="middle">Identity Map · 已审核身份映射</text><path d="M175 114 V129" stroke="#64748b" fill="none"/><rect x="75" y="129" width="200" height="46" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="175.0" y="149" fill="#0d9488" font-size="13" font-weight="700" text-anchor="middle">EQ-002</text><text x="175.0" y="165" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">Canonical Object · 统一业务对象</text></svg><figcaption>跨系统身份对齐</figcaption></figure></p>
+<p>正式实现时，将建立 <code>identity_mappings</code> 表，保存源系统名称、源记录 ID、统一对象 ID、映射状态和审核依据。不能仅通过设备名称相似度自动合并对象。</p>
+<h3>4. 本体事实的来源结构</h3>
+<p>统一业务对象的每个关键事实，都需要能够追溯至原系统。例如：</p>
+<pre><code class="language-json">{
+  &quot;object_id&quot;: &quot;EQ-002&quot;,
+  &quot;object_type&quot;: &quot;Equipment&quot;,
+  &quot;facts&quot;: {
+    &quot;status&quot;: {
+      &quot;value&quot;: &quot;FAULT&quot;,
+      &quot;source_system&quot;: &quot;MES&quot;,
+      &quot;source_record_id&quot;: &quot;MC-002&quot;,
+      &quot;source_version&quot;: 17,
+      &quot;observed_at&quot;: &quot;2026-12-09T09:00:00+08:00&quot;,
+      &quot;quality&quot;: &quot;verified&quot;
+    }
+  }
+}
+</code></pre>
+<p>这是模拟接口数据示例。实际的证据记录还需要区分采集时间、同步时间、原始值与转换后的标准值。如此一来，Agent 的每条业务结论才能够追溯到真实的查询结果，而不是只返回一段自然语言。</p>
+<h2 id="section-15">十一、规则引擎与数据质量检测</h2>
+<p>V1.0 不开发复杂的可视化通用规则语言，而是采用 <strong>预置 Python 规则 + 可配置参数 + 规则版本管理</strong> 的方式。先实现以下规则。</p>
+<table>
+<thead>
+<tr>
+  <th>规则编号</th>
+  <th>规则名称</th>
+  <th>命中条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>R01</td>
+  <td>临期低进度</td>
+  <td>未完成订单剩余交期 ≤ 2 天，生产进度不足 50%</td>
+</tr>
+<tr>
+  <td>R02</td>
+  <td>设备故障影响</td>
+  <td>故障设备存在有效的未完成生产任务</td>
+</tr>
+<tr>
+  <td>R03</td>
+  <td>物料缺口</td>
+  <td>待满足物料需求大于可用库存</td>
+</tr>
+<tr>
+  <td>R04</td>
+  <td>跨系统状态冲突</td>
+  <td>对齐语义及时间后，状态组合仍违反约束</td>
+</tr>
+<tr>
+  <td>R05</td>
+  <td>无效关联</td>
+  <td>引用了不存在的设备、订单或物料</td>
+</tr>
+<tr>
+  <td>R06</td>
+  <td>属性质量异常</td>
+  <td>必填属性缺失，或数值超过允许范围</td>
+</tr>
+<tr>
+  <td>R07</td>
+  <td>数据时效异常</td>
+  <td>关键业务事实超过配置的时效要求</td>
+</tr>
+</tbody>
+</table>
+<p>这些规则是教学项目的初始业务约定，而不是经过真实企业验证的生产预警标准。例如 R03 在正式实现时需要对同一物料的多个任务统一分配库存，避免多个订单重复占用同一批可用量。R04 则必须通过明确的状态兼容规则判断，而不能简单地认为两个系统的状态字符串不同就是错误。</p>
+<h3>可视化规则配置实验</h3>
+<div class="experiment" data-widget="rules"></div>
+
+<p><a href="interactive/rules.html">独立打开规则配置实验</a></p>
+<p>规则预览模拟器。示例中所有订单均未完成，命中表示需要关注的风险信号，不代表实际延迟概率。</p>
+<p>正式产品应支持配置前预览、配置变更记录、发布后生效及历史版本追踪，避免修改阈值后无法解释之前的预警结果。</p>
+<h1 id="section-16">第四部分｜技术架构与工程实施方案</h1>
+<h2 id="section-17">十二、系统总体技术架构</h2>
+<p>这是整个 Ontology Studio 最重要的一张技术架构图。采用模块化单体作为第一版的工程架构，而不是直接建设大量微服务。各模块具有明确的职责和接口，未来可以根据业务规模独立拆分。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 840" role="img" aria-label="System Architecture" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>System Architecture</title><rect x="5" y="5" width="350" height="70" rx="6" fill="#3b82f6" fill-opacity="0.07" stroke="#3b82f6"/><text x="180.0" y="25" fill="#3b82f6" font-size="12.5" font-weight="700" text-anchor="middle">Presentation · 企业运营工作台</text><rect x="15.0" y="37" width="79.5" height="23" rx="3" fill="#3b82f6" fill-opacity="0.12"/><text x="54.75" y="52.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">异常中心</text><rect x="98.5" y="37" width="79.5" height="23" rx="3" fill="#3b82f6" fill-opacity="0.12"/><text x="138.25" y="52.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">本体浏览</text><rect x="182.0" y="37" width="79.5" height="23" rx="3" fill="#3b82f6" fill-opacity="0.12"/><text x="221.75" y="52.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">智能调查</text><rect x="265.5" y="37" width="79.5" height="23" rx="3" fill="#3b82f6" fill-opacity="0.12"/><text x="305.25" y="52.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">审批治理</text><path d="M180 75 V90" stroke="#64748b" fill="none"/><rect x="5" y="90" width="350" height="44" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="180.0" y="110" fill="#64748b" font-size="12" font-weight="700" text-anchor="middle">FastAPI · 应用接口层</text><text x="180.0" y="124" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">REST API · SSE · Auth · Validation</text><path d="M180 134 V147 H91 V161 M180 147 H269 V161" stroke="#64748b" fill="none"/><rect x="5" y="161" width="172" height="141" rx="6" fill="#d97706" fill-opacity="0.065" stroke="#d97706"/><text x="91" y="181" fill="#d97706" font-size="12.5" font-weight="700" text-anchor="middle">Sense · 主动感知</text><rect x="14.0" y="192" width="154.0" height="21" rx="3" fill="#d97706" fill-opacity="0.12"/><text x="91.0" y="206.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">Scheduler 定时检测</text><rect x="14.0" y="217" width="154.0" height="21" rx="3" fill="#d97706" fill-opacity="0.12"/><text x="91.0" y="231.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">Event 业务事件</text><rect x="14.0" y="242" width="154.0" height="21" rx="3" fill="#d97706" fill-opacity="0.12"/><text x="91.0" y="256.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">Rule Engine 规则</text><rect x="14.0" y="267" width="154.0" height="21" rx="3" fill="#d97706" fill-opacity="0.12"/><text x="91.0" y="281.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">Incident 异常管理</text><rect x="183" y="161" width="172" height="141" rx="6" fill="#3b82f6" fill-opacity="0.065" stroke="#3b82f6"/><text x="269" y="181" fill="#3b82f6" font-size="12.5" font-weight="700" text-anchor="middle">Agent · 智能编排</text><rect x="192.0" y="192" width="154.0" height="21" rx="3" fill="#3b82f6" fill-opacity="0.12"/><text x="269.0" y="206.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">LangGraph StateGraph</text><rect x="192.0" y="217" width="154.0" height="21" rx="3" fill="#3b82f6" fill-opacity="0.12"/><text x="269.0" y="231.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">动态工具调用</text><rect x="192.0" y="242" width="154.0" height="21" rx="3" fill="#3b82f6" fill-opacity="0.12"/><text x="269.0" y="256.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">Checkpoint / Resume</text><rect x="192.0" y="267" width="154.0" height="21" rx="3" fill="#3b82f6" fill-opacity="0.12"/><text x="269.0" y="281.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">Human-in-the-loop</text><path d="M177 234 H183" stroke="#3b82f6" fill="none" stroke-dasharray="4 3"/><path d="M91 302 V316 H180 V330 M269 302 V316 H180" stroke="#64748b" fill="none"/><rect x="5" y="330" width="350" height="117" rx="6" fill="#0d9488" fill-opacity="0.07" stroke="#0d9488"/><text x="180" y="350" fill="#0d9488" font-size="13" font-weight="700" text-anchor="middle">Ontology Core · 共享业务本体</text><rect x="15" y="362" width="106" height="32" rx="3" fill="#0d9488" fill-opacity="0.12"/><text x="68" y="375" fill="#0d9488" font-size="9" font-weight="700" text-anchor="middle">Object Service</text><text x="68" y="387" fill="currentColor" font-size="9.5" font-weight="400" text-anchor="middle">对象与属性</text><rect x="127" y="362" width="106" height="32" rx="3" fill="#0d9488" fill-opacity="0.12"/><text x="180" y="375" fill="#0d9488" font-size="9" font-weight="700" text-anchor="middle">Relation Service</text><text x="180" y="387" fill="currentColor" font-size="9.5" font-weight="400" text-anchor="middle">业务关系</text><rect x="239" y="362" width="106" height="32" rx="3" fill="#0d9488" fill-opacity="0.12"/><text x="292" y="375" fill="#0d9488" font-size="9" font-weight="700" text-anchor="middle">Mapping Service</text><text x="292" y="387" fill="currentColor" font-size="9.5" font-weight="400" text-anchor="middle">语义映射</text><rect x="15" y="399" width="106" height="32" rx="3" fill="#0d9488" fill-opacity="0.12"/><text x="68" y="412" fill="#0d9488" font-size="9" font-weight="700" text-anchor="middle">Knowledge Service</text><text x="68" y="424" fill="currentColor" font-size="9.5" font-weight="400" text-anchor="middle">知识检索</text><rect x="127" y="399" width="106" height="32" rx="3" fill="#0d9488" fill-opacity="0.12"/><text x="180" y="412" fill="#0d9488" font-size="9" font-weight="700" text-anchor="middle">Evidence Service</text><text x="180" y="424" fill="currentColor" font-size="9.5" font-weight="400" text-anchor="middle">证据管理</text><rect x="239" y="399" width="106" height="32" rx="3" fill="#0d9488" fill-opacity="0.12"/><text x="292" y="412" fill="#0d9488" font-size="9" font-weight="700" text-anchor="middle">Action Service</text><text x="292" y="424" fill="currentColor" font-size="9.5" font-weight="400" text-anchor="middle">受控动作</text><path d="M180 447 V462" stroke="#64748b" fill="none"/><rect x="5" y="462" width="350" height="60" rx="6" fill="#d97706" fill-opacity="0.07" stroke="#d97706"/><text x="180.0" y="482" fill="#d97706" font-size="12.5" font-weight="700" text-anchor="middle">Governance · 业务执行治理</text><rect x="15.0" y="494" width="79.5" height="23" rx="3" fill="#d97706" fill-opacity="0.12"/><text x="54.75" y="509.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">RBAC</text><rect x="98.5" y="494" width="79.5" height="23" rx="3" fill="#d97706" fill-opacity="0.12"/><text x="138.25" y="509.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">审批</text><rect x="182.0" y="494" width="79.5" height="23" rx="3" fill="#d97706" fill-opacity="0.12"/><text x="221.75" y="509.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">版本校验</text><rect x="265.5" y="494" width="79.5" height="23" rx="3" fill="#d97706" fill-opacity="0.12"/><text x="305.25" y="509.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">幂等审计</text><path d="M180 522 V537" stroke="#64748b" fill="none"/><rect x="5" y="537" width="350" height="83" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="180" y="556" fill="currentColor" font-size="12.5" font-weight="700" text-anchor="middle">Persistence · 数据及任务存储</text><rect x="15" y="568" width="106" height="37" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="68" y="582" fill="currentColor" font-size="9.5" font-weight="400" text-anchor="middle">Business DB</text><text x="68" y="596" fill="currentColor" font-size="10" font-weight="400" text-anchor="middle">统一业务模型</text><rect x="127" y="568" width="106" height="37" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="180" y="582" fill="currentColor" font-size="9.5" font-weight="400" text-anchor="middle">Graph Projection</text><text x="180" y="596" fill="currentColor" font-size="10" font-weight="400" text-anchor="middle">关系查询</text><rect x="239" y="568" width="106" height="37" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="292" y="582" fill="currentColor" font-size="9.5" font-weight="400" text-anchor="middle">Checkpoint DB</text><text x="292" y="596" fill="currentColor" font-size="10" font-weight="400" text-anchor="middle">任务恢复</text><path d="M180 620 V635" stroke="#64748b" fill="none"/><rect x="5" y="635" width="350" height="45" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="180.0" y="655" fill="#0d9488" font-size="12" font-weight="700" text-anchor="middle">Source Adapters · 数据适配器</text><text x="180.0" y="670" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">读取接口 · 同步事件 · 业务写入接口</text><path d="M180 680 V691 H55 V703" stroke="#64748b" fill="none"/><rect x="15" y="703" width="80" height="36" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="55.0" y="717.0" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle">ERP</text><text x="55.0" y="732" fill="currentColor" font-size="9" font-weight="400" text-anchor="middle">独立模拟库</text><path d="M180 680 V691 H138 V703" stroke="#64748b" fill="none"/><rect x="98" y="703" width="80" height="36" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="138.0" y="717.0" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle">MES</text><text x="138.0" y="732" fill="currentColor" font-size="9" font-weight="400" text-anchor="middle">独立模拟库</text><path d="M180 680 V691 H221 V703" stroke="#64748b" fill="none"/><rect x="181" y="703" width="80" height="36" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="221.0" y="717.0" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle">WMS</text><text x="221.0" y="732" fill="currentColor" font-size="9" font-weight="400" text-anchor="middle">独立模拟库</text><path d="M180 680 V691 H304 V703" stroke="#64748b" fill="none"/><rect x="264" y="703" width="80" height="36" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="304.0" y="717.0" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle">EAM</text><text x="304.0" y="732" fill="currentColor" font-size="9" font-weight="400" text-anchor="middle">独立模拟库</text><rect x="5" y="757" width="350" height="64" rx="6" fill="#64748b" fill-opacity="0.06" stroke="#64748b" stroke-dasharray="4 3"/><text x="180" y="775" fill="currentColor" font-size="12" font-weight="700" text-anchor="middle">Observability &amp; Evaluation</text><rect x="15.0" y="787" width="79.0" height="22" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="54.5" y="801.6" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">Logs</text><rect x="98.0" y="787" width="79.0" height="22" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="137.5" y="801.6" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">Metrics</text><rect x="181.0" y="787" width="79.0" height="22" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="220.5" y="801.6" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">Traces</text><rect x="264.0" y="787" width="79.0" height="22" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="303.5" y="801.6" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">Tests</text><text x="180" y="836" fill="#64748b" font-size="9.5" font-weight="400" text-anchor="middle">逻辑能力架构，治理与监控贯穿所有模块</text></svg><figcaption>Ontology Studio 系统总体架构</figcaption></figure></p>
+<p>逻辑能力架构，治理与监控贯穿所有模块。</p>
+<h3>架构设计的四项原则</h3>
+<p><strong>业务服务独立于 Agent。</strong> 即使大模型不可用，企业仍然可以查询对象、检测规则异常、审核已有任务。</p>
+<p><strong>本体服务独立于存储。</strong> SQL、内存图、Neo4j 或 RDF 图都是可替换的实现方式。上层业务调用统一服务接口。</p>
+<p><strong>Agent 与 Action 分离。</strong> 模型能够提出候选操作，但真正的业务执行由经过授权和硬校验的后端服务完成。</p>
+<p><strong>权威数据与派生数据分离。</strong> 原系统中的业务数据、统一对象投影、风险信号和模型生成结论必须具有不同的来源标记及更新机制。</p>
+<h2 id="section-18">十三、技术选型</h2>
+<p>采用适合个人开发、学习及展示的技术栈。</p>
+<h3>基础技术栈</h3>
+<table>
+<thead>
+<tr>
+  <th>层次</th>
+  <th>技术</th>
+  <th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>前端框架</td>
+  <td>React + TypeScript</td>
+  <td>企业运营工作台</td>
+</tr>
+<tr>
+  <td>前端构建</td>
+  <td>Vite</td>
+  <td>本地开发及静态构建</td>
+</tr>
+<tr>
+  <td>UI 组件</td>
+  <td>Tailwind CSS + shadcn/ui</td>
+  <td>统一产品设计系统</td>
+</tr>
+<tr>
+  <td>图可视化</td>
+  <td>Cytoscape.js</td>
+  <td>业务对象关系探索</td>
+</tr>
+<tr>
+  <td>数据图表</td>
+  <td>Apache ECharts</td>
+  <td>风险趋势及统计分析</td>
+</tr>
+<tr>
+  <td>后端框架</td>
+  <td>Python + FastAPI</td>
+  <td>服务接口及业务逻辑</td>
+</tr>
+<tr>
+  <td>数据访问</td>
+  <td>SQLAlchemy + Pydantic</td>
+  <td>数据模型及接口校验</td>
+</tr>
+<tr>
+  <td>初始数据库</td>
+  <td>SQLite</td>
+  <td>本地独立模拟数据源及应用数据</td>
+</tr>
+<tr>
+  <td>任务调度</td>
+  <td>APScheduler / 独立 Worker</td>
+  <td>定时检测及任务执行</td>
+</tr>
+<tr>
+  <td>图查询</td>
+  <td>SQL 关联查询 + NetworkX</td>
+  <td>初期多跳关系分析</td>
+</tr>
+<tr>
+  <td>Agent 编排</td>
+  <td>LangGraph</td>
+  <td>动态调查、状态管理及人工介入</td>
+</tr>
+<tr>
+  <td>检查点</td>
+  <td>SQLite 持久化 Checkpointer</td>
+  <td>中断恢复及任务历史</td>
+</tr>
+<tr>
+  <td>模型服务</td>
+  <td>Ollama / 可配置远程模型</td>
+  <td>本地或远程语言模型</td>
+</tr>
+<tr>
+  <td>知识检索</td>
+  <td>结构化文档与关键词检索起步</td>
+  <td>提供专业知识及原始证据</td>
+</tr>
+<tr>
+  <td>自动化测试</td>
+  <td>Pytest + Playwright</td>
+  <td>后端、编排及页面测试</td>
+</tr>
+<tr>
+  <td>部署</td>
+  <td>Docker Compose</td>
+  <td>本地可复现运行环境</td>
+</tr>
+</tbody>
+</table>
+<p>初期选择 SQLite 是为了降低个人开发的环境成本，不是将它作为高并发企业数据库的最终选型。SQLite 即使采用 WAL 模式，仍然存在单写入者限制。LangGraph 的本地文件型检查点适合开发验证，后续需要更高并发时，可以迁移至 PostgreSQL。</p>
+<h3>哪些技术应该暂时不引入？</h3>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 300" role="img" aria-label="Technology Adoption" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>Technology Adoption</title><rect x="5" y="5" width="340" height="88" rx="6" fill="#0d9488" fill-opacity="0.07" stroke="#0d9488"/><text x="175.0" y="25" fill="#0d9488" font-size="12.5" font-weight="700" text-anchor="middle">核心技术 · 直接建设</text><rect x="15.0" y="37" width="158.0" height="23" rx="3" fill="#0d9488" fill-opacity="0.12"/><text x="94.0" y="52.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">SQL / Python / FastAPI</text><rect x="177.0" y="37" width="158.0" height="23" rx="3" fill="#0d9488" fill-opacity="0.12"/><text x="256.0" y="52.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">业务本体与规则服务</text><rect x="15.0" y="64" width="158.0" height="23" rx="3" fill="#0d9488" fill-opacity="0.12"/><text x="94.0" y="79.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">LangGraph / Action</text><rect x="177.0" y="64" width="158.0" height="23" rx="3" fill="#0d9488" fill-opacity="0.12"/><text x="256.0" y="79.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">React / 图关系可视化</text><rect x="5" y="105" width="340" height="88" rx="6" fill="#3b82f6" fill-opacity="0.07" stroke="#3b82f6"/><text x="175.0" y="125" fill="#3b82f6" font-size="12.5" font-weight="700" text-anchor="middle">扩展技术 · 独立实验</text><rect x="15.0" y="137" width="158.0" height="23" rx="3" fill="#3b82f6" fill-opacity="0.12"/><text x="94.0" y="152.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">Neo4j</text><rect x="177.0" y="137" width="158.0" height="23" rx="3" fill="#3b82f6" fill-opacity="0.12"/><text x="256.0" y="152.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">RDF / OWL</text><rect x="15.0" y="164" width="158.0" height="23" rx="3" fill="#3b82f6" fill-opacity="0.12"/><text x="94.0" y="179.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">SPARQL / SHACL</text><rect x="177.0" y="164" width="158.0" height="23" rx="3" fill="#3b82f6" fill-opacity="0.12"/><text x="256.0" y="179.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">OpenSPG / KAG</text><rect x="5" y="205" width="340" height="88" rx="6" fill="#64748b" fill-opacity="0.07" stroke="#64748b"/><text x="175.0" y="225" fill="#64748b" font-size="12.5" font-weight="700" text-anchor="middle">规模化技术 · 暂缓</text><rect x="15.0" y="237" width="158.0" height="23" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="94.0" y="252.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">Kubernetes</text><rect x="177.0" y="237" width="158.0" height="23" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="256.0" y="252.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">分布式消息平台</text><rect x="15.0" y="264" width="158.0" height="23" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="94.0" y="279.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">多租户 SaaS</text><rect x="177.0" y="264" width="158.0" height="23" rx="3" fill="#64748b" fill-opacity="0.12"/><text x="256.0" y="279.1" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">复杂 Multi-Agent</text></svg><figcaption>技术引入策略</figcaption></figure></p>
+<p>这里做了一个比较重要的技术选型决定：<strong>先使用 SQL 和 Python 实现运营型本体核心能力，而不强制依赖 Neo4j、OpenSPG 或 OWL。</strong></p>
+<p>但不能把 NetworkX 或 SQL 实现的关系查询冒充成真正的图数据库。所以后续会提供可选的图数据库与形式化语义实验模块，通过同一份业务数据对比不同技术方案。这样的做法比一开始就部署十几种技术组件，更能体现前面课程所学习的工程选型思想。</p>
+<h2 id="section-19">十四、主动感知与事件处理架构</h2>
+<p>企业主动式 Agent 并不意味着大模型每时每刻都在观察数据库。应该使用确定性检测机制发现异常，再按需启动智能调查。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 417" role="img" aria-label="Event-driven Intelligence" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>Event-driven Intelligence</title><rect x="5" y="5" width="106" height="45" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="58.0" y="25" fill="#64748b" font-size="11.5" font-weight="700" text-anchor="middle">定时任务</text><text x="58.0" y="40" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">周期性检测</text><path d="M58 50 V63 H175 V78" stroke="#64748b" fill="none"/><rect x="122" y="5" width="106" height="45" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="175.0" y="25" fill="#64748b" font-size="11.5" font-weight="700" text-anchor="middle">业务事件</text><text x="175.0" y="40" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">对象状态变化</text><path d="M175 50 V63 H175 V78" stroke="#64748b" fill="none"/><rect x="239" y="5" width="106" height="45" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="292.0" y="25" fill="#64748b" font-size="11.5" font-weight="700" text-anchor="middle">手动扫描</text><text x="292.0" y="40" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">人工触发</text><path d="M292 50 V63 H175 V78" stroke="#64748b" fill="none"/><rect x="5" y="78" width="340" height="40" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="175.0" y="94.0" fill="#64748b" font-size="11.5" font-weight="700" text-anchor="middle">Event Inbox · 事件接收</text><text x="175.0" y="108" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">事件 ID 去重、来源版本、任务调度</text><path d="M175 118 v15" stroke="#64748b" fill="none"/><rect x="5" y="133" width="340" height="40" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706"/><text x="175.0" y="149.0" fill="#d97706" font-size="11.5" font-weight="700" text-anchor="middle">Rule Engine · 确定性检测</text><text x="175.0" y="163" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">业务规则、数据质量、状态兼容性</text><path d="M175 173 v15" stroke="#64748b" fill="none"/><rect x="5" y="188" width="340" height="40" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706"/><text x="175.0" y="204.0" fill="#d97706" font-size="11.5" font-weight="700" text-anchor="middle">Incident Service · 异常管理</text><text x="175.0" y="218" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">聚合风险信号、异常去重、分级</text><path d="M175 228 v15" stroke="#64748b" fill="none"/><path d="M175 243 L262 270 L175 297 L88 270 Z" fill="#d97706" fill-opacity=".07" stroke="#d97706"/><text x="175" y="274" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">是否需要复杂分析？</text><path d="M88 270 H62 V315 M175 297 V305 H262 V315" stroke="#64748b" fill="none"/><text x="61" y="261" fill="#64748b" font-size="10" font-weight="400" text-anchor="middle">否</text><text x="236" y="296" fill="#3b82f6" font-size="10" font-weight="400" text-anchor="middle">是</text><rect x="5" y="315" width="165" height="42" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="87.5" y="335" fill="#0d9488" font-size="11" font-weight="700" text-anchor="middle">确定性处理建议</text><text x="87.5" y="347" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">不调用大模型</text><rect x="180" y="315" width="165" height="42" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6"/><text x="262.5" y="335" fill="#3b82f6" font-size="11.5" font-weight="700" text-anchor="middle">Agent 深度调查</text><text x="262.5" y="347" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">按需调用模型及工具</text><path d="M87.5 357 V369 H175 V381 M262.5 357 V369 H175" stroke="#64748b" fill="none"/><rect x="5" y="381" width="340" height="28" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="175.0" y="399.0" fill="#0d9488" font-size="11.5" font-weight="700" text-anchor="middle">统一异常中心与处理闭环</text></svg><figcaption>主动感知与事件处理</figcaption></figure></p>
+<p>需要实现三层去重：</p>
+<table>
+<thead>
+<tr>
+  <th>层次</th>
+  <th>去重依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>事件去重</td>
+  <td>source_system + event_id</td>
+</tr>
+<tr>
+  <td>异常去重</td>
+  <td>rule_id + 影响对象 + 异常发生周期</td>
+</tr>
+<tr>
+  <td>动作去重</td>
+  <td>idempotency_key + 业务参数</td>
+</tr>
+</tbody>
+</table>
+<p>例如同一台设备的同一轮故障重复收到十次通知，不能生成十条异常，也不能创建十张维修工单。如果设备修复后再次发生新的故障，则应该生成新的异常周期。</p>
+<p>初版采用持久化事件表和单实例 Worker，不需要部署 Kafka 或 RabbitMQ。模拟系统发生数据变更时，在其数据库事务中记录待发送事件，Worker 读取并处理事件。</p>
+<p>任务状态、重试次数和错误原因都需要持久化，不能只依赖 FastAPI 的进程内后台任务来保障长任务可靠性。FastAPI 官方也建议对于较重、需要独立执行的后台任务考虑专门的任务处理机制。</p>
+<h2 id="section-20">十五、Agent 编排设计</h2>
+<p>只建设一个主调查 Agent，配合不同专业业务工具。V1.0 不引入多个相互聊天的 Agent。</p>
+<h3>1. Agent 工具定义</h3>
+<table>
+<thead>
+<tr>
+  <th>工具名称</th>
+  <th>功能</th>
+  <th>权限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>get_object</td>
+  <td>查询业务对象</td>
+  <td>只读</td>
+</tr>
+<tr>
+  <td>get_related_objects</td>
+  <td>查询关联对象</td>
+  <td>只读</td>
+</tr>
+<tr>
+  <td>get_order_risk</td>
+  <td>计算订单风险信号</td>
+  <td>只读</td>
+</tr>
+<tr>
+  <td>get_inventory</td>
+  <td>查询物料库存及需求</td>
+  <td>只读</td>
+</tr>
+<tr>
+  <td>get_existing_work_orders</td>
+  <td>查询现有维修工单</td>
+  <td>只读</td>
+</tr>
+<tr>
+  <td>search_knowledge</td>
+  <td>检索专业知识证据</td>
+  <td>只读</td>
+</tr>
+<tr>
+  <td>propose_action</td>
+  <td>生成结构化动作申请草案</td>
+  <td>草稿</td>
+</tr>
+<tr>
+  <td>execute_action</td>
+  <td>执行已审批业务动作</td>
+  <td>独立受控节点</td>
+</tr>
+</tbody>
+</table>
+<p>最后一个工具不会暴露给模型的自由调用循环，而是由确定性审批后执行节点调用。</p>
+<h3>2. LangGraph 执行图</h3>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 544" role="img" aria-label="Incident Investigation StateGraph" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>Incident Investigation StateGraph</title><rect x="20" y="5" width="265" height="35" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="152.5" y="26.5" fill="#64748b" font-size="11.5" font-weight="700" text-anchor="middle">START · 接收调查任务</text><path d="M152.5 40 v15" stroke="#64748b" fill="none"/><rect x="20" y="55" width="265" height="35" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="152.5" y="76.5" fill="#0d9488" font-size="11.5" font-weight="700" text-anchor="middle">load_incident · 读取异常与原始证据</text><path d="M152.5 90 v15" stroke="#64748b" fill="none"/><rect x="20" y="105" width="265" height="35" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="152.5" y="126.5" fill="#0d9488" font-size="11.5" font-weight="700" text-anchor="middle">query_relations · 获取关联业务对象</text><path d="M152.5 140 v15" stroke="#64748b" fill="none"/><rect x="20" y="155" width="265" height="35" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="152.5" y="176.5" fill="#0d9488" font-size="11.5" font-weight="700" text-anchor="middle">evaluate_risk · 执行确定性风险计算</text><path d="M152.5 190 v15" stroke="#64748b" fill="none"/><rect x="20" y="205" width="265" height="35" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6"/><text x="152.5" y="226.5" fill="#3b82f6" font-size="11.5" font-weight="700" text-anchor="middle">plan · 模型制定补充调查计划</text><path d="M152.5 240 v15" stroke="#64748b" fill="none"/><path d="M152.5 255 L237 283 L152.5 311 L68 283 Z" fill="#d97706" fill-opacity=".07" stroke="#d97706"/><text x="152.5" y="280" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">需要且允许</text><text x="152.5" y="293" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">补充证据？</text><path d="M237 283 H302 V330" stroke="#64748b" fill="none"/><text x="261" y="274" fill="#3b82f6" font-size="10" font-weight="400" text-anchor="middle">是</text><rect x="249" y="330" width="96" height="47" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="297.0" y="350" fill="#0d9488" font-size="10.5" font-weight="700" text-anchor="middle">tools</text><text x="297.0" y="367" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">受限工具调用</text><path d="M345 353 H348 V222 H285" stroke="#3b82f6" fill="none" stroke-dasharray="4 3"/><path d="M152.5 311 V330" stroke="#64748b" fill="none"/><text x="162" y="323" fill="#64748b" font-size="10" font-weight="400" text-anchor="middle">否</text><rect x="20" y="330" width="215" height="42" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6"/><text x="127.5" y="350" fill="#3b82f6" font-size="11.5" font-weight="700" text-anchor="middle">report · 生成结构化报告</text><text x="127.5" y="362" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">事实 · 依据 · 建议 · 未知事项</text><path d="M127.5 372 V387" stroke="#64748b" fill="none"/><rect x="20" y="387" width="310" height="46" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706"/><text x="175.0" y="407" fill="#d97706" font-size="11.5" font-weight="700" text-anchor="middle">review · 校验动作草案 / 人工审批</text><text x="175.0" y="423" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">无动作或审批拒绝时直接结束</text><path d="M175 433 V448" stroke="#64748b" fill="none"/><rect x="20" y="448" width="310" height="43" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="175.0" y="468" fill="#0d9488" font-size="11.5" font-weight="700" text-anchor="middle">execute · 受控动作与结果核验</text><text x="175.0" y="481" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">仅在批准且当前业务状态有效时执行</text><path d="M175 491 V507 M330 410 H344 V520 H330" stroke="#64748b" fill="none"/><rect x="20" y="507" width="310" height="28" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="175.0" y="525.0" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle">END · 保存调查与处理记录</text></svg><figcaption>Incident Investigation StateGraph</figcaption></figure></p>
+<p>模型调查循环必须受到工具白名单、调用预算、权限以及终止条件约束。无模型时保留确定性分析路径。</p>
+<h3>3. Agent State 数据结构</h3>
+<pre><code class="language-python">class InvestigationState(TypedDict, total=False):
+    task_id: str
+    incident_id: str
+
+    # 业务事实及关联对象
+    object_ids: list[str]
+    evidence_ids: list[str]
+    risk_signals: list[dict]
+
+    # 调查状态
+    remaining_budget: int
+    completed_tools: list[str]
+    unresolved_questions: list[str]
+
+    # 分析及业务操作
+    report_id: str
+    proposed_action_id: str | None
+    approval_id: str | None
+    action_result_id: str | None
+</code></pre>
+<p>Agent State 中优先保存业务记录的引用 ID，而不是重复存储大量完整的数据库内容。执行权限由服务端获取的可信身份决定，不从模型生成内容中读取，也不允许前端自行设置审批通过状态。</p>
+<h3>4. 模型使用边界</h3>
+<table>
+<thead>
+<tr>
+  <th>环节</th>
+  <th>是否需要大模型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>设备状态查询</td>
+  <td>否</td>
+</tr>
+<tr>
+  <td>数据质量检测</td>
+  <td>否</td>
+</tr>
+<tr>
+  <td>订单风险计算</td>
+  <td>否</td>
+</tr>
+<tr>
+  <td>多跳关系查询</td>
+  <td>否</td>
+</tr>
+<tr>
+  <td>专业知识语义检索</td>
+  <td>按需</td>
+</tr>
+<tr>
+  <td>不确定调查路径规划</td>
+  <td>是</td>
+</tr>
+<tr>
+  <td>多源证据综合说明</td>
+  <td>是</td>
+</tr>
+<tr>
+  <td>创建维修工单校验</td>
+  <td>否</td>
+</tr>
+<tr>
+  <td>审批及业务结果核验</td>
+  <td>否</td>
+</tr>
+</tbody>
+</table>
+<p>提供两种运行模式：</p>
+<ul>
+<li><strong>Deterministic Mode：</strong> 无需模型即可完整运行核心业务闭环，适合自动化测试和离线演示。</li>
+<li><strong>LLM Mode：</strong> 接入实际模型，展示动态工具选择、复杂业务分析及知识增强。</li>
+</ul>
+<p>两种模式必须在界面上明确区分，不允许将预设报告伪装成真实的模型分析结果。</p>
+<h2 id="section-21">十六、Action 受控业务执行设计</h2>
+<p>这一部分是 Ontology Studio 区别于普通知识问答系统的重要能力。V1.0 首先实现一个完整 Action：<strong>CreateMaintenanceOrder —— 创建设备维修工单。</strong></p>
+<p>不是让大模型生成一条工单信息并展示出来，而是让后端实际向模拟 EAM 数据库写入一张维修工单。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 440" role="img" aria-label="Controlled Action Pipeline" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>Controlled Action Pipeline</title><rect x="5" y="5" width="252" height="43" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6"/><text x="131.0" y="25" fill="#3b82f6" font-size="12" font-weight="700" text-anchor="middle">Action Proposal</text><text x="131.0" y="38" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">生成候选动作与参数</text><path d="M131.0 48 v13 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="61" width="252" height="43" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706"/><text x="131.0" y="81" fill="#d97706" font-size="12" font-weight="700" text-anchor="middle">Schema Validation</text><text x="131.0" y="94" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">参数类型、必填字段、动作白名单</text><path d="M131.0 104 v13 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="117" width="252" height="43" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706"/><text x="131.0" y="137" fill="#d97706" font-size="12" font-weight="700" text-anchor="middle">Authorization &amp; Approval</text><text x="131.0" y="150" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">身份权限、审批人、审批内容</text><path d="M131.0 160 v13 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="173" width="252" height="43" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706"/><text x="131.0" y="193" fill="#d97706" font-size="12" font-weight="700" text-anchor="middle">Business Validation</text><text x="131.0" y="206" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">实时状态、版本、业务约束</text><path d="M131.0 216 v13 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="229" width="252" height="43" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706"/><text x="131.0" y="249" fill="#d97706" font-size="12" font-weight="700" text-anchor="middle">Idempotency &amp; Transaction</text><text x="131.0" y="262" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">幂等键、唯一约束、源系统事务</text><path d="M131.0 272 v13 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="285" width="252" height="43" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="131.0" y="305" fill="#0d9488" font-size="12" font-weight="700" text-anchor="middle">Execute Action</text><text x="131.0" y="318" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">调用 EAM 接口，创建维修工单</text><path d="M131.0 328 v13 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="341" width="252" height="43" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="131.0" y="361" fill="#0d9488" font-size="12" font-weight="700" text-anchor="middle">Verify &amp; Audit</text><text x="131.0" y="374" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">查询真实结果、保存审计记录</text><path d="M257 82 H278 V250 M257 138 H278 M257 194 H278 M257 250 H278" stroke="#dc2626" fill="none"/><rect x="272" y="157" width="73" height="55" rx="6" fill="#dc2626" fill-opacity="0.08" stroke="#dc2626"/><text x="308.5" y="176" fill="#dc2626" font-size="11" font-weight="700" text-anchor="middle">校验失败</text><text x="308.5" y="191" fill="currentColor" font-size="9.5" font-weight="400" text-anchor="middle">禁止执行</text><text x="308.5" y="203" fill="currentColor" font-size="9.5" font-weight="400" text-anchor="middle">记录原因</text><path d="M257 306 H308 V341" stroke="#d97706" fill="none"/><rect x="270" y="341" width="75" height="43" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706"/><text x="307.5" y="361" fill="#d97706" font-size="10" font-weight="700" text-anchor="middle">结果未知</text><text x="307.5" y="374" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">查询及对账</text><rect x="5" y="400" width="340" height="31" rx="5" fill="#0d9488" fill-opacity="0.08"/><text x="175" y="420" fill="#0d9488" font-size="10.5" font-weight="700" text-anchor="middle">只有核验真实业务结果后，才标记动作成功</text></svg><figcaption>Controlled Action Pipeline</figcaption></figure></p>
+<h3>Action 的结构化申请</h3>
+<pre><code class="language-json">{
+  &quot;action_type&quot;: &quot;CreateMaintenanceOrder&quot;,
+  &quot;incident_id&quot;: &quot;INC-001&quot;,
+  &quot;target_object_id&quot;: &quot;EQ-002&quot;,
+  &quot;expected_version&quot;: 17,
+  &quot;parameters&quot;: {
+    &quot;fault_description&quot;: &quot;设备主轴过载报警&quot;,
+    &quot;priority&quot;: &quot;HIGH&quot;
+  },
+  &quot;evidence_ids&quot;: [&quot;EV-001&quot;, &quot;EV-002&quot;],
+  &quot;idempotency_key&quot;: &quot;ACTION-001&quot;
+}
+</code></pre>
+<p>审批必须绑定具体的目标对象、参数、版本及申请内容。申请内容发生实质性变化时，应重新审批。</p>
+<p>LangGraph 的 Interrupt 和持久化检查点可以用于等待审批和恢复任务，但外部副作用仍需业务幂等保护；不能依靠图执行状态自动保证业务操作只执行一次。</p>
+<p>另外，EAM 写入成功后，如果应用数据库更新失败，需要根据原幂等键查询实际工单并进行状态对账，而不是重新创建工单。</p>
+<h3>异常事件生命周期</h3>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 360" role="img" aria-label="异常事件生命周期" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>异常事件生命周期</title><rect x="55" y="5" width="240" height="36" rx="6" fill="#dc2626" fill-opacity="0.08" stroke="#dc2626"/><text x="175.0" y="27.0" fill="#dc2626" font-size="11.5" font-weight="700" text-anchor="middle">OPEN · 待处理</text><rect x="55" y="61" width="240" height="36" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6"/><text x="175.0" y="83.0" fill="#3b82f6" font-size="11.5" font-weight="700" text-anchor="middle">INVESTIGATING · 调查中</text><rect x="55" y="117" width="240" height="36" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706"/><text x="175.0" y="139.0" fill="#d97706" font-size="11.5" font-weight="700" text-anchor="middle">PENDING_APPROVAL · 待审批</text><rect x="55" y="173" width="240" height="36" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="175.0" y="195.0" fill="#0d9488" font-size="11.5" font-weight="700" text-anchor="middle">HANDLING · 处理中</text><rect x="55" y="229" width="240" height="36" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="175.0" y="251.0" fill="#0d9488" font-size="11.5" font-weight="700" text-anchor="middle">VERIFYING · 待验证</text><rect x="55" y="285" width="240" height="36" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="175.0" y="307.0" fill="#0d9488" font-size="11.5" font-weight="700" text-anchor="middle">RESOLVED · 已解决</text><path d="M175 41 v20 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><path d="M175 97 v20 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><path d="M175 153 v20 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><path d="M175 209 v20 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><path d="M175 265 v20 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><path d="M55 135 H22 V79 H55 m-5 -4 l5 4 l-5 4" stroke="#d97706" fill="none" stroke-dasharray="4 3"/><text x="14" y="110" fill="#d97706" font-size="9.5" font-weight="400" text-anchor="middle" transform="rotate(-90 14 110)">审批拒绝</text><path d="M295 247 H328 V191 H295 m5 -4 l-5 4 l5 4" stroke="#d97706" fill="none" stroke-dasharray="4 3"/><text x="339" y="219" fill="#d97706" font-size="9.5" font-weight="400" text-anchor="middle" transform="rotate(90 339 219)">验证未通过</text><text x="175" y="347" fill="#64748b" font-size="10.5" font-weight="400" text-anchor="middle">主业务路径示意，支持人工处理及无须审批的分支</text></svg><figcaption>异常事件生命周期</figcaption></figure></p>
+<p>主业务路径示意，支持人工处理及无须审批的分支。这里要区分异常状态、Agent 任务状态、审批状态和 Action 执行状态。四者拥有独立的生命周期，不能共用一个 <code>status</code> 字段。</p>
+<h1 id="section-22">第五部分｜接口、工程组织与安全设计</h1>
+<h2 id="section-23">十七、主要 API 接口规划</h2>
+<p>所有接口统一使用 <code>/api/v1</code> 前缀。</p>
+<table>
+<thead>
+<tr>
+  <th>模块</th>
+  <th>接口</th>
+  <th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>对象</td>
+  <td><code>GET /objects</code></td>
+  <td>对象列表</td>
+</tr>
+<tr>
+  <td>对象</td>
+  <td><code>GET /objects/{id}</code></td>
+  <td>对象属性及来源</td>
+</tr>
+<tr>
+  <td>关系</td>
+  <td><code>GET /objects/{id}/relations</code></td>
+  <td>关联对象及路径</td>
+</tr>
+<tr>
+  <td>本体</td>
+  <td><code>GET /ontology/schema</code></td>
+  <td>业务模型定义</td>
+</tr>
+<tr>
+  <td>规则</td>
+  <td><code>GET /rules</code></td>
+  <td>规则列表</td>
+</tr>
+<tr>
+  <td>规则</td>
+  <td><code>PATCH /rules/{id}</code></td>
+  <td>更新规则配置</td>
+</tr>
+<tr>
+  <td>检测</td>
+  <td><code>POST /scans</code></td>
+  <td>发起异常扫描</td>
+</tr>
+<tr>
+  <td>异常</td>
+  <td><code>GET /incidents</code></td>
+  <td>异常列表</td>
+</tr>
+<tr>
+  <td>异常</td>
+  <td><code>GET /incidents/{id}</code></td>
+  <td>异常详情及证据</td>
+</tr>
+<tr>
+  <td>Agent</td>
+  <td><code>POST /investigations</code></td>
+  <td>启动调查任务</td>
+</tr>
+<tr>
+  <td>Agent</td>
+  <td><code>GET /investigations/{id}</code></td>
+  <td>获取任务状态</td>
+</tr>
+<tr>
+  <td>Agent</td>
+  <td><code>GET /investigations/{id}/events</code></td>
+  <td>执行轨迹事件流</td>
+</tr>
+<tr>
+  <td>审批</td>
+  <td><code>POST /actions/{id}/approve</code></td>
+  <td>授权审批</td>
+</tr>
+<tr>
+  <td>审批</td>
+  <td><code>POST /actions/{id}/reject</code></td>
+  <td>拒绝动作</td>
+</tr>
+<tr>
+  <td>执行</td>
+  <td><code>POST /actions/{id}/execute</code></td>
+  <td>发起受控执行</td>
+</tr>
+<tr>
+  <td>审计</td>
+  <td><code>GET /audit-logs</code></td>
+  <td>操作记录</td>
+</tr>
+<tr>
+  <td>模拟</td>
+  <td><code>POST /simulation/scenarios/{id}/run</code></td>
+  <td>触发预置业务场景</td>
+</tr>
+<tr>
+  <td>模拟</td>
+  <td><code>POST /simulation/reset</code></td>
+  <td>重置演示环境</td>
+</tr>
+</tbody>
+</table>
+<p>模型只能通过定义好的内部工具访问业务服务，不开放任意 SQL 执行及任意 HTTP 请求能力。</p>
+<h2 id="section-24">十八、工程目录规划</h2>
+<p>整个项目独立于课程网站进行维护。课程是学习教材，Ontology Studio 则是一个独立工程项目。以下是未来工程目录，并非本次归档已创建的代码工程。</p>
+<pre><code class="language-text">ontology-studio/
+  frontend/              # React、TypeScript、设计系统与运营工作台
+    src/pages/
+    src/components/
+    src/features/
+    src/services/
+    src/styles/
+  backend/               # Python、FastAPI 与核心业务服务
+    app/api/
+    app/ontology/
+    app/adapters/
+    app/rules/
+    app/incidents/
+    app/agents/
+    app/actions/
+    app/governance/
+    app/worker/
+  simulators/            # ERP、MES、WMS、EAM 模拟系统
+    erp/
+    mes/
+    wms/
+    eam/
+    scenarios/
+  labs/                  # 八课知识对应的扩展技术实验
+    neo4j/
+    semantic-web/
+    kag/
+  tests/                 # 单元、集成、端到端及安全测试
+    unit/
+    integration/
+    e2e/
+    evaluation/
+  docs/                  # 产品与技术文档
+    PRD.md
+    architecture.md
+    ontology-schema.md
+    api-contract.md
+    design-system.md
+    acceptance.md
+  docker-compose.yml
+  .env.example
+  README.md
+  CHANGELOG.md
+</code></pre>
+<h2 id="section-25">十九、系统安全与权限模型</h2>
+<p>V1.0 至少实现四种角色。</p>
+<table>
+<thead>
+<tr>
+  <th>能力</th>
+  <th style="text-align:center">观察员</th>
+  <th style="text-align:center">业务人员</th>
+  <th style="text-align:center">审批人员</th>
+  <th style="text-align:center">管理员</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>查询授权业务对象</td>
+  <td style="text-align:center">✓</td>
+  <td style="text-align:center">✓</td>
+  <td style="text-align:center">✓</td>
+  <td style="text-align:center">✓</td>
+</tr>
+<tr>
+  <td>查看异常及证据</td>
+  <td style="text-align:center">✓</td>
+  <td style="text-align:center">✓</td>
+  <td style="text-align:center">✓</td>
+  <td style="text-align:center">✓</td>
+</tr>
+<tr>
+  <td>启动 Agent 调查</td>
+  <td style="text-align:center">—</td>
+  <td style="text-align:center">✓</td>
+  <td style="text-align:center">✓</td>
+  <td style="text-align:center">✓</td>
+</tr>
+<tr>
+  <td>提交动作申请</td>
+  <td style="text-align:center">—</td>
+  <td style="text-align:center">✓</td>
+  <td style="text-align:center">—</td>
+  <td style="text-align:center">—</td>
+</tr>
+<tr>
+  <td>审批业务动作</td>
+  <td style="text-align:center">—</td>
+  <td style="text-align:center">—</td>
+  <td style="text-align:center">✓</td>
+  <td style="text-align:center">—</td>
+</tr>
+<tr>
+  <td>配置本体及规则</td>
+  <td style="text-align:center">—</td>
+  <td style="text-align:center">—</td>
+  <td style="text-align:center">—</td>
+  <td style="text-align:center">✓</td>
+</tr>
+<tr>
+  <td>配置模拟系统</td>
+  <td style="text-align:center">—</td>
+  <td style="text-align:center">—</td>
+  <td style="text-align:center">—</td>
+  <td style="text-align:center">✓</td>
+</tr>
+</tbody>
+</table>
+<p>管理权限不自动等于业务审批权限，动作执行由受限服务身份承担。</p>
+<p>正式实现时还需要保证模型输入最小化、知识文档与系统指令隔离、防止 Prompt Injection、工具参数硬校验、敏感配置不进入日志，以及所有操作可追溯。</p>
+<p>模拟系统的重置和故障注入属于独立演示权限，不能混入正常业务 Action。</p>
+<h1 id="section-26">第六部分｜开发计划与验收标准</h1>
+<h2 id="section-27">二十、分阶段开发计划</h2>
+<p>严格按照以下里程碑推进，每完成一个阶段就运行、测试、验收一次，而不是将整个方案一次性交给 AI Coding 工具生成全部代码。</p>
+<table>
+<thead>
+<tr>
+  <th>里程碑</th>
+  <th>建设内容</th>
+  <th>交付</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>M0 产品与工程规范定稿</td>
+  <td>确认 PRD、本体 Schema、设计规范、接口契约及验收条件</td>
+  <td>正式实施文档</td>
+</tr>
+<tr>
+  <td>M1 模拟企业数据世界</td>
+  <td>构建四个独立数据源、固定测试数据、场景注入工具</td>
+  <td>可独立运行的模拟系统</td>
+</tr>
+<tr>
+  <td>M2 核心本体服务</td>
+  <td>对象身份映射、对象查询、关系查询、数据来源管理</td>
+  <td>本体 API 与对象浏览器</td>
+</tr>
+<tr>
+  <td>M3 主动异常检测</td>
+  <td>规则引擎、定时任务、持久化事件队列、异常去重</td>
+  <td>可主动运行的异常中心</td>
+</tr>
+<tr>
+  <td>M4 受控 Action 闭环</td>
+  <td>人工审批、状态复核、工单创建、幂等及结果验证</td>
+  <td>无需 LLM 的完整业务闭环</td>
+</tr>
+<tr>
+  <td>M5 LangGraph 智能调查</td>
+  <td>接入模型、动态工具路由、任务预算、检查点与恢复</td>
+  <td>真实可运行的调查 Agent</td>
+</tr>
+<tr>
+  <td>M6 运营工作台完善</td>
+  <td>前端功能联调、关系图、证据面板、任务监控及视觉优化</td>
+  <td>完整可演示产品</td>
+</tr>
+<tr>
+  <td>M7 扩展技术验证</td>
+  <td>Neo4j、形式化语义及 KAG 独立对照实验</td>
+  <td>技术选型与对照实验记录</td>
+</tr>
+<tr>
+  <td>M8 测试、部署与正式交付</td>
+  <td>端到端验收、容器部署、技术文档、作品集材料</td>
+  <td>Ontology Studio V1.0</td>
+</tr>
+</tbody>
+</table>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 535" role="img" aria-label="分阶段开发路线" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>分阶段开发路线</title><rect x="5" y="5" width="340" height="45" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="175.0" y="25" fill="#64748b" font-size="12" font-weight="700" text-anchor="middle">M0 · 产品与工程规范定稿</text><text x="175.0" y="40" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">正式实施文档</text><path d="M175.0 50 v15 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="65" width="340" height="45" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="175.0" y="85" fill="#0d9488" font-size="12" font-weight="700" text-anchor="middle">M1 · 模拟企业数据世界</text><text x="175.0" y="100" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">可独立运行的模拟系统</text><path d="M175.0 110 v15 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="125" width="340" height="45" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="175.0" y="145" fill="#0d9488" font-size="12" font-weight="700" text-anchor="middle">M2 · 核心本体服务</text><text x="175.0" y="160" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">本体 API 与对象浏览器</text><path d="M175.0 170 v15 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="185" width="340" height="45" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706"/><text x="175.0" y="205" fill="#d97706" font-size="12" font-weight="700" text-anchor="middle">M3 · 主动异常检测</text><text x="175.0" y="220" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">可主动运行的异常中心</text><path d="M175.0 230 v15 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="245" width="340" height="45" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="175.0" y="265" fill="#0d9488" font-size="12" font-weight="700" text-anchor="middle">M4 · 受控 Action 闭环</text><text x="175.0" y="280" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">无需 LLM 的完整业务闭环</text><path d="M175.0 290 v15 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="305" width="340" height="45" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6"/><text x="175.0" y="325" fill="#3b82f6" font-size="12" font-weight="700" text-anchor="middle">M5 · LangGraph 智能调查</text><text x="175.0" y="340" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">真实可运行的调查 Agent</text><path d="M175.0 350 v15 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="365" width="340" height="45" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6"/><text x="175.0" y="385" fill="#3b82f6" font-size="12" font-weight="700" text-anchor="middle">M6 · 运营工作台完善</text><text x="175.0" y="400" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">完整可演示产品</text><path d="M175.0 410 v15 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="425" width="340" height="45" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b"/><text x="175.0" y="445" fill="#64748b" font-size="12" font-weight="700" text-anchor="middle">M7 · 扩展技术验证</text><text x="175.0" y="460" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">技术选型与对照实验记录</text><path d="M175.0 470 v15 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="485" width="340" height="45" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="175.0" y="505" fill="#0d9488" font-size="12" font-weight="700" text-anchor="middle">M8 · 测试、部署与正式交付</text><text x="175.0" y="520" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">Ontology Studio V1.0</text></svg><figcaption>开发路线</figcaption></figure></p>
+<p>这里特意将受控 Action 的实现放在 LangGraph 之前。因为首先要证明企业业务本身可以可靠运行；然后再让 AI 使用这些已经可靠的业务能力。前端也会随各阶段进行最小功能验证，而不是等全部后端开发完才开始做界面。</p>
+<h2 id="section-28">二十一、V1.0 验收标准</h2>
+<p>一个项目是否完成，不应该由代码行数、页面数量或者使用了多少 AI 技术决定，而应该由实际业务验收结果决定。</p>
+<div class="experiment" data-widget="acceptance"></div>
+
+<p><a href="interactive/acceptance.html">独立打开验收工作台</a></p>
+<h3>验收清单（静态源）</h3>
+<h4>数据与本体</h4>
+<ul>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>四个模拟业务系统能够独立读写</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>不同系统的设备标识能够正确映射</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>对象属性能够追溯至原始数据源</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>多跳查询能够返回正确关联对象</li>
+</ul>
+<h4>主动感知</h4>
+<ul>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>设备故障能够触发异常事件</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>物料缺口与订单临期规则计算正确</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>重复事件不会生成重复异常</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>无效关系与数据缺失能够被识别</li>
+</ul>
+<h4>Agent 能力</h4>
+<ul>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>真实模型能够选择并调用授权工具</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>调查报告中的关键事实具有证据依据</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>接口失败及知识缺失时能够正确降级</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>达到执行预算后能够终止调查</li>
+</ul>
+<h4>业务执行与治理</h4>
+<ul>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>审批前不会创建维修工单</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>无审批权限的用户不能批准动作</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>对象版本变化时能够阻止执行</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>重复执行不会产生重复工单</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>应用重启后能够恢复待审批任务</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>工单创建成功后可以核验源系统记录</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>故障未解除时不能标记事件已解决</li>
+</ul>
+<h4>产品交付</h4>
+<ul>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>工作台核心页面能够正常操作</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>深浅色主题及主要桌面布局通过验证</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>测试通过且具备可复现的数据初始化</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>按照 README 可在本地启动完整系统</li>
+</ul>
+<p>这是待执行的项目验收清单，手动勾选不代表已经完成实际测试。</p>
+<h3>初始量化验收目标</h3>
+<table>
+<thead>
+<tr>
+  <th>指标</th>
+  <th>V1.0 验收目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>五个预设核心场景</td>
+  <td>5 / 5 能够复现</td>
+</tr>
+<tr>
+  <td>固定规则评测集</td>
+  <td>预期结果全部匹配</td>
+</tr>
+<tr>
+  <td>对象身份映射测试</td>
+  <td>无错误合并</td>
+</tr>
+<tr>
+  <td>权限、审批、状态冲突测试</td>
+  <td>不允许违规业务写入</td>
+</tr>
+<tr>
+  <td>重复事件及重复动作测试</td>
+  <td>不产生重复记录</td>
+</tr>
+<tr>
+  <td>Agent 最大工具调用次数</td>
+  <td>默认 8 次，可配置</td>
+</tr>
+<tr>
+  <td>关键报告事实</td>
+  <td>均可关联业务证据</td>
+</tr>
+<tr>
+  <td>数据及任务恢复</td>
+  <td>重启后保留持久化记录</td>
+</tr>
+</tbody>
+</table>
+<p>以上为设计验收目标，不是当前已取得的性能或准确率数据。模型正确率、响应速度、Token 成本等指标将在实际运行和对照评测后确定。</p>
+<h1 id="section-29">第七部分｜项目与八节课程的对应关系</h1>
+<h2 id="section-30">二十二、如何将学习内容转化为实际工程能力？</h2>
+<p>不是做完项目就结束，而是要知道每一项技术知识究竟应用到了哪个工程模块。</p>
+<table>
+<thead>
+<tr>
+  <th>课程</th>
+  <th>工程模块</th>
+  <th>对应能力</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>01 业务本体建模</td>
+  <td>Ontology Core</td>
+  <td>对象类型、属性、关系、状态及业务动作</td>
+</tr>
+<tr>
+  <td>02 SQL 与跨系统数据映射</td>
+  <td>Source Adapter</td>
+  <td>四个数据源、统一标识、字段映射</td>
+</tr>
+<tr>
+  <td>03 Python 与 FastAPI</td>
+  <td>Business Service</td>
+  <td>本体接口、业务服务、数据校验</td>
+</tr>
+<tr>
+  <td>04 规则引擎与事件驱动</td>
+  <td>Incident Engine</td>
+  <td>定时扫描、事件去重、主动异常发现</td>
+</tr>
+<tr>
+  <td>05 图数据库与图查询</td>
+  <td>Graph Explorer</td>
+  <td>对象关系浏览、影响范围及路径分析</td>
+</tr>
+<tr>
+  <td>06 OpenSPG 与 KAG</td>
+  <td>Knowledge Lab</td>
+  <td>专业知识建模、混合检索与知识推理实验</td>
+</tr>
+<tr>
+  <td>07 LangGraph</td>
+  <td>Investigation Agent</td>
+  <td>动态调查、任务控制、人工介入及恢复</td>
+</tr>
+<tr>
+  <td>08 OWL / RDF / SPARQL / SHACL</td>
+  <td>Semantic Lab</td>
+  <td>形式化本体、属性链推理及数据验证</td>
+</tr>
+</tbody>
+</table>
+<p>这样，即使某项高级技术不适合进入当前产品的核心运行链路，也可以在独立实验室中进行实际验证。既完成一个具有业务价值的产品，又保留完整的技术学习路径。</p>
+<h1 id="section-31">第八部分｜最终交付形态</h1>
+<table>
+<thead>
+<tr>
+  <th>交付物</th>
+  <th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Ontology Studio</td>
+  <td>完整的制造业本体智能体运营工作台</td>
+</tr>
+<tr>
+  <td>工程代码</td>
+  <td>前后端、模拟系统、本体服务、Agent 及测试</td>
+</tr>
+<tr>
+  <td>产品与技术文档</td>
+  <td>PRD、技术架构、数据模型、接口及设计系统</td>
+</tr>
+<tr>
+  <td>技术实验室</td>
+  <td>八节课程对应的工程实验与技术对比</td>
+</tr>
+<tr>
+  <td>完整课程 V1.0</td>
+  <td>理论知识、交互教材及综合工程实践</td>
+</tr>
+<tr>
+  <td>个人作品展示</td>
+  <td>可用于 luyao.studio、AI 产品工程师及 FDE 面试</td>
+</tr>
+</tbody>
+</table>
+<h3>最终产品定位</h3>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 303" role="img" aria-label="最终产品定位" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif"><title>最终产品定位</title><rect x="5" y="5" width="340" height="45" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="175.0" y="25" fill="#0d9488" font-size="12" font-weight="700" text-anchor="middle">Digital Representation</text><text x="175.0" y="40" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">用本体表达企业真实业务世界</text><path d="M175.0 50 v15 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="65" width="340" height="45" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706"/><text x="175.0" y="85" fill="#d97706" font-size="12" font-weight="700" text-anchor="middle">Active Perception</text><text x="175.0" y="100" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">通过规则与事件主动发现问题</text><path d="M175.0 110 v15 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="125" width="340" height="45" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6"/><text x="175.0" y="145" fill="#3b82f6" font-size="12" font-weight="700" text-anchor="middle">Intelligent Investigation</text><text x="175.0" y="160" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">通过 Agent 理解问题及业务影响</text><path d="M175.0 170 v15 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="185" width="340" height="45" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="175.0" y="205" fill="#0d9488" font-size="12" font-weight="700" text-anchor="middle">Controlled Operation</text><text x="175.0" y="220" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">通过受控动作推动问题解决</text><path d="M175.0 230 v15 m-4 -5 l4 5 l4 -5" stroke="#64748b" fill="none"/><rect x="5" y="245" width="340" height="45" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488"/><text x="175.0" y="265" fill="#0d9488" font-size="12" font-weight="700" text-anchor="middle">Ontology Studio</text><text x="175.0" y="280" fill="currentColor" font-size="10.5" font-weight="400" text-anchor="middle">连接数据、知识、智能与企业运营</text></svg><figcaption>最终产品定位</figcaption></figure></p>
+<h2 id="section-32">接下来具体怎么做？</h2>
+<p>这份方案目前作为 <strong>V1.0 待评审稿</strong>。正式开发前，再完成三个专项设计文档。</p>
+<table>
+<thead>
+<tr>
+  <th>文档</th>
+  <th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>01 · 产品需求与技术实施方案</td>
+  <td>本次讨论的完整方案</td>
+</tr>
+<tr>
+  <td>02 · 本体模型与数据库详细设计</td>
+  <td>ER 图、数据字典、关系定义、状态机、模拟数据及 API 契约</td>
+</tr>
+<tr>
+  <td>03 · 工程开发计划与验收规范</td>
+  <td>M0–M8 具体任务、开发顺序、测试用例、交付标准</td>
+</tr>
+<tr>
+  <td>04 · 产品 UI 与交互设计规范</td>
+  <td>页面布局、高保真交互原型、设计 Tokens、组件体系</td>
+</tr>
+</tbody>
+</table>
+<p>其中 <strong>02 本体模型与数据库详细设计</strong> 是下一步最需要深入完成的内容。</p>
+<p>本次暂定了四个模拟数据源、订单交付风险作为主场景、模块化单体架构、React + FastAPI 技术栈以及先确定性业务后 Agent 的开发顺序。这些属于待确认的设计决策，并非已经实施的工程结果。本轮归档不开始正式产品编码或修改 V0.8 教材。</p>
+<p>希望这次做项目，能够充分发挥过去六年产品与交互设计经验，以及现在正在积累的 AI 工程能力。不要仅仅做一个技术 Demo，而是完整经历一次从业务问题、产品设计、技术架构到工程开发与交付的过程。</p>
+<p><strong>我们自己先做一次 FDE。</strong></p>
+<hr />
+<p>归档说明：本文按当前对话方案手工整理，保留八部分、22 个编号章节、业务案例、核心表格、代码示例及交互定义；部分对话措辞和卡片式展示改为 Markdown 表格，并非逐字转录。SVG 按原稿坐标及语义样式重建，尚非像素级无损导出。技术来源的公开参考链接见 README，原对话引用组件未直接导出。产品决策仍待联合评审，未进行新的技术事实核查。</p>
+</article></main><script src="interactive/data.js"></script><script src="interactive/widgets.js"></script></body></html>

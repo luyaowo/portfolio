@@ -1,0 +1,55 @@
+{
+  "Customer": {
+    "name": "ERP",
+    "status": "ERP",
+    "industry": "ERP"
+  },
+  "Order": {
+    "due_date": "ERP",
+    "ordered_qty": "ERP",
+    "status": "ERP",
+    "priority": "ERP",
+    "production_progress": "DERIVED"
+  },
+  "Task": {
+    "target_qty": "MES",
+    "good_qty": "MES",
+    "progress": "DERIVED",
+    "status": "MES"
+  },
+  "Equipment": {
+    "name": "MES",
+    "model": "MES",
+    "serial_no": "IDENTITY",
+    "status": "MES",
+    "temperature_c": "MES",
+    "maintenance_status": "EAM",
+    "fault_episode_id": "MES",
+    "active_work_orders": "EAM",
+    "affected_orders": "DERIVED"
+  },
+  "Workshop": {
+    "name": "MES",
+    "status": "MES"
+  },
+  "Material": {
+    "name": "WMS",
+    "unit": "WMS",
+    "on_hand_qty": "WMS",
+    "free_qty": "DERIVED"
+  },
+  "Supplier": {
+    "name": "ERP",
+    "status": "ERP"
+  },
+  "WorkOrder": {
+    "status": "EAM",
+    "fault_episode_id": "EAM",
+    "priority": "EAM"
+  },
+  "Incident": {
+    "status": "STUDIO",
+    "severity": "STUDIO",
+    "rule_id": "STUDIO"
+  }
+}

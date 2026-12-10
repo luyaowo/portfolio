@@ -1,0 +1,44 @@
+{
+  "S01": {
+    "change": "MC-002 run_state=2; fault_episode_id=FAULT-002-001",
+    "expected": {
+      "R02": [
+        "O-102",
+        "O-103"
+      ]
+    }
+  },
+  "S02": {
+    "change": "INV-001-1 on_hand_qty=65; only T-002 requires MAT-001",
+    "expected": {
+      "R03": {
+        "T-002": 35
+      }
+    }
+  },
+  "S03": {
+    "change": "isolated initial due dates O-102/O-103 +3d, advance clock 1d",
+    "expected": {
+      "R01": [
+        "O-102",
+        "O-103"
+      ]
+    }
+  },
+  "S04": {
+    "change": "EQ-005 RUNNING and EAM REPAIRING, requires_shutdown=true and fresh",
+    "expected": {
+      "R04": [
+        "EQ-005"
+      ]
+    }
+  },
+  "S05": {
+    "change": "T-999 references unknown ERP item",
+    "expected": {
+      "R05": [
+        "T-999"
+      ]
+    }
+  }
+}

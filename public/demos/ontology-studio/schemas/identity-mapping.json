@@ -1,0 +1,23 @@
+{
+  "status": [
+    "PENDING",
+    "VERIFIED",
+    "REJECTED",
+    "REVOKED"
+  ],
+  "active_key": [
+    "source_system",
+    "source_entity_type",
+    "source_record_id"
+  ],
+  "rules": [
+    "verified mapping first",
+    "trusted unique serial",
+    "name/model candidate only",
+    "conflicting serial block"
+  ],
+  "example": {
+    "MES:machines:MC-002": "EQ-002",
+    "EAM:assets:ASSET-B-02": "EQ-002"
+  }
+}

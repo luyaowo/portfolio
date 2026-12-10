@@ -1,0 +1,19 @@
+{
+  "MES.run_state": {
+    "0": "IDLE",
+    "1": "RUNNING",
+    "2": "FAULT",
+    "3": "MAINTENANCE",
+    "4": "OFFLINE",
+    "fallback": "UNKNOWN"
+  },
+  "EAM.maintenance_state": {
+    "NONE": "NONE",
+    "CREATED": "CREATED",
+    "ASSIGNED": "ASSIGNED",
+    "REPAIRING": "REPAIRING",
+    "PENDING_ACCEPTANCE": "PENDING_ACCEPTANCE",
+    "COMPLETED": "COMPLETED",
+    "UNKNOWN": "UNKNOWN"
+  }
+}

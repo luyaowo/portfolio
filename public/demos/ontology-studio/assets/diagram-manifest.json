@@ -1,0 +1,192 @@
+[
+  {
+    "file": "00-brand.svg",
+    "title": "Ontology Studio",
+    "viewBox": [
+      0,
+      0,
+      350,
+      170
+    ]
+  },
+  {
+    "file": "01-traditional.svg",
+    "title": "Traditional Enterprise",
+    "viewBox": [
+      0,
+      0,
+      350,
+      294
+    ]
+  },
+  {
+    "file": "02-loop.svg",
+    "title": "核心业务闭环",
+    "viewBox": [
+      0,
+      0,
+      350,
+      346
+    ]
+  },
+  {
+    "file": "04-scope.svg",
+    "title": "产品能力边界",
+    "viewBox": [
+      0,
+      0,
+      350,
+      333
+    ]
+  },
+  {
+    "file": "05-impact.svg",
+    "title": "设备故障影响网络",
+    "viewBox": [
+      0,
+      0,
+      350,
+      316
+    ]
+  },
+  {
+    "file": "06-ia.svg",
+    "title": "Information Architecture",
+    "viewBox": [
+      0,
+      0,
+      350,
+      426
+    ]
+  },
+  {
+    "file": "07-layout.svg",
+    "title": "桌面端信息布局",
+    "viewBox": [
+      0,
+      0,
+      350,
+      244
+    ]
+  },
+  {
+    "file": "08-design.svg",
+    "title": "Ontology Studio Design System",
+    "viewBox": [
+      0,
+      0,
+      350,
+      248
+    ]
+  },
+  {
+    "file": "09-sources.svg",
+    "title": "Simulated Enterprise Systems",
+    "viewBox": [
+      0,
+      0,
+      350,
+      318
+    ]
+  },
+  {
+    "file": "10-model.svg",
+    "title": "Manufacturing Ontology Model",
+    "viewBox": [
+      0,
+      0,
+      360,
+      389
+    ]
+  },
+  {
+    "file": "10-identity.svg",
+    "title": "Identity Mapping",
+    "viewBox": [
+      0,
+      0,
+      350,
+      187
+    ]
+  },
+  {
+    "file": "12-architecture.svg",
+    "title": "System Architecture",
+    "viewBox": [
+      0,
+      0,
+      360,
+      840
+    ]
+  },
+  {
+    "file": "13-adoption.svg",
+    "title": "Technology Adoption",
+    "viewBox": [
+      0,
+      0,
+      350,
+      300
+    ]
+  },
+  {
+    "file": "14-events.svg",
+    "title": "Event-driven Intelligence",
+    "viewBox": [
+      0,
+      0,
+      350,
+      417
+    ]
+  },
+  {
+    "file": "15-agent.svg",
+    "title": "Incident Investigation StateGraph",
+    "viewBox": [
+      0,
+      0,
+      350,
+      544
+    ]
+  },
+  {
+    "file": "16-action.svg",
+    "title": "Controlled Action Pipeline",
+    "viewBox": [
+      0,
+      0,
+      350,
+      440
+    ]
+  },
+  {
+    "file": "16-lifecycle.svg",
+    "title": "异常事件生命周期",
+    "viewBox": [
+      0,
+      0,
+      350,
+      360
+    ]
+  },
+  {
+    "file": "20-roadmap.svg",
+    "title": "分阶段开发路线",
+    "viewBox": [
+      0,
+      0,
+      350,
+      535
+    ]
+  },
+  {
+    "file": "22-position.svg",
+    "title": "最终产品定位",
+    "viewBox": [
+      0,
+      0,
+      350,
+      303
+    ]
+  }
+]

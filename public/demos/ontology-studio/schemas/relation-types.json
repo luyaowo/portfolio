@@ -1,0 +1,102 @@
+[
+  {
+    "link_type": "PLACES",
+    "source_type": "Customer",
+    "target_type": "Order",
+    "cardinality": "1:N",
+    "authority": "ERP",
+    "temporal": false,
+    "properties": [
+      "order_date"
+    ]
+  },
+  {
+    "link_type": "HAS_TASK",
+    "source_type": "Order",
+    "target_type": "Task",
+    "cardinality": "1:N",
+    "authority": "ERP+MES",
+    "temporal": false,
+    "properties": [
+      "order_item_ref"
+    ]
+  },
+  {
+    "link_type": "ASSIGNED_TO",
+    "source_type": "Equipment",
+    "target_type": "Task",
+    "cardinality": "M:N",
+    "authority": "MES",
+    "temporal": true,
+    "properties": [
+      "assignment_id",
+      "valid_from",
+      "valid_to"
+    ]
+  },
+  {
+    "link_type": "REQUIRES",
+    "source_type": "Task",
+    "target_type": "Material",
+    "cardinality": "M:N",
+    "authority": "MES+WMS",
+    "temporal": false,
+    "properties": [
+      "required_qty",
+      "issued_qty",
+      "unit"
+    ]
+  },
+  {
+    "link_type": "RUNS_IN",
+    "source_type": "Task",
+    "target_type": "Workshop",
+    "cardinality": "N:1",
+    "authority": "MES",
+    "temporal": false,
+    "properties": []
+  },
+  {
+    "link_type": "LOCATED_IN",
+    "source_type": "Equipment",
+    "target_type": "Workshop",
+    "cardinality": "N:1",
+    "authority": "MES",
+    "temporal": false,
+    "properties": []
+  },
+  {
+    "link_type": "SUPPLIES",
+    "source_type": "Supplier",
+    "target_type": "Material",
+    "cardinality": "M:N",
+    "authority": "ERP+WMS",
+    "temporal": false,
+    "properties": [
+      "lead_time_days"
+    ]
+  },
+  {
+    "link_type": "HAS_WORK_ORDER",
+    "source_type": "Equipment",
+    "target_type": "WorkOrder",
+    "cardinality": "1:N",
+    "authority": "EAM",
+    "temporal": false,
+    "properties": [
+      "fault_episode_id"
+    ]
+  },
+  {
+    "link_type": "AFFECTS",
+    "source_type": "Incident",
+    "target_type": "Object",
+    "cardinality": "M:N",
+    "authority": "STUDIO",
+    "temporal": false,
+    "properties": [
+      "rule_version",
+      "evidence_ids"
+    ]
+  }
+]

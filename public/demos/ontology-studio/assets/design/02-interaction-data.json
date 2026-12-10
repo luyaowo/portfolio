@@ -1,0 +1,70 @@
+{
+  "progress": {
+    "tasks": [
+      {
+        "id": "T-002",
+        "qty": 150,
+        "progress": 40
+      },
+      {
+        "id": "T-007",
+        "qty": 50,
+        "progress": 60
+      }
+    ]
+  },
+  "allocation": {
+    "free": 65,
+    "needs": [
+      100,
+      50
+    ],
+    "priority": "A"
+  },
+  "consistency": {
+    "mes": "RUNNING",
+    "eam": "REPAIRING",
+    "shutdown": true,
+    "fresh": true
+  },
+  "identity": {
+    "same": true,
+    "trusted": true,
+    "name": true,
+    "model": true,
+    "conflict": false
+  },
+  "graph": {
+    "origin": "EQ-002",
+    "depth": 2,
+    "expired": false
+  },
+  "action": {
+    "auth": true,
+    "approval": true,
+    "version": 17,
+    "key": "ACT-001",
+    "timeout": false
+  },
+  "scenario": {
+    "fault": false,
+    "bad": false,
+    "inventory": 100,
+    "days": 0,
+    "conflict": false,
+    "stale": false
+  },
+  "freshness": {
+    "online": true,
+    "present": true,
+    "valid": true,
+    "age": 3,
+    "ttl": 5
+  },
+  "quantity": {
+    "order": 200,
+    "task": 200,
+    "good": 90
+  },
+  "note": "Default parameter reference; JS defines UI and runtime logic. No actual service calls."
+}

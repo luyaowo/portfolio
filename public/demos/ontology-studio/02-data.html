@@ -1,0 +1,854 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>02-本体模型与数据库详细设计.md</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="style02.css"></head><body><header><div class="brand"><span class="brand-icon">◉</span><div><strong>Ontology Studio</strong><small>PRODUCT & ENGINEERING DESIGN</small></div></div><div class="header-right"><a href="/work/ontology-studio" class="secondary" style="text-decoration:none;padding:6px 11px;border:1px solid var(--border);border-radius:7px;font-size:12px;color:var(--text)">← 返回专题页</a><span class="version">M0 · 02 评审修订归档</span><button id="theme" class="secondary" aria-label="切换主题">切换主题</button></div></header><aside><div class="nav-title">PROJECT DOCUMENTS</div><a href="index.html">00 · 项目总览</a><a href="01-product.html">01 · 产品与技术实施方案</a><a href="02-data.html">02 · 本体模型与数据库详细设计</a><a href="02A-review.html">02A · 技术评审记录</a><div class="nav-title">当前文档</div><a class="h1" href="#section-0">Ontology Studio · 02 本体模型与数据库详细设计</a><a class="h2" href="#section-1">V1.0 · 技术评审修订版（M0 设计基线候选）</a><a class="h1" href="#section-2">第一章｜数据架构总体设计</a><a class="h2" href="#section-3">1.1 三类数据与责任边界</a><a class="h2" href="#section-4">1.2 工程规范</a><a class="h1" href="#section-5">第二章｜ERP 模拟系统</a><a class="h1" href="#section-6">第三章｜MES 模拟系统</a><a class="h2" href="#section-7">3.1 生产进度与计划核验（CR-09）</a><a class="h1" href="#section-8">第四章｜WMS 模拟系统</a><a class="h1" href="#section-9">第五章｜EAM 模拟系统</a><a class="h2" href="#section-10">5.1 跨系统兼容矩阵</a><a class="h1" href="#section-11">第六章｜统一业务本体模型</a><a class="h1" href="#section-12">第七章｜跨系统身份与语义映射</a><a class="h1" href="#section-13">第八章｜本体存储与图投影</a><a class="h2" href="#section-14">8.1 事实血缘（CR-01）</a><a class="h2" href="#section-15">8.2 查询</a><a class="h2" href="#section-16">8.3 事件同步与重建（CR-03/06/07）</a><a class="h1" href="#section-17">第九章｜规则与异常事件模型</a><a class="h1" href="#section-18">第十章｜Action、审批与业务治理</a><a class="h1" href="#section-19">第十一章｜Agent 任务与证据</a><a class="h1" href="#section-20">第十二章｜模拟数据与测试场景</a><a class="h1" href="#section-21">第十三章｜数据库测试与一致性验收</a><a class="h1" href="#section-22">第十四章｜完整数据架构总图</a><a class="h1" href="#section-23">第十五章｜架构决策记录</a></aside><main class="with-nav"><article><h1 id="section-0">Ontology Studio · 02 本体模型与数据库详细设计</h1>
+<h2 id="section-1">V1.0 · 技术评审修订版（M0 设计基线候选）</h2>
+<p>依据 01 产品与技术实施方案及本次 02A 的 CR-01—CR-12。保留 15 章结构。本稿是对话设计的整理合并稿，非逐字转录；涉及冲突时本稿修订条款优先，01 原文作为历史基线保留。四源系统、九类对象、七条核心检测规则不变。仅归档设计资产，不启动实际产品开发。所有数据均为虚构。</p>
+<h1 id="section-2">第一章｜数据架构总体设计</h1>
+<h2 id="section-3">1.1 三类数据与责任边界</h2>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 301" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-01-worlds.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="340" height="78" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="175" y="24" font-size="12.5" font-weight="600" text-anchor="middle" fill="#64748b">Source World · 原始业务数据</text><text x="175" y="40" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">四个独立权威源库</text><rect x="15.0" y="51" width="76.0" height="23" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="53.0" y="66" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">ERP</text><rect x="95.0" y="51" width="76.0" height="23" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="133.0" y="66" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">MES</text><rect x="175.0" y="51" width="76.0" height="23" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="213.0" y="66" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">WMS</text><rect x="255.0" y="51" width="76.0" height="23" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="293.0" y="66" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">EAM</text><path d="M175 83 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-01-worlds.svg)"/><rect x="5" y="99" width="340" height="78" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="118" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0d9488">Ontology World · 统一本体</text><text x="175" y="134" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">studio.db · 可重建业务投影与持久映射</text><rect x="15.0" y="145" width="76.0" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="53.0" y="160" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">对象</text><rect x="95.0" y="145" width="76.0" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="133.0" y="160" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">关系</text><rect x="175.0" y="145" width="76.0" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="213.0" y="160" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">身份</text><rect x="255.0" y="145" width="76.0" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="293.0" y="160" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">事实来源</text><path d="M175 177 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-01-worlds.svg)"/><rect x="5" y="193" width="340" height="78" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="175" y="212" font-size="12.5" font-weight="600" text-anchor="middle" fill="#3b82f6">Intelligence World · 智能运营</text><text x="175" y="228" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">studio.db + checkpoints.db</text><rect x="15.0" y="239" width="76.0" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="53.0" y="254" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">异常</text><rect x="95.0" y="239" width="76.0" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="133.0" y="254" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">调查</text><rect x="175.0" y="239" width="76.0" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="213.0" y="254" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">审批</text><rect x="255.0" y="239" width="76.0" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="293.0" y="254" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">执行</text><text x="175" y="294" font-size="10" font-weight="400" text-anchor="middle" fill="#64748b">分离权威事实、共享语义与运行状态</text></svg><figcaption>三个业务世界</figcaption></figure></p>
+<table>
+<thead>
+<tr>
+  <th>层</th>
+  <th>权威职责</th>
+  <th>存储</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Source</td>
+  <td>客户、订单、设备、库存、维修的各自权威字段</td>
+  <td>erp.db / mes.db / wms.db / eam.db</td>
+</tr>
+<tr>
+  <td>Ontology</td>
+  <td>共享语义、身份映射、对象与关系投影；不是源事实权威</td>
+  <td>studio.db</td>
+</tr>
+<tr>
+  <td>Intelligence</td>
+  <td>规则、异常、调查、证据、审批、动作及审计</td>
+  <td>studio.db</td>
+</tr>
+<tr>
+  <td>Checkpoint</td>
+  <td>Agent 运行恢复状态，非业务事实</td>
+  <td>checkpoints.db，由 Checkpointer 管理</td>
+</tr>
+</tbody>
+</table>
+<p>六个独立数据库文件，四个源系统可在模块化单体中用独立 Repository 与 Adapter 实现，无须独立微服务。读写边界不可绕过。订单交期必须由 ERP 修改，模型预测不能覆盖源事实。</p>
+<h2 id="section-4">1.2 工程规范</h2>
+<p>字符串业务 ID 或 UUID；保留原系统编码。时间统一 UTC ISO 8601（固定格式），日期按工厂时区 Asia/Shanghai；整数件数，金额若引入使用整数最小货币单位。可变业务记录含 created_at、updated_at、version（递增）。Python Enum + CHECK；核心记录停用/归档；独立迁移。每个连接启用 foreign_keys，WAL 只改善并发，不保证跨库原子提交。单实例 Command Worker 负责关键业务写入，详见第十章。SQL 草案和真实字段清单见 <a href="database/data-dictionary.md">database</a>。</p>
+<h1 id="section-5">第二章｜ERP 模拟系统</h1>
+<p>ERP 负责经营侧事实：客户、订单、交付计划、订购数量及供应关系；不负责实时设备状态与可用库存。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 352" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-02-erp.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="160" height="96" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="5" y="5" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="13" y="19" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">customers</text><text x="13" y="32" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">客户</text><text x="13" y="54" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">PK customer_id</text><text x="13" y="70" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">name</text><text x="13" y="86" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">customer_code</text><rect x="185" y="5" width="160" height="96" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="185" y="5" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="193" y="19" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">sales_orders</text><text x="193" y="32" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">订单</text><text x="193" y="54" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">PK order_id</text><text x="193" y="70" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">FK customer_id</text><text x="193" y="86" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">due_date / status</text><rect x="185" y="144" width="160" height="96" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="185" y="144" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="193" y="158" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">order_items</text><text x="193" y="171" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">订单明细</text><text x="193" y="193" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">PK item_id</text><text x="193" y="209" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">FK order_id</text><text x="193" y="225" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">product_code / qty</text><rect x="5" y="144" width="160" height="96" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="5" y="144" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="13" y="158" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">suppliers</text><text x="13" y="171" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">供应商</text><text x="13" y="193" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">PK supplier_id</text><text x="13" y="209" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">name</text><text x="13" y="225" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">status</text><rect x="5" y="266" width="160" height="80" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="5" y="266" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="13" y="280" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">supplier_materials</text><text x="13" y="293" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">供应关系</text><text x="13" y="315" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">FK supplier_id</text><text x="13" y="331" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">material_code</text><path d="M165 53 H185" fill="none" stroke="#64748b" stroke-width=".9"/><text x="175" y="45" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">1:N</text><path d="M265 101 V144" fill="none" stroke="#64748b" stroke-width=".9"/><text x="279" y="125" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">1:N</text><path d="M85 240 V266" fill="none" stroke="#64748b" stroke-width=".9"/><text x="100" y="255" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">1:N</text></svg><figcaption>ERP ER 图</figcaption></figure></p>
+<table>
+<thead>
+<tr>
+  <th>表</th>
+  <th>关键字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>customers</td>
+  <td>customer_id PK, customer_code UNIQUE, name, industry 可空, status ACTIVE/INACTIVE</td>
+</tr>
+<tr>
+  <td>sales_orders</td>
+  <td>order_id PK, order_no UNIQUE, customer_id FK, order_date, due_date, priority HIGH/NORMAL/LOW, status, version</td>
+</tr>
+<tr>
+  <td>order_items</td>
+  <td>item_id PK, order_id FK, product_code, product_name, ordered_qty&gt;0, delivered_qty≤ordered_qty, unit</td>
+</tr>
+<tr>
+  <td>suppliers</td>
+  <td>supplier_id PK, supplier_code UNIQUE, name, status</td>
+</tr>
+<tr>
+  <td>supplier_materials</td>
+  <td>supplier_id FK + material_code 联合键, lead_time_days, preferred</td>
+</tr>
+<tr>
+  <td>outbox_events</td>
+  <td>本地事务内保存待同步事件</td>
+</tr>
+</tbody>
+</table>
+<p>material_code 为外部业务引用，不是跨库物理外键。订单取消只允许 PENDING / CONFIRMED 阶段；生产后取消与补偿暂不支持。订单业务状态与风险分离。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 315" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-03-order-state.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="15" y="5" width="218" height="36" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="124" y="27" font-size="11.2" font-weight="600" text-anchor="middle" fill="#64748b">PENDING · 待确认</text><path d="M124 41 v20" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-03-order-state.svg)"/><rect x="15" y="61" width="218" height="36" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="124" y="83" font-size="11.2" font-weight="600" text-anchor="middle" fill="#0d9488">CONFIRMED · 已确认</text><path d="M124 97 v20" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-03-order-state.svg)"/><rect x="15" y="117" width="218" height="36" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="124" y="139" font-size="11.2" font-weight="600" text-anchor="middle" fill="#3b82f6">IN_PRODUCTION · 生产中</text><path d="M124 153 v20" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-03-order-state.svg)"/><rect x="15" y="173" width="218" height="36" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="124" y="195" font-size="11.2" font-weight="600" text-anchor="middle" fill="#0d9488">READY_TO_SHIP · 待发货</text><path d="M124 209 v20" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-03-order-state.svg)"/><rect x="15" y="229" width="218" height="36" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="124" y="251" font-size="11.2" font-weight="600" text-anchor="middle" fill="#0d9488">COMPLETED · 已完成</text><rect x="250" y="61" width="95" height="42" rx="6" fill="#dc2626" fill-opacity="0.08" stroke="#dc2626" stroke-width=".85"/><text x="297.5" y="78" font-size="11.5" font-weight="600" text-anchor="middle" fill="#dc2626">CANCELLED</text><text x="297.5" y="94" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">已取消</text><path d="M233 23 H242 V82 H250" fill="none" stroke="#dc2626" stroke-width=".9" stroke-dasharray="4 3" marker-end="url(#arr-02d-03-order-state.svg)"/><rect x="250" y="61" width="95" height="42" rx="6" fill="#dc2626" fill-opacity="0.08" stroke="#dc2626" stroke-width=".85"/><text x="297.5" y="78" font-size="11.5" font-weight="600" text-anchor="middle" fill="#dc2626">CANCELLED</text><text x="297.5" y="94" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">已取消</text><path d="M233 79 H242 V82 H250" fill="none" stroke="#dc2626" stroke-width=".9" stroke-dasharray="4 3" marker-end="url(#arr-02d-03-order-state.svg)"/><text x="175" y="307" font-size="10" font-weight="400" text-anchor="middle" fill="#64748b">订单状态与风险状态独立</text></svg><figcaption>订单状态机</figcaption></figure></p>
+<h1 id="section-6">第三章｜MES 模拟系统</h1>
+<p>MES 维护设备、车间、任务进度、设备分配、物料需求和故障事件。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 386" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-04-mes.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="160" height="96" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="5" y="5" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="13" y="19" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">workshops</text><text x="13" y="32" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">车间</text><text x="13" y="54" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">PK workshop_id</text><text x="13" y="70" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">name</text><text x="13" y="86" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">status</text><rect x="185" y="5" width="160" height="96" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="185" y="5" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="193" y="19" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">machines</text><text x="193" y="32" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">设备</text><text x="193" y="54" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">PK machine_id</text><text x="193" y="70" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">FK workshop_id</text><text x="193" y="86" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">run_state / version</text><rect x="5" y="135" width="160" height="112" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="5" y="135" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="13" y="149" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">production_tasks</text><text x="13" y="162" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">生产任务</text><text x="13" y="184" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">PK task_id</text><text x="13" y="200" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">FK workshop_id</text><text x="13" y="216" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">ERP order_item_ref</text><text x="13" y="232" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">target_qty / good_qty</text><rect x="185" y="135" width="160" height="112" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="185" y="135" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="193" y="149" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">task_assignments</text><text x="193" y="162" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">设备分配</text><text x="193" y="184" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">PK assignment_id</text><text x="193" y="200" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">FK task_id</text><text x="193" y="216" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">FK machine_id</text><text x="193" y="232" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">valid_from / valid_to</text><rect x="5" y="281" width="160" height="96" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="5" y="281" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="13" y="295" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">task_materials</text><text x="13" y="308" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">物料需求</text><text x="13" y="330" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">FK task_id</text><text x="13" y="346" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">material_code</text><text x="13" y="362" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">required / issued</text><rect x="185" y="281" width="160" height="96" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="185" y="281" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="193" y="295" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">machine_events</text><text x="193" y="308" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">设备事件</text><text x="193" y="330" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">PK event_id</text><text x="193" y="346" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">FK machine_id</text><text x="193" y="362" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">old_state / new_state</text><path d="M165 53 H185" fill="none" stroke="#64748b" stroke-width=".9"/><text x="175" y="45" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">1:N</text><path d="M85 101 V135" fill="none" stroke="#64748b" stroke-width=".9"/><text x="100" y="121" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">1:N</text><path d="M265 101 V135" fill="none" stroke="#64748b" stroke-width=".9"/><text x="280" y="121" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">1:N</text><path d="M165 191 H185" fill="none" stroke="#64748b" stroke-width=".9"/><text x="175" y="182" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">1:N</text><path d="M85 247 V281" fill="none" stroke="#64748b" stroke-width=".9"/><text x="100" y="269" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">1:N</text><path d="M345 53 H349 V329 H345" fill="none" stroke="#64748b" stroke-width=".9"/><text x="339" y="270" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b"></text></svg><figcaption>MES ER 图</figcaption></figure></p>
+<table>
+<thead>
+<tr>
+  <th>表</th>
+  <th>关键字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>workshops</td>
+  <td>workshop_id PK, workshop_code UNIQUE, name, status</td>
+</tr>
+<tr>
+  <td>machines</td>
+  <td>machine_id PK, machine_code UNIQUE, machine_name, serial_no UNIQUE, model, workshop_id FK, run_state, temperature_c 可空, fault_code 可空, fault_episode_id 可空, version</td>
+</tr>
+<tr>
+  <td>production_tasks</td>
+  <td>task_id PK, task_code UNIQUE, order_item_ref, workshop_id FK, target_qty&gt;0, good_qty, rejected_qty, planned_start_at, planned_end_at, status, version</td>
+</tr>
+<tr>
+  <td>task_assignments</td>
+  <td>assignment_id PK, task_id FK, machine_id FK, valid_from, valid_to 可空, status ACTIVE/ENDED, version</td>
+</tr>
+<tr>
+  <td>task_materials</td>
+  <td>task_id FK + material_code 联合键, required_qty, issued_qty, unit</td>
+</tr>
+<tr>
+  <td>machine_events</td>
+  <td>event_id PK, machine_id FK, old_state, new_state, fault_episode_id, source_version, occurred_at</td>
+</tr>
+<tr>
+  <td>outbox_events</td>
+  <td>变更事件</td>
+</tr>
+</tbody>
+</table>
+<p>MES run_state 0/1/2/3/4 分别映射 IDLE/RUNNING/FAULT/MAINTENANCE/OFFLINE；未知编码在适配层判为 UNKNOWN 并产生质量信号。正常写入层拒绝未知枚举；测试未知原始编码使用适配器输入或隔离的坏数据注入，不绕过正常约束。M:N 设备分配记录保存有效期；不等于支持同时加工或产能优化。Task 生命周期需独立于对象 ACTIVE/INACTIVE。</p>
+<h2 id="section-7">3.1 生产进度与计划核验（CR-09）</h2>
+<p>同一订单明细下独立非重复、同单位生产批次。示例任务 A 150 件完成 60（40%），B 50 件完成 30（60%），简单平均 50%，实际合格数量 90/200=45%。30 个订单每个一个明细、两个批次。任务计划总量必须等于 ERP 明细目标量；合格量不得超任务计划；不一致标 INVALID，进度不能当作已核实事实。串行工序、多产品、备产及超产另行设计。以下实验的两个批次编号为局部教学示例；正式固定数据中 O-102 的批次是 T-002、T-007。</p>
+<div class="experiment" data-widget="progress02"></div>
+
+<div class="experiment" data-widget="quantity02"></div>
+
+<h1 id="section-8">第四章｜WMS 模拟系统</h1>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 365" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-05-wms.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="160" height="96" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="5" y="5" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="13" y="19" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">materials</text><text x="13" y="32" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">物料</text><text x="13" y="54" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">PK material_id</text><text x="13" y="70" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">material_code</text><text x="13" y="86" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">name / unit</text><rect x="185" y="5" width="160" height="96" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="185" y="5" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="193" y="19" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">warehouses</text><text x="193" y="32" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">仓库</text><text x="193" y="54" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">PK warehouse_id</text><text x="193" y="70" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">warehouse_code</text><text x="193" y="86" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">name / status</text><rect x="95" y="126" width="160" height="112" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="95" y="126" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="103" y="140" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">inventory</text><text x="103" y="153" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">库存</text><text x="103" y="175" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">PK inventory_id</text><text x="103" y="191" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">FK material_id</text><text x="103" y="207" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">FK warehouse_id</text><text x="103" y="223" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">on_hand / frozen / QC</text><rect x="95" y="261" width="160" height="96" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="95" y="261" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="103" y="275" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">reservations</text><text x="103" y="288" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">预留</text><text x="103" y="310" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">PK reservation_id</text><text x="103" y="326" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">FK inventory_id</text><text x="103" y="342" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">MES task_ref / qty</text><path d="M85 101 V113 H175 V126" fill="none" stroke="#64748b" stroke-width=".9"/><text x="120" y="109" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">1:N</text><path d="M265 101 V113 H175" fill="none" stroke="#64748b" stroke-width=".9"/><text x="230" y="109" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">1:N</text><path d="M175 238 V261" fill="none" stroke="#64748b" stroke-width=".9"/><text x="189" y="252" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">1:N</text></svg><figcaption>WMS ER 图</figcaption></figure></p>
+<table>
+<thead>
+<tr>
+  <th>表</th>
+  <th>关键字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>materials</td>
+  <td>material_id PK, material_code UNIQUE, name, unit, status</td>
+</tr>
+<tr>
+  <td>warehouses</td>
+  <td>warehouse_id PK, warehouse_code UNIQUE, name, status</td>
+</tr>
+<tr>
+  <td>inventory</td>
+  <td>inventory_id PK, material_id FK, warehouse_id FK, on_hand_qty, frozen_qty, qc_hold_qty, version；物料与仓库唯一</td>
+</tr>
+<tr>
+  <td>reservations</td>
+  <td>reservation_id PK, inventory_id FK, task_ref, reserved_qty, status, version</td>
+</tr>
+<tr>
+  <td>stock_movements</td>
+  <td>movement_id PK, inventory_id FK, movement_type, quantity_delta, task_ref 可空, request_id UNIQUE, occurred_at</td>
+</tr>
+<tr>
+  <td>outbox_events</td>
+  <td>变更事件</td>
+</tr>
+</tbody>
+</table>
+<p>未分配可用库存 = 实物库存 − 有效预留 − 冻结 − 质检占用；各类占用互不重叠。100−20−10−5=65。若占用超过实物，产生 INVALID 数据质量异常而不是截断成零继续算。任务剩余需求=计划需求−已领用；未满足需求=max(0,剩余需求−自身有效预留)。同一库存资源池按订单优先级→交期→任务 ID 稳定排序，依次分配可用量，缺口=max(0,未满足需求−分配量)。仓库使用范围及单位必须一致（CR-08）；如果库存池重叠，按库存记录统一扣减虚拟余额，禁止重复计入。结果仅为分析，不写库存预留。V1.0 不涉及批次、货位、FIFO、保质期。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 140" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-06-inventory.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><text x="5" y="16" font-size="12" font-weight="600" text-anchor="start" fill="currentColor">实物库存 · 100 件</text><rect x="5" y="31" width="221.0" height="32" rx="0" fill="#0d9488" fill-opacity="0.8"/><text x="115.5" y="51" font-size="10" font-weight="600" text-anchor="middle" fill="#ffffff">65</text><rect x="226.0" y="31" width="68.0" height="32" rx="0" fill="#3b82f6" fill-opacity="0.8"/><text x="260.0" y="51" font-size="10" font-weight="600" text-anchor="middle" fill="#ffffff">20</text><rect x="294.0" y="31" width="34.0" height="32" rx="0" fill="#d97706" fill-opacity="0.8"/><text x="311.0" y="51" font-size="10" font-weight="600" text-anchor="middle" fill="#ffffff">10</text><rect x="328.0" y="31" width="17.0" height="32" rx="0" fill="#dc2626" fill-opacity="0.8"/><text x="336.5" y="51" font-size="10" font-weight="600" text-anchor="middle" fill="#ffffff">5</text><rect x="10" y="80" width="8" height="8" rx="2" fill="#0d9488" fill-opacity="0.9"/><text x="23" y="88" font-size="10.5" font-weight="400" text-anchor="start" fill="currentColor">可用 65 件</text><rect x="180" y="80" width="8" height="8" rx="2" fill="#3b82f6" fill-opacity="0.9"/><text x="193" y="88" font-size="10.5" font-weight="400" text-anchor="start" fill="currentColor">预留 20 件</text><rect x="10" y="101" width="8" height="8" rx="2" fill="#d97706" fill-opacity="0.9"/><text x="23" y="109" font-size="10.5" font-weight="400" text-anchor="start" fill="currentColor">冻结 10 件</text><rect x="180" y="101" width="8" height="8" rx="2" fill="#dc2626" fill-opacity="0.9"/><text x="193" y="109" font-size="10.5" font-weight="400" text-anchor="start" fill="currentColor">质检 5 件</text><text x="175" y="133" font-size="10.5" font-weight="400" text-anchor="middle" fill="#0d9488">占用类别互不重叠 · 可用量 65 件</text></svg><figcaption>库存构成</figcaption></figure></p>
+<div class="experiment" data-widget="allocation02"></div>
+
+<h1 id="section-9">第五章｜EAM 模拟系统</h1>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 245" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-07-eam.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="160" height="96" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="5" y="5" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="13" y="19" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">assets</text><text x="13" y="32" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">设备资产</text><text x="13" y="54" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">PK asset_id</text><text x="13" y="70" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">asset_code / serial_no</text><text x="13" y="86" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">maintenance_state</text><rect x="185" y="5" width="160" height="96" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="185" y="5" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="193" y="19" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">work_orders</text><text x="193" y="32" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">维修工单</text><text x="193" y="54" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">PK work_order_id</text><text x="193" y="70" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">FK asset_id</text><text x="193" y="86" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">fault_episode / status</text><rect x="185" y="137" width="160" height="96" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="185" y="137" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="193" y="151" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">maintenance_records</text><text x="193" y="164" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">维修记录</text><text x="193" y="186" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">PK record_id</text><text x="193" y="202" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">FK work_order_id</text><text x="193" y="218" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">result / recorded_at</text><rect x="5" y="137" width="160" height="96" rx="6" fill="#0d9488" fill-opacity="0.05" stroke="#0d9488" stroke-width=".85"/><rect x="5" y="137" width="160" height="34" rx="5" fill="#0d9488" fill-opacity="0.1"/><text x="13" y="151" font-size="11.2" font-weight="600" text-anchor="start" fill="#0d9488">action_receipts</text><text x="13" y="164" font-size="9.5" font-weight="400" text-anchor="start" fill="currentColor">动作回执</text><text x="13" y="186" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">PK idempotency_key</text><text x="13" y="202" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">request_hash</text><text x="13" y="218" font-size="10" font-weight="400" text-anchor="start" fill="currentColor">FK work_order_id</text><path d="M165 53 H185" fill="none" stroke="#64748b" stroke-width=".9"/><text x="175" y="45" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">1:N</text><path d="M265 101 V137" fill="none" stroke="#64748b" stroke-width=".9"/><text x="280" y="123" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">1:N</text><path d="M165 185 H175 V78 H185" fill="none" stroke="#64748b" stroke-width=".9"/><text x="175" y="130" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b"></text></svg><figcaption>EAM ER 图</figcaption></figure></p>
+<table>
+<thead>
+<tr>
+  <th>表</th>
+  <th>关键字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>assets</td>
+  <td>asset_id PK, asset_code UNIQUE, asset_name, serial_no UNIQUE, maintenance_state, version</td>
+</tr>
+<tr>
+  <td>work_orders</td>
+  <td>work_order_id PK, asset_id FK, fault_episode_id, incident_ref, fault_description, priority, status, requires_shutdown, assigned_to 可空, completed_at 可空, version</td>
+</tr>
+<tr>
+  <td>maintenance_records</td>
+  <td>record_id PK, work_order_id FK, operator_ref, description, result_code, recorded_at</td>
+</tr>
+<tr>
+  <td>action_receipts</td>
+  <td>idempotency_key PK, request_hash, work_order_id FK, result_json, committed_at</td>
+</tr>
+<tr>
+  <td>outbox_events</td>
+  <td>变更事件</td>
+</tr>
+</tbody>
+</table>
+<p>工单与回执、Outbox 在 EAM 同一事务提交。HR 不接入；本地演示用户和模拟员工编码。工单可在 CREATED/ASSIGNED 取消；PENDING_ACCEPTANCE 验收失败返回 REPAIRING。工单完成不等于设备恢复，须读取 MES 权威状态。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 326" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-08-workorder-state.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="55" y="5" width="240" height="36" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="175" y="27" font-size="11.5" font-weight="600" text-anchor="middle" fill="#64748b">CREATED · 已创建</text><path d="M175 41 v20" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-08-workorder-state.svg)"/><rect x="55" y="61" width="240" height="36" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="175" y="83" font-size="11.5" font-weight="600" text-anchor="middle" fill="#3b82f6">ASSIGNED · 已分派</text><path d="M175 97 v20" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-08-workorder-state.svg)"/><rect x="55" y="117" width="240" height="36" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="175" y="139" font-size="11.5" font-weight="600" text-anchor="middle" fill="#d97706">REPAIRING · 维修中</text><path d="M175 153 v20" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-08-workorder-state.svg)"/><rect x="55" y="173" width="240" height="36" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="175" y="195" font-size="11.5" font-weight="600" text-anchor="middle" fill="#3b82f6">PENDING_ACCEPTANCE · 待验收</text><path d="M175 209 v20" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-08-workorder-state.svg)"/><rect x="55" y="229" width="240" height="36" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="251" font-size="11.5" font-weight="600" text-anchor="middle" fill="#0d9488">COMPLETED · 已完成</text><path d="M295 191 H329 V135 H295" fill="none" stroke="#d97706" stroke-width=".9" stroke-dasharray="4 3" marker-end="url(#arr-02d-08-workorder-state.svg)"/><text x="324" y="112" font-size="10" font-weight="400" text-anchor="middle" fill="#d97706">返修</text><path d="M55 23 H23 V299 H55 M55 79 H23" fill="none" stroke="#dc2626" stroke-width=".9" stroke-dasharray="4 3"/><rect x="55" y="282" width="240" height="35" rx="6" fill="#dc2626" fill-opacity="0.08" stroke="#dc2626" stroke-width=".85"/><text x="175" y="304" font-size="11.5" font-weight="400" text-anchor="middle" fill="#dc2626">CANCELLED · 已取消</text></svg><figcaption>维修工单状态机</figcaption></figure></p>
+<h2 id="section-10">5.1 跨系统兼容矩阵</h2>
+<table>
+<thead>
+<tr>
+  <th>MES</th>
+  <th>EAM</th>
+  <th>条件</th>
+  <th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>FAULT</td>
+  <td>NONE</td>
+  <td>无有效工单</td>
+  <td>待维修业务信号</td>
+</tr>
+<tr>
+  <td>FAULT</td>
+  <td>REPAIRING</td>
+  <td>有效工单</td>
+  <td>兼容</td>
+</tr>
+<tr>
+  <td>RUNNING</td>
+  <td>REPAIRING</td>
+  <td>非停机维修</td>
+  <td>兼容</td>
+</tr>
+<tr>
+  <td>RUNNING</td>
+  <td>REPAIRING</td>
+  <td>停机维修、新鲜且时间对齐</td>
+  <td>R04 冲突</td>
+</tr>
+<tr>
+  <td>MAINTENANCE</td>
+  <td>REPAIRING</td>
+  <td>要求停机</td>
+  <td>兼容</td>
+</tr>
+<tr>
+  <td>UNKNOWN</td>
+  <td>任意</td>
+  <td>缺失关键事实</td>
+  <td>UNKNOWN</td>
+</tr>
+<tr>
+  <td>任意</td>
+  <td>任意</td>
+  <td>数据过期</td>
+  <td>先核实时效</td>
+</tr>
+</tbody>
+</table>
+<p>未命中示例规则不代表所有状态均安全。系统不承担工业安全联锁或设备控制。</p>
+<div class="experiment" data-widget="consistency02"></div>
+
+<h1 id="section-11">第六章｜统一业务本体模型</h1>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 246" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-09-mapping.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="340" height="78" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="175" y="24" font-size="12.5" font-weight="600" text-anchor="middle" fill="#64748b">MES.machines + EAM.assets</text><text x="175" y="40" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">各自拥有字段与状态</text><rect x="15.0" y="51" width="156.0" height="23" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="93.0" y="66" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">machine_code</text><rect x="175.0" y="51" width="156.0" height="23" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="253.0" y="66" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">asset_code</text><path d="M175 83 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-09-mapping.svg)"/><rect x="5" y="99" width="340" height="48" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="175" y="118" font-size="12.5" font-weight="600" text-anchor="middle" fill="#d97706">Identity &amp; Authority</text><text x="175" y="134" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">经确认的身份和属性权威来源</text><path d="M175 147 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-09-mapping.svg)"/><rect x="5" y="163" width="340" height="78" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="182" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0d9488">Equipment · EQ-002</text><text x="175" y="198" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">统一访问设备业务对象</text><rect x="15.0" y="209" width="102.66666666666667" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="66.33333333333334" y="224" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">FAULT</text><rect x="121.66666666666667" y="209" width="102.66666666666667" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="173.0" y="224" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">REPAIRING</text><rect x="228.33333333333334" y="209" width="102.66666666666667" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="279.6666666666667" y="224" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">MES / EAM</text></svg><figcaption>物理 Schema 到统一本体</figcaption></figure></p>
+<p>本体是统一共享领域模型与服务契约，不是复制源库。九类顶层 Object Type：</p>
+<table>
+<thead>
+<tr>
+  <th>对象</th>
+  <th>示例</th>
+  <th>属性及来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Customer</td>
+  <td>C-001</td>
+  <td>名称、状态、行业 ERP</td>
+</tr>
+<tr>
+  <td>Order</td>
+  <td>O-102</td>
+  <td>交期、数量、订单状态 ERP；进度派生</td>
+</tr>
+<tr>
+  <td>Task</td>
+  <td>T-002</td>
+  <td>计划、合格量、进度 MES/派生</td>
+</tr>
+<tr>
+  <td>Equipment</td>
+  <td>EQ-002</td>
+  <td>运行状态 MES、维修状态 EAM</td>
+</tr>
+<tr>
+  <td>Workshop</td>
+  <td>WS-001</td>
+  <td>名称、区域 MES</td>
+</tr>
+<tr>
+  <td>Material</td>
+  <td>MAT-001</td>
+  <td>名称、单位、库存 WMS</td>
+</tr>
+<tr>
+  <td>Supplier</td>
+  <td>SUP-001</td>
+  <td>供应商状态 ERP</td>
+</tr>
+<tr>
+  <td>WorkOrder</td>
+  <td>WO-001</td>
+  <td>工单状态、故障周期 EAM</td>
+</tr>
+<tr>
+  <td>Incident</td>
+  <td>INC-001</td>
+  <td>风险、优先级、处理状态 Studio</td>
+</tr>
+</tbody>
+</table>
+<p>订单明细、分配、库存、需求和预留作为底层关联记录，不额外暴露为顶层对象。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 455" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-10-ontology.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><path d="M180 49 V83" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-10-ontology.svg)"/><path d="M180 127 V177" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-10-ontology.svg)"/><path d="M120 199 H102" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-10-ontology.svg)"/><path d="M258 199 H240" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-10-ontology.svg)"/><path d="M56 127 V177" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-10-ontology.svg)"/><path d="M180 221 V279" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-10-ontology.svg)"/><path d="M304 221 V279" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-10-ontology.svg)"/><path d="M258 184 H248 V301 H240" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-10-ontology.svg)"/><rect x="120.0" y="5" width="120" height="44" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="180.0" y="22" font-size="11.5" font-weight="600" text-anchor="middle" fill="#64748b">Customer</text><text x="180.0" y="38" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">客户</text><rect x="120.0" y="83" width="120" height="44" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="180.0" y="100" font-size="11.5" font-weight="600" text-anchor="middle" fill="#0d9488">Order</text><text x="180.0" y="116" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">销售订单</text><rect x="10.0" y="83" width="92" height="44" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="56.0" y="100" font-size="11.5" font-weight="600" text-anchor="middle" fill="#64748b">Supplier</text><text x="56.0" y="116" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">供应商</text><rect x="120.0" y="177" width="120" height="44" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="180.0" y="194" font-size="11.5" font-weight="600" text-anchor="middle" fill="#0d9488">Task</text><text x="180.0" y="210" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">生产任务</text><rect x="10.0" y="177" width="92" height="44" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="56.0" y="194" font-size="11.5" font-weight="600" text-anchor="middle" fill="#0d9488">Material</text><text x="56.0" y="210" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">物料</text><rect x="258.0" y="177" width="92" height="44" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="304.0" y="194" font-size="11.5" font-weight="600" text-anchor="middle" fill="#0d9488">Equipment</text><text x="304.0" y="210" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">设备</text><rect x="120.0" y="279" width="120" height="44" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="180.0" y="296" font-size="11.5" font-weight="600" text-anchor="middle" fill="#64748b">Workshop</text><text x="180.0" y="312" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">车间</text><rect x="258.0" y="279" width="92" height="44" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="304.0" y="296" font-size="11.5" font-weight="600" text-anchor="middle" fill="#d97706">WorkOrder</text><text x="304.0" y="312" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">维修工单</text><rect x="105.0" y="376" width="150" height="44" rx="6" fill="#dc2626" fill-opacity="0.08" stroke="#dc2626" stroke-width=".85"/><text x="180.0" y="393" font-size="11.5" font-weight="600" text-anchor="middle" fill="#dc2626">Incident</text><text x="180.0" y="409" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">运营异常</text><text x="217" y="69" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">PLACES</text><text x="222" y="155" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">HAS_TASK</text><text x="110" y="167" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">REQUIRES</text><text x="250" y="167" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">ASSIGNED_TO</text><text x="81" y="155" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">SUPPLIES</text><text x="216" y="253" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">RUNS_IN</text><text x="320" y="253" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">维修</text><text x="283" y="270" font-size="9" font-weight="400" text-anchor="middle" fill="#64748b">LOCATED_IN</text><path d="M105 398 H26 V221" fill="none" stroke="#dc2626" stroke-width=".9" stroke-dasharray="4 3"/><path d="M255 398 H348 V221" fill="none" stroke="#dc2626" stroke-width=".9" stroke-dasharray="4 3"/><path d="M180 376 V350 H12 V105 H120" fill="none" stroke="#dc2626" stroke-width=".9" stroke-dasharray="4 3"/><text x="180" y="443" font-size="10.5" font-weight="400" text-anchor="middle" fill="#64748b">AFFECTS · 异常关联多个业务对象</text></svg><figcaption>统一业务关系网络</figcaption></figure></p>
+<table>
+<thead>
+<tr>
+  <th>Link Type</th>
+  <th>方向</th>
+  <th>来源与属性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>PLACES</td>
+  <td>Customer→Order 1:N</td>
+  <td>ERP 下单日期</td>
+</tr>
+<tr>
+  <td>HAS_TASK</td>
+  <td>Order→Task 1:N</td>
+  <td>ERP+MES 订单明细</td>
+</tr>
+<tr>
+  <td>ASSIGNED_TO</td>
+  <td>Equipment→Task M:N</td>
+  <td>MES 分配 ID、有效期</td>
+</tr>
+<tr>
+  <td>REQUIRES</td>
+  <td>Task→Material M:N</td>
+  <td>MES+WMS 需求/领用</td>
+</tr>
+<tr>
+  <td>RUNS_IN</td>
+  <td>Task→Workshop N:1</td>
+  <td>MES</td>
+</tr>
+<tr>
+  <td>LOCATED_IN</td>
+  <td>Equipment→Workshop N:1</td>
+  <td>MES</td>
+</tr>
+<tr>
+  <td>SUPPLIES</td>
+  <td>Supplier→Material M:N</td>
+  <td>ERP+WMS 供货周期</td>
+</tr>
+<tr>
+  <td>HAS_WORK_ORDER</td>
+  <td>Equipment→WorkOrder 1:N</td>
+  <td>EAM 故障周期</td>
+</tr>
+<tr>
+  <td>AFFECTS</td>
+  <td>Incident→Object M:N</td>
+  <td>Studio 影响证据及规则版本</td>
+</tr>
+</tbody>
+</table>
+<p>Task→Order 使用 HAS_TASK 反向遍历，不维护第二份独立关系。机器可读定义见 <a href="schemas/ontology-schema.json">ontology-schema.json</a> 及 <a href="schemas/relation-types.json">relation-types.json</a>。Schema 由代码版本控制维护；首版仅浏览，不提供在线任意结构编辑。字段级类型与基数须由服务和数据库约束共同校验。</p>
+<h1 id="section-12">第七章｜跨系统身份与语义映射</h1>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 250" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-11-semantic.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="340" height="48" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="24" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0d9488">Identity Mapping · 身份</text><text x="175" y="40" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">MC-002 / ASSET-B-02 → EQ-002</text><path d="M175 53 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-11-semantic.svg)"/><rect x="5" y="69" width="340" height="48" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="88" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0d9488">Field Mapping · 字段</text><text x="175" y="104" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">machine_name → name</text><path d="M175 117 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-11-semantic.svg)"/><rect x="5" y="133" width="340" height="48" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="175" y="152" font-size="12.5" font-weight="600" text-anchor="middle" fill="#d97706">Value Mapping · 枚举</text><text x="175" y="168" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">run_state = 2 → FAULT</text><path d="M175 181 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-11-semantic.svg)"/><rect x="5" y="197" width="340" height="48" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="175" y="216" font-size="12.5" font-weight="600" text-anchor="middle" fill="#3b82f6">Relation Mapping · 关系</text><text x="175" y="232" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">machine_id + task_id → ASSIGNED_TO</text></svg><figcaption>四类映射</figcaption></figure></p>
+<p>Identity: MC-002 / ASSET-B-02 → EQ-002；Field: machine_name → name；Value: run_state=2 → FAULT；Relation: machine_id + task_id → ASSIGNED_TO。identity_mappings 保存 source_system/entity_type/record_id、object_id、mapping_status PENDING/VERIFIED/REJECTED/REVOKED、match_method、evidence_json、reviewed_by/at、mapping_version。单一源记录同时最多一条 VERIFIED，历史保留。已审核映射优先；可信唯一序列号一致可以按确认规则匹配；名称型号相似仅候选；冲突禁止合并；无法确认保留未映射记录。</p>
+<div class="experiment" data-widget="identity02"></div>
+
+<p>属性级权威：设备名称、型号、运行状态、温度 MES；维修状态和工单 EAM；序列号受控核验；受影响订单和风险信号由确定性服务计算。不同系统版本不可直接大小比较，不允许新 EAM 状态覆盖 MES 运行状态。</p>
+<h1 id="section-13">第八章｜本体存储与图投影</h1>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 344" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-12-storage.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="340" height="48" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="175" y="24" font-size="12.5" font-weight="600" text-anchor="middle" fill="#64748b">ERP / MES / WMS / EAM</text><text x="175" y="40" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">权威数据及事件</text><path d="M175 53 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-12-storage.svg)"/><rect x="5" y="69" width="340" height="48" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="175" y="88" font-size="12.5" font-weight="600" text-anchor="middle" fill="#d97706">Projection Builder</text><text x="175" y="104" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">映射、版本判断、增量更新</text><path d="M175 117 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-12-storage.svg)"/><rect x="5" y="133" width="340" height="78" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="152" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0d9488">studio.db · 本体投影</text><text x="175" y="168" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">objects / object_facts / object_links</text><rect x="15.0" y="179" width="102.66666666666667" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="66.33333333333334" y="194" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">身份映射</text><rect x="121.66666666666667" y="179" width="102.66666666666667" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="173.0" y="194" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">Schema</text><rect x="228.33333333333334" y="179" width="102.66666666666667" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="279.6666666666667" y="194" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">同步状态</text><path d="M175 211 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-12-storage.svg)"/><rect x="5" y="227" width="340" height="48" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="246" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0d9488">SQL Query / Graph Projection</text><text x="175" y="262" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">SQL 关联 + NetworkX 多跳遍历</text><path d="M175 275 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-12-storage.svg)"/><rect x="5" y="291" width="340" height="48" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="175" y="310" font-size="12.5" font-weight="600" text-anchor="middle" fill="#3b82f6">Ontology Query Service</text><text x="175" y="326" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">统一查询接口</text></svg><figcaption>本体存储</figcaption></figure></p>
+<p>SQLite 对象投影 + SQL / NetworkX 内存图。NetworkX 不是图数据库。objects、object_facts、object_links、identity_mappings、schema_versions、source_sync_state 为核心表。每对象属性唯一；边包含源关系记录、有效期、方向，允许同一对象对多条不同分配记录。详见 <a href="database/studio-schema.sql">studio-schema.sql</a> 与 <a href="database/database-indexes.sql">database-indexes.sql</a>。</p>
+<h2 id="section-14">8.1 事实血缘（CR-01）</h2>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 301" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-13-fact.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="340" height="78" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="175" y="24" font-size="12.5" font-weight="600" text-anchor="middle" fill="#64748b">SOURCE · 原始映射事实</text><text x="175" y="40" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">run_state = 2 → FAULT</text><rect x="15.0" y="51" width="102.66666666666667" height="23" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="66.33333333333334" y="66" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">权威来源</text><rect x="121.66666666666667" y="51" width="102.66666666666667" height="23" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="173.0" y="66" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">源版本</text><rect x="228.33333333333334" y="51" width="102.66666666666667" height="23" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="279.6666666666667" y="66" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">映射版本</text><path d="M175 83 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-13-fact.svg)"/><rect x="5" y="99" width="340" height="78" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="118" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0d9488">DERIVED · 确定性派生</text><text x="175" y="134" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">90 / 200 → 45%</text><rect x="15.0" y="145" width="102.66666666666667" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="66.33333333333334" y="160" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">输入事实</text><rect x="121.66666666666667" y="145" width="102.66666666666667" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="173.0" y="160" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">计算函数</text><rect x="228.33333333333334" y="145" width="102.66666666666667" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="279.6666666666667" y="160" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">计算版本</text><path d="M175 177 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-13-fact.svg)"/><rect x="5" y="193" width="340" height="78" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="175" y="212" font-size="12.5" font-weight="600" text-anchor="middle" fill="#3b82f6">INFERRED · 分析推断</text><text x="175" y="228" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">设备故障可能影响订单交付</text><rect x="15.0" y="239" width="102.66666666666667" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="66.33333333333334" y="254" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">证据引用</text><rect x="121.66666666666667" y="239" width="102.66666666666667" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="173.0" y="254" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">分析方法</text><rect x="228.33333333333334" y="239" width="102.66666666666667" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="279.6666666666667" y="254" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">报告结论</text><text x="175" y="294" font-size="10" font-weight="400" text-anchor="middle" fill="#64748b">推断只保存于 Claim，不覆盖业务事实</text></svg><figcaption>事实分类</figcaption></figure></p>
+<p>SOURCE 保存源实体类型、记录 ID、版本及映射版本；DERIVED 保存输入引用、算法版本及 computed_at；INFERRED 只进入报告 Claim，不进入当前权威属性。source/derived 采用不同必填约束，无法核实的缺失属性通过服务返回 UNKNOWN（不伪造源版本）。示例 O-102 进度来自 ERP-ITEM-102、T-002、T-007 的相应版本。历史证据快照独立保留。</p>
+<h2 id="section-15">8.2 查询</h2>
+<pre><code class="language-sql">SELECT DISTINCT o.object_id
+FROM object_links a
+JOIN object_links ot ON a.target_object_id=ot.target_object_id
+JOIN objects o ON o.object_id=ot.source_object_id
+WHERE a.source_object_id=:equipment_id
+ AND a.link_type='ASSIGNED_TO' AND ot.link_type='HAS_TASK'
+ AND a.valid_from&lt;=:as_of AND (a.valid_to IS NULL OR a.valid_to&gt;:as_of)
+ AND ot.valid_from&lt;=:as_of AND (ot.valid_to IS NULL OR ot.valid_to&gt;:as_of)
+ AND o.object_type='Order' AND o.lifecycle='ACTIVE';
+</code></pre>
+<p>这只返回候选关联订单，后续还要检查任务、订单业务状态及映射质量。通用关系浏览可双向 BFS；业务影响只允许明确路径，图上可达不等于因果关系。</p>
+<div class="experiment" data-widget="graph02"></div>
+
+<h2 id="section-16">8.3 事件同步与重建（CR-03/06/07）</h2>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 339" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-14-event.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="340" height="48" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="175" y="24" font-size="12.5" font-weight="600" text-anchor="middle" fill="#64748b">源系统事务</text><text x="175" y="40" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">业务记录更新 + Outbox</text><path d="M175 53 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-14-event.svg)"/><rect x="5" y="69" width="340" height="48" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="175" y="88" font-size="12.5" font-weight="600" text-anchor="middle" fill="#3b82f6">传递 Worker</text><text x="175" y="104" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">允许重复投递，失败重试</text><path d="M175 117 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-14-event.svg)"/><rect x="5" y="133" width="340" height="48" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="152" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0d9488">Studio 本地事务</text><text x="175" y="168" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">Inbox 去重 + 投影 + Job 入队</text><path d="M175 181 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-14-event.svg)"/><rect x="5" y="197" width="340" height="48" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="175" y="216" font-size="12.5" font-weight="600" text-anchor="middle" fill="#d97706">Processing Worker</text><text x="175" y="232" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">规则检测与异常更新</text><path d="M175 245 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-14-event.svg)"/><rect x="5" y="261" width="340" height="48" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="280" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0d9488">执行结果</text><text x="175" y="296" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">成功 / 重试 / 死信</text><text x="175" y="332" font-size="10" font-weight="400" text-anchor="middle" fill="#64748b">至少一次投递 · 幂等消费</text></svg><figcaption>事件同步</figcaption></figure></p>
+<p>每源库业务更新+outbox 本地事务；传递允许重复；studio 本地事务内 inbox 去重、投影更新、processing_jobs 入队；规则 Worker 幂等执行。business_commands、dead_letter_jobs 持久化。事件携带 event_id、entity_type/id/version、occurred_at、payload；同一源记录旧版本不能覆盖新版本；适配器可重读最新记录。失败重试、死信和恢复必须显式实现。事件重复与新扫描重复命中分别处理；同一 scan/rule/subject 唯一，避免任务重放虚增次数。</p>
+<p>质量 VERIFIED/STALE/UNKNOWN/INVALID 与源可用 ONLINE/OFFLINE/UNKNOWN 分离。过期按业务时钟重新判断。历史事实可展示但不可代替 Action 实时复核。</p>
+<div class="experiment" data-widget="freshness02"></div>
+
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 339" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-15-rebuild.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="340" height="48" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="175" y="24" font-size="12.5" font-weight="600" text-anchor="middle" fill="#d97706">进入维护态</text><text x="175" y="40" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">排空任务，暂停关键写入与消费</text><path d="M175 53 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-15-rebuild.svg)"/><rect x="5" y="69" width="340" height="48" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="175" y="88" font-size="12.5" font-weight="600" text-anchor="middle" fill="#64748b">读取四源快照</text><text x="175" y="104" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">记录事件水位线</text><path d="M175 117 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-15-rebuild.svg)"/><rect x="5" y="133" width="340" height="48" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="152" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0d9488">构建并验证新投影</text><text x="175" y="168" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">检查身份、对象、关系及约束</text><path d="M175 181 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-15-rebuild.svg)"/><rect x="5" y="197" width="340" height="48" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="216" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0d9488">Studio 原子发布</text><text x="175" y="232" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">保留稳定 ID 与运营记录</text><path d="M175 245 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-15-rebuild.svg)"/><rect x="5" y="261" width="340" height="48" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="175" y="280" font-size="12.5" font-weight="600" text-anchor="middle" fill="#3b82f6">恢复消费与扫描</text><text x="175" y="296" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">处理后续事件</text><text x="175" y="332" font-size="10" font-weight="400" text-anchor="middle" fill="#64748b">失败时保留原投影</text></svg><figcaption>维护式重建</figcaption></figure></p>
+<p>重建：进入维护态→停止新写入、等待在途任务/对账、暂停投影消费→快照及水位线→构建并校验→Studio 本地事务原子更新投影→恢复消费和扫描。失败保留旧投影；稳定对象 ID、身份映射、审批、证据、审计不可被清空；失效对象 INACTIVE。首版不做在线无锁全量重建。</p>
+<h1 id="section-17">第九章｜规则与异常事件模型</h1>
+<table>
+<thead>
+<tr>
+  <th>表</th>
+  <th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>rules / rule_versions</td>
+  <td>预置 Python 函数、参数、逻辑版本、发布记录</td>
+</tr>
+<tr>
+  <td>scan_runs / rule_hits</td>
+  <td>扫描与三值判定（暂保留原表名）</td>
+</tr>
+<tr>
+  <td>incidents / incident_objects / incident_history</td>
+  <td>异常周期、影响对象、转换历史</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+  <th>规则</th>
+  <th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>R01</td>
+  <td>未完成未取消订单，剩余交期≤2 天、进度&lt;50%；逾期天数可为负</td>
+</tr>
+<tr>
+  <td>R02</td>
+  <td>FAULT 设备仍有有效未完成任务，关联未完成订单</td>
+</tr>
+<tr>
+  <td>R03</td>
+  <td>按库存池虚拟分配后未满足需求存在缺口</td>
+</tr>
+<tr>
+  <td>R04</td>
+  <td>新鲜且已对齐的数据违反兼容矩阵</td>
+</tr>
+<tr>
+  <td>R05</td>
+  <td>无效或错误类型外部引用（区分同步暂缺）</td>
+</tr>
+<tr>
+  <td>R06</td>
+  <td>必填缺失、未知枚举、非法数量等</td>
+</tr>
+<tr>
+  <td>R07</td>
+  <td>事实超过配置的允许时效</td>
+</tr>
+</tbody>
+</table>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 225" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-16-rule.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="340" height="42" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="175.0" y="22" font-size="11.5" font-weight="600" text-anchor="middle" fill="#64748b">规则检测</text><text x="175.0" y="38" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">读取业务事实</text><path d="M175 47 V56 H58 V70" fill="none" stroke="#64748b" stroke-width=".9"/><rect x="5" y="70" width="106" height="82" rx="6" fill="#dc2626" fill-opacity="0.08" stroke="#dc2626" stroke-width=".85"/><text x="58" y="91" font-size="12" font-weight="600" text-anchor="middle" fill="#dc2626">MATCH</text><text x="58" y="111" font-size="10.5" font-weight="400" text-anchor="middle" fill="currentColor">确定命中</text><text x="58" y="135" font-size="10" font-weight="400" text-anchor="middle" fill="#dc2626">创建或更新异常</text><path d="M175 47 V56 H175 V70" fill="none" stroke="#64748b" stroke-width=".9"/><rect x="122" y="70" width="106" height="82" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="91" font-size="12" font-weight="600" text-anchor="middle" fill="#0d9488">CLEAR</text><text x="175" y="111" font-size="10.5" font-weight="400" text-anchor="middle" fill="currentColor">确定不命中</text><text x="175" y="135" font-size="10" font-weight="400" text-anchor="middle" fill="#0d9488">允许进入核验</text><path d="M175 47 V56 H292 V70" fill="none" stroke="#64748b" stroke-width=".9"/><rect x="239" y="70" width="106" height="82" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="292" y="91" font-size="12" font-weight="600" text-anchor="middle" fill="#d97706">UNKNOWN</text><text x="292" y="111" font-size="10.5" font-weight="400" text-anchor="middle" fill="currentColor">无法判断</text><text x="292" y="135" font-size="10" font-weight="400" text-anchor="middle" fill="#d97706">保留已有异常</text><rect x="5" y="169" width="340" height="46" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="175.0" y="186" font-size="11.5" font-weight="600" text-anchor="middle" fill="#d97706">未知不等于正常</text><text x="175.0" y="202" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">缺失、过期及失败不能解除异常</text></svg><figcaption>三值判定</figcaption></figure></p>
+<p>MATCH 创建或更新异常，CLEAR 允许进入核验，UNKNOWN 保留已有异常。严重度是业务等级不是概率。规则版本变动不自动产生新异常。CR-04 分离 business_episode_id（源故障周期）与 incident_episode_id（连续规则命中周期），另保存 resolution_policy/reason。R02 是设备故障对订单的影响事件；任务全部有效转移且验证无影响时，可以关闭影响事件，不表示设备恢复。设备故障本身作为 MES 事实及维修跟踪；若单独建故障异常需独立规则及验收范围，不偷偷增加 R08。工单唯一性仍绑定源故障周期。原 01 中“故障未恢复不能关闭”的条款适用于设备故障本身，不等于订单影响事件不得关闭。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 246" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-17-episode.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><text x="5" y="17" font-size="11" font-weight="600" text-anchor="start" fill="#dc2626">设备故障周期</text><rect x="5" y="27" width="340" height="32" rx="6" fill="#dc2626" fill-opacity="0.08" stroke="#dc2626" stroke-width=".85"/><text x="175" y="47" font-size="11" font-weight="400" text-anchor="middle" fill="#dc2626">FAULT-002-001 · 持续故障</text><text x="5" y="89" font-size="11" font-weight="600" text-anchor="start" fill="#d97706">订单影响异常周期</text><rect x="5" y="99" width="150" height="32" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="80.0" y="119" font-size="10" font-weight="400" text-anchor="middle" fill="#d97706">INC-001 · 任务受影响</text><rect x="160" y="99" width="100" height="32" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="210.0" y="119" font-size="10" font-weight="400" text-anchor="middle" fill="#0d9488">任务已转移</text><rect x="265" y="99" width="80" height="32" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="305.0" y="119" font-size="10" font-weight="400" text-anchor="middle" fill="#d97706">新影响</text><rect x="5" y="154" width="340" height="65" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="175.0" y="171" font-size="11.5" font-weight="600" text-anchor="middle" fill="#64748b">分别核验</text><text x="175.0" y="187" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">设备是否恢复？订单是否仍受影响？</text><text x="175" y="240" font-size="10" font-weight="400" text-anchor="middle" fill="#64748b">工单唯一性绑定源故障周期</text></svg><figcaption>异常周期</figcaption></figure></p>
+<table>
+<thead>
+<tr>
+  <th>当前</th>
+  <th>条件</th>
+  <th>目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>OPEN</td>
+  <td>启动调查</td>
+  <td>INVESTIGATING</td>
+</tr>
+<tr>
+  <td>INVESTIGATING</td>
+  <td>有效动作申请</td>
+  <td>PENDING_APPROVAL</td>
+</tr>
+<tr>
+  <td>PENDING_APPROVAL</td>
+  <td>批准</td>
+  <td>HANDLING</td>
+</tr>
+<tr>
+  <td>PENDING_APPROVAL</td>
+  <td>拒绝或失效</td>
+  <td>OPEN</td>
+</tr>
+<tr>
+  <td>INVESTIGATING</td>
+  <td>无须审批人工处理</td>
+  <td>HANDLING</td>
+</tr>
+<tr>
+  <td>HANDLING</td>
+  <td>提交处理结果</td>
+  <td>VERIFYING</td>
+</tr>
+<tr>
+  <td>VERIFYING</td>
+  <td>对应解除策略通过</td>
+  <td>RESOLVED</td>
+</tr>
+<tr>
+  <td>VERIFYING</td>
+  <td>异常仍存在</td>
+  <td>HANDLING</td>
+</tr>
+<tr>
+  <td>VERIFYING</td>
+  <td>数据不可用</td>
+  <td>VERIFYING</td>
+</tr>
+<tr>
+  <td>INVESTIGATING</td>
+  <td>失败或取消</td>
+  <td>OPEN</td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-18">第十章｜Action、审批与业务治理</h1>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 370" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-18-lifecycle.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="340" height="78" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="175" y="24" font-size="12.5" font-weight="600" text-anchor="middle" fill="#d97706">Incident · 异常</text><text x="175" y="40" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">独立生命周期</text><rect x="15.0" y="51" width="102.66666666666667" height="23" rx="4" fill="#d97706" fill-opacity="0.12"/><text x="66.33333333333334" y="66" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">OPEN</text><rect x="121.66666666666667" y="51" width="102.66666666666667" height="23" rx="4" fill="#d97706" fill-opacity="0.12"/><text x="173.0" y="66" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">HANDLING</text><rect x="228.33333333333334" y="51" width="102.66666666666667" height="23" rx="4" fill="#d97706" fill-opacity="0.12"/><text x="279.6666666666667" y="66" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">RESOLVED</text><path d="M175 83 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-18-lifecycle.svg)"/><rect x="5" y="99" width="340" height="78" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="175" y="118" font-size="12.5" font-weight="600" text-anchor="middle" fill="#3b82f6">Investigation · 调查</text><text x="175" y="134" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">独立任务状态</text><rect x="15.0" y="145" width="102.66666666666667" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="66.33333333333334" y="160" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">RUNNING</text><rect x="121.66666666666667" y="145" width="102.66666666666667" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="173.0" y="160" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">WAITING</text><rect x="228.33333333333334" y="145" width="102.66666666666667" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="279.6666666666667" y="160" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">FINISHED</text><path d="M175 177 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-18-lifecycle.svg)"/><rect x="5" y="193" width="340" height="78" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="175" y="212" font-size="12.5" font-weight="600" text-anchor="middle" fill="#d97706">Approval · 审批</text><text x="175" y="228" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">独立授权状态</text><rect x="15.0" y="239" width="102.66666666666667" height="23" rx="4" fill="#d97706" fill-opacity="0.12"/><text x="66.33333333333334" y="254" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">PENDING</text><rect x="121.66666666666667" y="239" width="102.66666666666667" height="23" rx="4" fill="#d97706" fill-opacity="0.12"/><text x="173.0" y="254" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">APPROVED</text><rect x="228.33333333333334" y="239" width="102.66666666666667" height="23" rx="4" fill="#d97706" fill-opacity="0.12"/><text x="279.6666666666667" y="254" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">REJECTED</text><path d="M175 271 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-18-lifecycle.svg)"/><rect x="5" y="287" width="340" height="78" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="306" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0d9488">Action · 动作</text><text x="175" y="322" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">独立执行状态</text><rect x="15.0" y="333" width="102.66666666666667" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="66.33333333333334" y="348" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">READY</text><rect x="121.66666666666667" y="333" width="102.66666666666667" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="173.0" y="348" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">EXECUTING</text><rect x="228.33333333333334" y="333" width="102.66666666666667" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="279.6666666666667" y="348" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">SUCCEEDED</text></svg><figcaption>独立生命周期</figcaption></figure></p>
+<p>Incident、Investigation、Approval、Action 分开存储。例：HANDLING / FINISHED / APPROVED / SUCCEEDED 并不说明设备已修复。users、roles、user_roles、action_requests、approvals、action_executions、audit_logs。管理员不自动拥有审批权限，申请与审批人必须不同，审批绑定不可变参数哈希、版本和有效期。审批后参数变更必须新申请。逻辑幂等键服务端生成且每申请唯一，多次技术重试复用。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 280" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-19-command.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="340" height="48" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="175" y="24" font-size="12.5" font-weight="600" text-anchor="middle" fill="#3b82f6">业务 API / 场景模拟 / Action</text><text x="175" y="40" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">所有关键源系统写入</text><path d="M175 53 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-19-command.svg)"/><rect x="5" y="69" width="340" height="48" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="175" y="88" font-size="12.5" font-weight="600" text-anchor="middle" fill="#d97706">Persistent Command Queue</text><text x="175" y="104" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">持久化命令、参数、身份、状态</text><path d="M175 117 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-19-command.svg)"/><rect x="5" y="133" width="340" height="48" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="152" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0d9488">Single Command Worker</text><text x="175" y="168" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">串行复核、权限、幂等、本地事务</text><path d="M175 181 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-19-command.svg)"/><rect x="5" y="197" width="340" height="78" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="175" y="216" font-size="12.5" font-weight="600" text-anchor="middle" fill="#64748b">独立源库</text><text x="175" y="232" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">禁止其他进程旁路写入</text><rect x="15.0" y="243" width="76.0" height="23" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="53.0" y="258" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">ERP</text><rect x="95.0" y="243" width="76.0" height="23" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="133.0" y="258" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">MES</text><rect x="175.0" y="243" width="76.0" height="23" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="213.0" y="258" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">WMS</text><rect x="255.0" y="243" width="76.0" height="23" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="293.0" y="258" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">EAM</text></svg><figcaption>单写入 Worker</figcaption></figure></p>
+<p>CR-02：所有源业务关键写入及模拟注入经持久化 business_commands 队列，由单实例 Command Worker 串行执行。部署必须防止第二实例或直接写库；仅进程内锁不够。复核时读取 MES 权威状态、版本、故障周期和 EAM 资产/工单及映射版本，审批有效性在执行前再次校验。源库独立事务，不宣称分布式原子性；真实企业接口需条件写入和补偿策略。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 410" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-20-action.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="106" height="31" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="58" y="24" font-size="11" font-weight="600" text-anchor="middle" fill="#0d9488">Studio</text><path d="M58 36 V386" fill="none" stroke="#0d9488" stroke-width=".9" stroke-dasharray="4 3"/><rect x="122" y="5" width="106" height="31" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="175" y="24" font-size="11" font-weight="600" text-anchor="middle" fill="#3b82f6">Action Worker</text><path d="M175 36 V386" fill="none" stroke="#3b82f6" stroke-width=".9" stroke-dasharray="4 3"/><rect x="239" y="5" width="106" height="31" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="292" y="24" font-size="11" font-weight="600" text-anchor="middle" fill="#64748b">EAM</text><path d="M292 36 V386" fill="none" stroke="#64748b" stroke-width=".9" stroke-dasharray="4 3"/><path d="M58 65 H175" fill="none" stroke="#0d9488" stroke-width=".9" marker-end="url(#arr-02d-20-action.svg)"/><text x="116.5" y="56" font-size="10" font-weight="400" text-anchor="middle" fill="#0d9488">持久化任务</text><path d="M175 115 H292" fill="none" stroke="#3b82f6" stroke-width=".9" marker-end="url(#arr-02d-20-action.svg)"/><text x="233.5" y="106" font-size="10" font-weight="400" text-anchor="middle" fill="#3b82f6">请求 + 幂等键</text><path d="M292 192 H175" fill="none" stroke="#dc2626" stroke-width=".9" stroke-dasharray="4 3" marker-end="url(#arr-02d-20-action.svg)"/><text x="233.5" y="183" font-size="10" font-weight="400" text-anchor="middle" fill="#dc2626">响应中断</text><path d="M175 232 H58" fill="none" stroke="#d97706" stroke-width=".9" marker-end="url(#arr-02d-20-action.svg)"/><text x="116.5" y="223" font-size="10" font-weight="400" text-anchor="middle" fill="#d97706">标记结果未知</text><path d="M175 282 H292" fill="none" stroke="#3b82f6" stroke-width=".9" marker-end="url(#arr-02d-20-action.svg)"/><text x="233.5" y="273" font-size="10" font-weight="400" text-anchor="middle" fill="#3b82f6">按原键查询</text><path d="M292 329 H175" fill="none" stroke="#0d9488" stroke-width=".9" marker-end="url(#arr-02d-20-action.svg)"/><text x="233.5" y="320" font-size="10" font-weight="400" text-anchor="middle" fill="#0d9488">返回 WO-001</text><path d="M175 369 H58" fill="none" stroke="#0d9488" stroke-width=".9" marker-end="url(#arr-02d-20-action.svg)"/><text x="116.5" y="360" font-size="10" font-weight="400" text-anchor="middle" fill="#0d9488">对账并成功</text><rect x="234" y="131" width="112" height="43" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="290.0" y="148" font-size="11.5" font-weight="600" text-anchor="middle" fill="#0d9488">EAM 本地事务</text><text x="290.0" y="164" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">工单 + 回执</text><text x="175" y="402" font-size="10" font-weight="400" text-anchor="middle" fill="#64748b">不因超时重复创建工单</text></svg><figcaption>Action 对账</figcaption></figure></p>
+<p>EAM 原子写入工单、回执、Outbox。超时后 UNKNOWN，原幂等键查回执，确认后更新 Studio；禁止直接重置 READY。确定未执行才允许按原请求及有效授权重试；如果授权已过期且无结果，需人工处理。已成功的历史事实不因审批过期而撤销。查询历史回执也需权限。数据库部分唯一索引限制同一资产/故障周期同时存在一张有效工单；同键不同哈希必须拒绝，返修/重新创建需明确业务规则及重新审批。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 315" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-21-action-state.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="15" y="5" width="218" height="36" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="124" y="27" font-size="11.2" font-weight="600" text-anchor="middle" fill="#64748b">DRAFT · 草案</text><path d="M124 41 v20" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-21-action-state.svg)"/><rect x="15" y="61" width="218" height="36" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="124" y="83" font-size="11.2" font-weight="600" text-anchor="middle" fill="#d97706">PENDING_APPROVAL · 待审批</text><path d="M124 97 v20" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-21-action-state.svg)"/><rect x="15" y="117" width="218" height="36" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="124" y="139" font-size="11.2" font-weight="600" text-anchor="middle" fill="#0d9488">READY · 待执行</text><path d="M124 153 v20" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-21-action-state.svg)"/><rect x="15" y="173" width="218" height="36" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="124" y="195" font-size="11.2" font-weight="600" text-anchor="middle" fill="#3b82f6">EXECUTING · 执行中</text><path d="M124 209 v20" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-21-action-state.svg)"/><rect x="15" y="229" width="218" height="36" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="124" y="251" font-size="11.2" font-weight="600" text-anchor="middle" fill="#0d9488">SUCCEEDED · 已核验</text><rect x="250" y="61" width="95" height="42" rx="6" fill="#dc2626" fill-opacity="0.08" stroke="#dc2626" stroke-width=".85"/><text x="297.5" y="78" font-size="11.5" font-weight="600" text-anchor="middle" fill="#dc2626">REJECTED</text><text x="297.5" y="94" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">审批拒绝</text><path d="M233 79 H242 V82 H250" fill="none" stroke="#dc2626" stroke-width=".9" stroke-dasharray="4 3" marker-end="url(#arr-02d-21-action-state.svg)"/><rect x="250" y="117" width="95" height="42" rx="6" fill="#dc2626" fill-opacity="0.08" stroke="#dc2626" stroke-width=".85"/><text x="297.5" y="134" font-size="11.5" font-weight="600" text-anchor="middle" fill="#dc2626">INVALIDATED</text><text x="297.5" y="150" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">授权失效</text><path d="M233 135 H242 V138 H250" fill="none" stroke="#dc2626" stroke-width=".9" stroke-dasharray="4 3" marker-end="url(#arr-02d-21-action-state.svg)"/><rect x="250" y="173" width="95" height="42" rx="6" fill="#dc2626" fill-opacity="0.08" stroke="#dc2626" stroke-width=".85"/><text x="297.5" y="190" font-size="11.5" font-weight="600" text-anchor="middle" fill="#dc2626">UNKNOWN</text><text x="297.5" y="206" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">结果未知</text><path d="M233 191 H242 V194 H250" fill="none" stroke="#dc2626" stroke-width=".9" stroke-dasharray="4 3" marker-end="url(#arr-02d-21-action-state.svg)"/><rect x="250" y="229" width="95" height="42" rx="6" fill="#dc2626" fill-opacity="0.08" stroke="#dc2626" stroke-width=".85"/><text x="297.5" y="246" font-size="11.5" font-weight="600" text-anchor="middle" fill="#dc2626">FAILED</text><text x="297.5" y="262" font-size="10" font-weight="400" text-anchor="middle" fill="currentColor">确认失败</text><path d="M233 191 H242 V250 H250" fill="none" stroke="#dc2626" stroke-width=".9" stroke-dasharray="4 3" marker-end="url(#arr-02d-21-action-state.svg)"/><text x="175" y="307" font-size="10" font-weight="400" text-anchor="middle" fill="#64748b">UNKNOWN 必须按原键对账，不得直接重置</text></svg><figcaption>动作状态机</figcaption></figure></p>
+<div class="experiment" data-widget="action02"></div>
+
+<h1 id="section-19">第十一章｜Agent 任务与证据</h1>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 280" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-22-agent.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="340" height="48" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="175" y="24" font-size="12.5" font-weight="600" text-anchor="middle" fill="#d97706">Incident · 业务异常</text><text x="175" y="40" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">INC-001</text><path d="M175 53 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-22-agent.svg)"/><rect x="5" y="69" width="340" height="78" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="175" y="88" font-size="12.5" font-weight="600" text-anchor="middle" fill="#3b82f6">Investigation · 调查任务</text><text x="175" y="104" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">INV-001 · State / Budget / Thread ID</text><rect x="15.0" y="115" width="102.66666666666667" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="66.33333333333334" y="130" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">Tool Calls</text><rect x="121.66666666666667" y="115" width="102.66666666666667" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="173.0" y="130" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">Evidence</text><rect x="228.33333333333334" y="115" width="102.66666666666667" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="279.6666666666667" y="130" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">Checkpoint</text><path d="M175 147 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-22-agent.svg)"/><rect x="5" y="163" width="340" height="48" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="175" y="182" font-size="12.5" font-weight="600" text-anchor="middle" fill="#3b82f6">Investigation Report</text><text x="175" y="198" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">事实、推断、未知事项与建议</text><path d="M175 211 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-22-agent.svg)"/><rect x="5" y="227" width="340" height="48" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="175" y="246" font-size="12.5" font-weight="600" text-anchor="middle" fill="#d97706">Action Proposal</text><text x="175" y="262" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">候选动作，独立审批执行</text></svg><figcaption>调查架构</figcaption></figure></p>
+<p>investigations、investigation_runs、tool_calls、evidence、investigation_evidence、reports、report_claims、claim_evidence、knowledge_documents、knowledge_chunks、model_calls。Checkpointer 单独维护 checkpoints.db，不手写其内部表。Token 无法获得时为空；禁止伪造成本。</p>
+<p>证据保存源实体、版本、观测时间、采集时间、内容快照与哈希。09:00 EQ-002 FAULT V17 的历史报告不能因 14:00 RUNNING V18 被改写。错误证据通过独立撤销/修订记录处理（正式迁移待补）。报告分 FACT、COMPUTED、INFERENCE、RECOMMENDATION、UNKNOWN，模型推断不覆盖业务属性。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 216" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-23-report.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="340" height="48" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="175" y="24" font-size="12.5" font-weight="600" text-anchor="middle" fill="#3b82f6">LLM · 结构化报告</text><text x="175" y="40" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">候选内容</text><path d="M175 53 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-23-report.svg)"/><rect x="5" y="69" width="340" height="78" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="175" y="88" font-size="12.5" font-weight="600" text-anchor="middle" fill="#d97706">Report Validator</text><text x="175" y="104" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">Schema、真实证据、归属及权限</text><rect x="15.0" y="115" width="102.66666666666667" height="23" rx="4" fill="#d97706" fill-opacity="0.12"/><text x="66.33333333333334" y="130" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">数值一致</text><rect x="121.66666666666667" y="115" width="102.66666666666667" height="23" rx="4" fill="#d97706" fill-opacity="0.12"/><text x="173.0" y="130" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">事实类型</text><rect x="228.33333333333334" y="115" width="102.66666666666667" height="23" rx="4" fill="#d97706" fill-opacity="0.12"/><text x="279.6666666666667" y="130" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">推断边界</text><path d="M175 147 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-23-report.svg)"/><rect x="5" y="163" width="340" height="48" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="182" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0d9488">发布或降级</text><text x="175" y="198" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">通过则发布，未通过则修正或人工复核</text></svg><figcaption>报告校验</figcaption></figure></p>
+<p>Report Validator（CR-11）检查 Schema、真实证据 ID、调查归属、访问权限、关键数值及事实类型。复杂推断标待核实，证据存在不保证结论正确。模型不可用时降级为确定性报告。</p>
+<pre><code class="language-python">from typing import TypedDict, Annotated
+
+def merge_unique(left: list[str], right: list[str]):
+    return sorted(set(left + right))
+
+class InvestigationState(TypedDict, total=False):
+    task_id: str
+    incident_id: str
+    thread_id: str
+    graph_version: str
+    object_ids: Annotated[list[str], merge_unique]
+    evidence_ids: Annotated[list[str], merge_unique]
+    remaining_tool_calls: int
+    completed_tool_calls: list[str]
+    unresolved_questions: list[str]
+    report_id: str | None
+    action_request_id: str | None
+    approval_id: str | None
+    execution_id: str | None
+</code></pre>
+<p>CR-10 持久化 max_tool_calls、consumed_tool_calls、call_id、max_attempts、deadline_at，稳定调用 ID 防重，原子预留预算后调用；恢复不得重置预算。串行调度负责扣减，Checkpoint 仅运行状态；密钥、令牌不入 State，执行轨迹单独记录。Graph 版本不兼容时停止恢复并人工处置。</p>
+<h1 id="section-20">第十二章｜模拟数据与测试场景</h1>
+<p>固定生成数据：8 客户、30 订单、60 任务、20 设备、4 车间、40 物料、10 供应商、15 历史终态工单、2 仓库。实际 <a href="fixtures/baseline-data.json">baseline-data.json</a> 采用固定公式而非随机种子。业务时钟 2026-12-09 09:00 Asia/Shanghai（UTC 01:00）；安全审计、授权失效用真实时间。演示时间可推进，测试隔离。</p>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 216" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-24-clock.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="340" height="48" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="175" y="24" font-size="12.5" font-weight="600" text-anchor="middle" fill="#64748b">BusinessClock</text><text x="175" y="40" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">统一业务时间</text><path d="M175 53 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-24-clock.svg)"/><rect x="5" y="69" width="340" height="78" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="88" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0d9488">演示模式 / 实时模式</text><text x="175" y="104" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">固定时间可推进 / 工厂时区计算</text><rect x="15.0" y="115" width="156.0" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="93.0" y="130" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">演示</text><rect x="175.0" y="115" width="156.0" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="253.0" y="130" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">实时</text><path d="M175 147 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-24-clock.svg)"/><rect x="5" y="163" width="340" height="48" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="175" y="182" font-size="12.5" font-weight="600" text-anchor="middle" fill="#d97706">安全时间</text><text x="175" y="198" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">授权有效期及系统审计使用真实时间</text></svg><figcaption>业务时钟</figcaption></figure></p>
+<table>
+<thead>
+<tr>
+  <th>订单</th>
+  <th style="text-align:right">目标</th>
+  <th style="text-align:right">合格</th>
+  <th style="text-align:right">进度</th>
+  <th style="text-align:right">交期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>O-101</td>
+  <td style="text-align:right">100</td>
+  <td style="text-align:right">80</td>
+  <td style="text-align:right">80%</td>
+  <td style="text-align:right">5天</td>
+</tr>
+<tr>
+  <td>O-102</td>
+  <td style="text-align:right">200</td>
+  <td style="text-align:right">90</td>
+  <td style="text-align:right">45%</td>
+  <td style="text-align:right">2天</td>
+</tr>
+<tr>
+  <td>O-103</td>
+  <td style="text-align:right">100</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">30%</td>
+  <td style="text-align:right">1天</td>
+</tr>
+<tr>
+  <td>O-104</td>
+  <td style="text-align:right">100</td>
+  <td style="text-align:right">20</td>
+  <td style="text-align:right">20%</td>
+  <td style="text-align:right">3天</td>
+</tr>
+<tr>
+  <td>O-105</td>
+  <td style="text-align:right">100</td>
+  <td style="text-align:right">90</td>
+  <td style="text-align:right">90%</td>
+  <td style="text-align:right">1天</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+  <th>任务</th>
+  <th>订单</th>
+  <th>计划/合格</th>
+  <th>设备</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>T-001</td>
+  <td>O-101</td>
+  <td>50/40</td>
+  <td>EQ-001</td>
+</tr>
+<tr>
+  <td>T-002</td>
+  <td>O-102</td>
+  <td>150/60</td>
+  <td>EQ-002</td>
+</tr>
+<tr>
+  <td>T-003</td>
+  <td>O-103</td>
+  <td>50/15</td>
+  <td>EQ-002</td>
+</tr>
+<tr>
+  <td>T-004</td>
+  <td>O-104</td>
+  <td>50/10</td>
+  <td>EQ-004</td>
+</tr>
+<tr>
+  <td>T-005</td>
+  <td>O-105</td>
+  <td>50/45</td>
+  <td>EQ-005</td>
+</tr>
+<tr>
+  <td>T-006</td>
+  <td>O-101</td>
+  <td>50/40</td>
+  <td>EQ-006</td>
+</tr>
+<tr>
+  <td>T-007</td>
+  <td>O-102</td>
+  <td>50/30</td>
+  <td>EQ-007</td>
+</tr>
+<tr>
+  <td>T-008</td>
+  <td>O-103</td>
+  <td>50/15</td>
+  <td>EQ-008</td>
+</tr>
+<tr>
+  <td>T-009</td>
+  <td>O-104</td>
+  <td>50/10</td>
+  <td>EQ-009</td>
+</tr>
+<tr>
+  <td>T-010</td>
+  <td>O-105</td>
+  <td>50/45</td>
+  <td>EQ-010</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+  <th>场景</th>
+  <th>注入</th>
+  <th>预期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>S01</td>
+  <td>EQ-002 FAULT</td>
+  <td>R02 一条、O-102/O-103</td>
+</tr>
+<tr>
+  <td>S02</td>
+  <td>MAT-001 可用65，孤立需求100</td>
+  <td>R03 缺口35</td>
+</tr>
+<tr>
+  <td>S03</td>
+  <td>隔离初始两订单交期3天，推进1天</td>
+  <td>R01 两订单命中</td>
+</tr>
+<tr>
+  <td>S04</td>
+  <td>EQ-005 运行且停机维修、数据新鲜</td>
+  <td>R04 一条</td>
+</tr>
+<tr>
+  <td>S05</td>
+  <td>T-999 无效 ERP 明细引用</td>
+  <td>R05 一条</td>
+</tr>
+</tbody>
+</table>
+<p>S01 的正常基线已经存在 R01，验收按目标规则独立验证；其他规则命中不算误报。备用设备是否有产能尚未知。场景定义为契约，并非已实现真实注入 API。</p>
+<div class="experiment" data-widget="scenario02"></div>
+
+<p>CR-12 重置：验证演示环境及权限→停止新任务→等待完成并对账 UNKNOWN→暂停 Worker/Checkpointer→备份隔离旧数据→重新初始化→完整性检查→恢复服务和时钟。测试使用独立临时目录。</p>
+<h1 id="section-21">第十三章｜数据库测试与一致性验收</h1>
+<div class="experiment" data-widget="dbcheck02"></div>
+
+<table>
+<thead>
+<tr>
+  <th>故障</th>
+  <th>预期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>MES 不可用</td>
+  <td>保留最后事实并标记质量；禁止未经实时复核写入</td>
+</tr>
+<tr>
+  <td>WMS 查询失败</td>
+  <td>物料风险 UNKNOWN</td>
+</tr>
+<tr>
+  <td>Worker 崩溃</td>
+  <td>持久化任务恢复</td>
+</tr>
+<tr>
+  <td>重复事件</td>
+  <td>Inbox 去重</td>
+</tr>
+<tr>
+  <td>旧事件晚到</td>
+  <td>不覆盖新投影</td>
+</tr>
+<tr>
+  <td>审批期间状态变化</td>
+  <td>阻止过期申请</td>
+</tr>
+<tr>
+  <td>EAM 提交后超时</td>
+  <td>原键对账</td>
+</tr>
+<tr>
+  <td>模型不可用</td>
+  <td>确定性规则、关系、模板报告仍可用</td>
+</tr>
+</tbody>
+</table>
+<p>运行 <code>python tests/validate_design.py</code> 可验证 SQL 建表、数据初始化与部分硬约束。该脚本并非产品集成测试。26 项业务验收仍需开发后执行。</p>
+<h1 id="section-22">第十四章｜完整数据架构总图</h1>
+<p><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 681" width="100%"  font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="arr-02d-25-architecture.svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#64748b"/></marker></defs><rect x="5" y="5" width="340" height="78" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="175" y="24" font-size="12.5" font-weight="600" text-anchor="middle" fill="#3b82f6">Ontology Studio Workbench</text><text x="175" y="40" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">四大业务中心</text><rect x="15.0" y="51" width="76.0" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="53.0" y="66" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">对象</text><rect x="95.0" y="51" width="76.0" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="133.0" y="66" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">异常</text><rect x="175.0" y="51" width="76.0" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="213.0" y="66" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">调查</text><rect x="255.0" y="51" width="76.0" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="293.0" y="66" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">治理</text><path d="M175 83 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-25-architecture.svg)"/><rect x="5" y="99" width="340" height="48" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="175" y="118" font-size="12.5" font-weight="600" text-anchor="middle" fill="#64748b">FastAPI Application Layer</text><text x="175" y="134" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">Auth · REST · SSE · Schema Validation</text><path d="M175 147 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-25-architecture.svg)"/><rect x="5" y="163" width="340" height="78" rx="6" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-width=".85"/><text x="175" y="182" font-size="12.5" font-weight="600" text-anchor="middle" fill="#3b82f6">Sense / Agent Runtime</text><text x="175" y="198" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">三值规则、持久预算、证据与报告验证</text><rect x="15.0" y="209" width="102.66666666666667" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="66.33333333333334" y="224" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">Rule Engine</text><rect x="121.66666666666667" y="209" width="102.66666666666667" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="173.0" y="224" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">LangGraph</text><rect x="228.33333333333334" y="209" width="102.66666666666667" height="23" rx="4" fill="#3b82f6" fill-opacity="0.12"/><text x="279.6666666666667" y="224" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">Report Validator</text><path d="M175 241 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-25-architecture.svg)"/><rect x="5" y="257" width="340" height="78" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="276" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0d9488">Ontology Core</text><text x="175" y="292" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">身份、属性权威、事实、关系、派生</text><rect x="15.0" y="303" width="102.66666666666667" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="66.33333333333334" y="318" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">对象投影</text><rect x="121.66666666666667" y="303" width="102.66666666666667" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="173.0" y="318" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">关系查询</text><rect x="228.33333333333334" y="303" width="102.66666666666667" height="23" rx="4" fill="#0d9488" fill-opacity="0.12"/><text x="279.6666666666667" y="318" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">事实血缘</text><path d="M175 335 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-25-architecture.svg)"/><rect x="5" y="351" width="340" height="78" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-width=".85"/><text x="175" y="370" font-size="12.5" font-weight="600" text-anchor="middle" fill="#d97706">Event Sync / Action Governance</text><text x="175" y="386" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">事件重试及审批哈希、幂等对账</text><rect x="15.0" y="397" width="102.66666666666667" height="23" rx="4" fill="#d97706" fill-opacity="0.12"/><text x="66.33333333333334" y="412" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">Outbox / Inbox</text><rect x="121.66666666666667" y="397" width="102.66666666666667" height="23" rx="4" fill="#d97706" fill-opacity="0.12"/><text x="173.0" y="412" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">Action</text><rect x="228.33333333333334" y="397" width="102.66666666666667" height="23" rx="4" fill="#d97706" fill-opacity="0.12"/><text x="279.6666666666667" y="412" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">Audit</text><path d="M175 429 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-25-architecture.svg)"/><rect x="5" y="445" width="340" height="48" rx="6" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-width=".85"/><text x="175" y="464" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0d9488">Source Adapters / Command Worker</text><text x="175" y="480" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">向上读取事实 · 向下串行受控写入</text><path d="M175 493 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-25-architecture.svg)"/><rect x="5" y="509" width="340" height="78" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="175" y="528" font-size="12.5" font-weight="600" text-anchor="middle" fill="#64748b">Independent Source Systems</text><text x="175" y="544" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">独立业务数据库</text><rect x="15.0" y="555" width="76.0" height="23" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="53.0" y="570" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">ERP</text><rect x="95.0" y="555" width="76.0" height="23" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="133.0" y="570" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">MES</text><rect x="175.0" y="555" width="76.0" height="23" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="213.0" y="570" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">WMS</text><rect x="255.0" y="555" width="76.0" height="23" rx="4" fill="#64748b" fill-opacity="0.12"/><text x="293.0" y="570" font-size="9.8" font-weight="400" text-anchor="middle" fill="currentColor">EAM</text><path d="M175 587 v16" fill="none" stroke="#64748b" stroke-width=".9" marker-end="url(#arr-02d-25-architecture.svg)"/><rect x="5" y="603" width="340" height="48" rx="6" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width=".85"/><text x="175" y="622" font-size="12.5" font-weight="600" text-anchor="middle" fill="#64748b">Cross-cutting Governance</text><text x="175" y="638" font-size="10.2" font-weight="400" text-anchor="middle" fill="currentColor">业务时钟、RBAC、恢复及评测</text><text x="175" y="674" font-size="10" font-weight="400" text-anchor="middle" fill="#64748b">逻辑能力分层 · 非强制串行调用</text></svg><figcaption>评审修订后架构</figcaption></figure></p>
+<p>这是逻辑分层，不是强制串行调用。权威读路径与受控写路径分开，规则和 Agent 共享本体服务；监控及治理贯穿全链路。</p>
+<h1 id="section-23">第十五章｜架构决策记录</h1>
+<table>
+<thead>
+<tr>
+  <th>ADR</th>
+  <th>决策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>ADR-001</td>
+  <td>四套独立源库</td>
+</tr>
+<tr>
+  <td>ADR-002</td>
+  <td>SQLite + 模块化单体</td>
+</tr>
+<tr>
+  <td>ADR-003</td>
+  <td>对象、事实、关系、身份投影</td>
+</tr>
+<tr>
+  <td>ADR-004</td>
+  <td>属性级权威及来源版本</td>
+</tr>
+<tr>
+  <td>ADR-005</td>
+  <td>证据快照及血缘</td>
+</tr>
+<tr>
+  <td>ADR-006</td>
+  <td>独立批次产出加权及计划核验</td>
+</tr>
+<tr>
+  <td>ADR-007</td>
+  <td>库存池统一虚拟分配</td>
+</tr>
+<tr>
+  <td>ADR-008</td>
+  <td>Outbox / Inbox / 持久化任务</td>
+</tr>
+<tr>
+  <td>ADR-009</td>
+  <td>MATCH / CLEAR / UNKNOWN</td>
+</tr>
+<tr>
+  <td>ADR-010</td>
+  <td>四类独立状态，分离业务周期与异常周期</td>
+</tr>
+<tr>
+  <td>ADR-011</td>
+  <td>幂等键、业务唯一约束、对账</td>
+</tr>
+<tr>
+  <td>ADR-012</td>
+  <td>单实例 Command Worker 串行写入</td>
+</tr>
+<tr>
+  <td>ADR-013</td>
+  <td>固定业务时钟与隔离重置</td>
+</tr>
+<tr>
+  <td>ADR-014</td>
+  <td>SQL / NetworkX 起步，其他图与语义技术按需实验</td>
+</tr>
+</tbody>
+</table>
+<p>附 <a href="02A-review.html">02A 评审记录</a>、<a href="database/data-dictionary.md">数据库字典</a>、<a href="schemas/ontology-schema.json">本体 Schema</a>。设计阶段补充的假设：单明细/双批次、整数件数、单审批人、单实例写入、维护式重建、固定库存池。尚待开发：API、业务转换/规则服务、完整状态转换与权限执行、投影重建、事件重放、真实模型与 Checkpointer 集成、数据库迁移升级和端到端测试。SQL/JSON 是可执行结构草案，不是生产数据库或最终契约。后续 03 需细化服务级约束与测试，04 需完成 UI 规范。</p>
+</article></main><script src="interactive/widgets02.js"></script></body></html>

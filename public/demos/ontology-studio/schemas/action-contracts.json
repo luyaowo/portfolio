@@ -1,0 +1,31 @@
+{
+  "action_type": "CreateMaintenanceOrder",
+  "target_type": "Equipment",
+  "required": [
+    "incident_id",
+    "target_object_id",
+    "fault_episode_id",
+    "expected_versions",
+    "parameters",
+    "evidence_ids"
+  ],
+  "expected_versions": [
+    "MES machine",
+    "EAM asset",
+    "identity mapping"
+  ],
+  "idempotency": "server generated, immutable logical request",
+  "approval": "distinct authorized reviewer; request hash + expiry",
+  "states": [
+    "DRAFT",
+    "PENDING_APPROVAL",
+    "READY",
+    "EXECUTING",
+    "SUCCEEDED",
+    "REJECTED",
+    "INVALIDATED",
+    "UNKNOWN",
+    "FAILED"
+  ],
+  "unknown": "reconcile by same key; no new action until resolved"
+}

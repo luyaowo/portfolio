@@ -1,0 +1,127 @@
+[
+  {
+    "file": "02d-01-worlds.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-02-erp.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-03-order-state.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-04-mes.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-05-wms.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-06-inventory.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-07-eam.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-08-workorder-state.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-09-mapping.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-10-ontology.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-11-semantic.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-12-storage.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-13-fact.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-14-event.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-15-rebuild.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-16-rule.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-17-episode.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-18-lifecycle.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-19-command.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-20-action.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-21-action-state.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-22-agent.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-23-report.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-24-clock.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  },
+  {
+    "file": "02d-25-architecture.svg",
+    "status": "reconstructed",
+    "style": "V1.1"
+  }
+]

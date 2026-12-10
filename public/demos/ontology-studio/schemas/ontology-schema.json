@@ -1,0 +1,345 @@
+{
+  "schema_version": "1.0.0-review",
+  "status": "draft",
+  "object_types": {
+    "Customer": {
+      "id_prefix": "C",
+      "properties": {
+        "name": {
+          "type": "string",
+          "authority": "ERP",
+          "required": true
+        },
+        "status": {
+          "type": "string",
+          "authority": "ERP",
+          "required": true
+        },
+        "industry": {
+          "type": "string",
+          "authority": "ERP",
+          "required": false
+        }
+      }
+    },
+    "Order": {
+      "id_prefix": "O",
+      "properties": {
+        "due_date": {
+          "type": "date",
+          "authority": "ERP",
+          "required": true
+        },
+        "ordered_qty": {
+          "type": "number",
+          "authority": "ERP",
+          "required": true
+        },
+        "status": {
+          "type": "string",
+          "authority": "ERP",
+          "required": true
+        },
+        "priority": {
+          "type": "string",
+          "authority": "ERP",
+          "required": true
+        },
+        "production_progress": {
+          "type": "number",
+          "authority": "DERIVED",
+          "required": true
+        }
+      }
+    },
+    "Task": {
+      "id_prefix": "T",
+      "properties": {
+        "target_qty": {
+          "type": "number",
+          "authority": "MES",
+          "required": true
+        },
+        "good_qty": {
+          "type": "number",
+          "authority": "MES",
+          "required": true
+        },
+        "progress": {
+          "type": "number",
+          "authority": "DERIVED",
+          "required": true
+        },
+        "status": {
+          "type": "string",
+          "authority": "MES",
+          "required": true
+        }
+      }
+    },
+    "Equipment": {
+      "id_prefix": "EQ",
+      "properties": {
+        "name": {
+          "type": "string",
+          "authority": "MES",
+          "required": true
+        },
+        "model": {
+          "type": "string",
+          "authority": "MES",
+          "required": true
+        },
+        "serial_no": {
+          "type": "string",
+          "authority": "IDENTITY",
+          "required": true
+        },
+        "status": {
+          "type": "enum",
+          "authority": "MES",
+          "required": true,
+          "values": [
+            "IDLE",
+            "RUNNING",
+            "FAULT",
+            "MAINTENANCE",
+            "OFFLINE",
+            "UNKNOWN"
+          ]
+        },
+        "temperature_c": {
+          "type": "number",
+          "authority": "MES",
+          "required": false
+        },
+        "maintenance_status": {
+          "type": "enum",
+          "authority": "EAM",
+          "required": true,
+          "values": [
+            "NONE",
+            "CREATED",
+            "ASSIGNED",
+            "REPAIRING",
+            "PENDING_ACCEPTANCE",
+            "COMPLETED",
+            "UNKNOWN"
+          ]
+        },
+        "fault_episode_id": {
+          "type": "string",
+          "authority": "MES",
+          "required": false
+        },
+        "active_work_orders": {
+          "type": "array",
+          "authority": "EAM",
+          "required": true
+        },
+        "affected_orders": {
+          "type": "array",
+          "authority": "DERIVED",
+          "required": true
+        }
+      }
+    },
+    "Workshop": {
+      "id_prefix": "WS",
+      "properties": {
+        "name": {
+          "type": "string",
+          "authority": "MES",
+          "required": true
+        },
+        "status": {
+          "type": "string",
+          "authority": "MES",
+          "required": true
+        }
+      }
+    },
+    "Material": {
+      "id_prefix": "MAT",
+      "properties": {
+        "name": {
+          "type": "string",
+          "authority": "WMS",
+          "required": true
+        },
+        "unit": {
+          "type": "string",
+          "authority": "WMS",
+          "required": true
+        },
+        "on_hand_qty": {
+          "type": "number",
+          "authority": "WMS",
+          "required": true
+        },
+        "free_qty": {
+          "type": "number",
+          "authority": "DERIVED",
+          "required": true
+        }
+      }
+    },
+    "Supplier": {
+      "id_prefix": "SUP",
+      "properties": {
+        "name": {
+          "type": "string",
+          "authority": "ERP",
+          "required": true
+        },
+        "status": {
+          "type": "string",
+          "authority": "ERP",
+          "required": true
+        }
+      }
+    },
+    "WorkOrder": {
+      "id_prefix": "WO",
+      "properties": {
+        "status": {
+          "type": "string",
+          "authority": "EAM",
+          "required": true
+        },
+        "fault_episode_id": {
+          "type": "string",
+          "authority": "EAM",
+          "required": false
+        },
+        "priority": {
+          "type": "string",
+          "authority": "EAM",
+          "required": true
+        }
+      }
+    },
+    "Incident": {
+      "id_prefix": "INC",
+      "properties": {
+        "status": {
+          "type": "string",
+          "authority": "STUDIO",
+          "required": true
+        },
+        "severity": {
+          "type": "string",
+          "authority": "STUDIO",
+          "required": true
+        },
+        "rule_id": {
+          "type": "string",
+          "authority": "STUDIO",
+          "required": true
+        }
+      }
+    }
+  },
+  "link_types": [
+    {
+      "link_type": "PLACES",
+      "source_type": "Customer",
+      "target_type": "Order",
+      "cardinality": "1:N",
+      "authority": "ERP",
+      "temporal": false,
+      "properties": [
+        "order_date"
+      ]
+    },
+    {
+      "link_type": "HAS_TASK",
+      "source_type": "Order",
+      "target_type": "Task",
+      "cardinality": "1:N",
+      "authority": "ERP+MES",
+      "temporal": false,
+      "properties": [
+        "order_item_ref"
+      ]
+    },
+    {
+      "link_type": "ASSIGNED_TO",
+      "source_type": "Equipment",
+      "target_type": "Task",
+      "cardinality": "M:N",
+      "authority": "MES",
+      "temporal": true,
+      "properties": [
+        "assignment_id",
+        "valid_from",
+        "valid_to"
+      ]
+    },
+    {
+      "link_type": "REQUIRES",
+      "source_type": "Task",
+      "target_type": "Material",
+      "cardinality": "M:N",
+      "authority": "MES+WMS",
+      "temporal": false,
+      "properties": [
+        "required_qty",
+        "issued_qty",
+        "unit"
+      ]
+    },
+    {
+      "link_type": "RUNS_IN",
+      "source_type": "Task",
+      "target_type": "Workshop",
+      "cardinality": "N:1",
+      "authority": "MES",
+      "temporal": false,
+      "properties": []
+    },
+    {
+      "link_type": "LOCATED_IN",
+      "source_type": "Equipment",
+      "target_type": "Workshop",
+      "cardinality": "N:1",
+      "authority": "MES",
+      "temporal": false,
+      "properties": []
+    },
+    {
+      "link_type": "SUPPLIES",
+      "source_type": "Supplier",
+      "target_type": "Material",
+      "cardinality": "M:N",
+      "authority": "ERP+WMS",
+      "temporal": false,
+      "properties": [
+        "lead_time_days"
+      ]
+    },
+    {
+      "link_type": "HAS_WORK_ORDER",
+      "source_type": "Equipment",
+      "target_type": "WorkOrder",
+      "cardinality": "1:N",
+      "authority": "EAM",
+      "temporal": false,
+      "properties": [
+        "fault_episode_id"
+      ]
+    },
+    {
+      "link_type": "AFFECTS",
+      "source_type": "Incident",
+      "target_type": "Object",
+      "cardinality": "M:N",
+      "authority": "STUDIO",
+      "temporal": false,
+      "properties": [
+        "rule_version",
+        "evidence_ids"
+      ]
+    }
+  ]
+}
