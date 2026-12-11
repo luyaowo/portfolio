@@ -2,12 +2,12 @@
 import Layout from '../../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import GuitarScoreCover from '../../components/GuitarScoreCover.astro';
-import PmWorkbenchCover from '../../components/PmWorkbenchCover.astro';
-import OntologyStudioCover from '../../components/OntologyStudioCover.astro';
-import EnterpriseCourseCover from '../../components/EnterpriseCourseCover.astro';
-import ExoraUiCover from '../../components/ExoraUiCover.astro';
-import qiejiDesktop from '../../assets/apps/qieji-desktop.jpg';
+import exoraUiCover from '../../assets/apps/covers/exora-ui.webp';
+import ontologyStudioCover from '../../assets/apps/covers/ontology-studio.webp';
+import enterpriseCourseCover from '../../assets/apps/covers/enterprise-ai-course.webp';
+import qiejiCover from '../../assets/apps/covers/qieji.webp';
+import guitarFolioCover from '../../assets/apps/covers/guitar-score-folder.webp';
+import pmWorkbenchCover from '../../assets/apps/covers/pm-workbench.webp';
 
 const projects = (await getCollection('work')).filter((project) => !project.data.draft);
 const filters = [
@@ -44,6 +44,7 @@ const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
 const pmWorkbenchWebsite = 'https://luyaowo.github.io/pm-proto-agent/';
 const exoraUiWebsite = 'https://luyaowo.github.io/exora-ui/';
 const workListSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 240px, 312px';
+const appsGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) calc((100vw - 60px) / 2), 300px';
 const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) calc((100vw - 72px) / 2), 452px';
 ---
 
@@ -70,8 +71,19 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px)
         <h2 class="section-title" id="apps-title">应用开发</h2>
         <div class="apps-list">
           <a class="app-card project-card" href={exoraUiWebsite} target="_blank" rel="noreferrer" aria-label="Exora UI 文档站">
-            <figure class="item-cover workbench-cover" aria-hidden="true">
-              <ExoraUiCover />
+            <figure class="item-cover app-cover" aria-hidden="true">
+              <Image
+                src={exoraUiCover}
+                alt=""
+                widths={[320, 480, 640, 960]}
+                sizes={appsGridSizes}
+                data-list-sizes={workListSizes}
+                data-grid-sizes={appsGridSizes}
+                format="webp"
+                quality={86}
+                loading="eager"
+                decoding="async"
+              />
             </figure>
             <div class="item-copy">
               <p class="item-roles">开源设计系统 · React 组件库</p>
@@ -81,8 +93,19 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px)
             <span class="case-arrow" aria-hidden="true">→</span>
           </a>
           <a class="app-card project-card" href="/work/ontology-studio">
-            <figure class="item-cover workbench-cover" aria-hidden="true">
-              <OntologyStudioCover />
+            <figure class="item-cover app-cover" aria-hidden="true">
+              <Image
+                src={ontologyStudioCover}
+                alt=""
+                widths={[320, 480, 640, 960]}
+                sizes={appsGridSizes}
+                data-list-sizes={workListSizes}
+                data-grid-sizes={appsGridSizes}
+                format="webp"
+                quality={86}
+                loading="eager"
+                decoding="async"
+              />
             </figure>
             <div class="item-copy">
               <p class="item-roles">AI 产品与工程架构 · 交互原型</p>
@@ -92,8 +115,19 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px)
             <span class="case-arrow" aria-hidden="true">→</span>
           </a>
           <a class="app-card project-card" href="/demos/enterprise-ai-course/index.html">
-            <figure class="item-cover workbench-cover" aria-hidden="true">
-              <EnterpriseCourseCover />
+            <figure class="item-cover app-cover" aria-hidden="true">
+              <Image
+                src={enterpriseCourseCover}
+                alt=""
+                widths={[320, 480, 640, 960]}
+                sizes={appsGridSizes}
+                data-list-sizes={workListSizes}
+                data-grid-sizes={appsGridSizes}
+                format="webp"
+                quality={86}
+                loading="eager"
+                decoding="async"
+              />
             </figure>
             <div class="item-copy">
               <p class="item-roles">交互式工程课程 · 8 讲归档</p>
@@ -103,14 +137,18 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px)
             <span class="case-arrow" aria-hidden="true">→</span>
           </a>
           <a class="app-card project-card" href={qiejiWebsite} aria-label="且记官网">
-            <figure class="item-cover app-image">
+            <figure class="item-cover app-cover" aria-hidden="true">
               <Image
-                src={qiejiDesktop}
-                alt="显示器右侧展开了且记任务纸"
-                widths={[176, 230, 360, 480, 720, 960]}
-                sizes="(max-width: 720px) calc(74vw - 24px), (max-width: 960px) 260px, 230px"
+                src={qiejiCover}
+                alt=""
+                widths={[320, 480, 640, 960]}
+                sizes={appsGridSizes}
+                data-list-sizes={workListSizes}
+                data-grid-sizes={appsGridSizes}
                 format="webp"
-                loading="eager"
+                quality={86}
+                loading="lazy"
+                decoding="async"
               />
             </figure>
             <div class="item-copy">
@@ -121,8 +159,19 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px)
             <span class="case-arrow" aria-hidden="true">→</span>
           </a>
           <a class="app-card project-card" href="/work/guitar-score-folder">
-            <figure class="item-cover score-cover" aria-hidden="true">
-              <GuitarScoreCover thumbnail />
+            <figure class="item-cover app-cover" aria-hidden="true">
+              <Image
+                src={guitarFolioCover}
+                alt=""
+                widths={[320, 480, 640, 960]}
+                sizes={appsGridSizes}
+                data-list-sizes={workListSizes}
+                data-grid-sizes={appsGridSizes}
+                format="webp"
+                quality={86}
+                loading="lazy"
+                decoding="async"
+              />
             </figure>
             <div class="item-copy">
               <p class="item-roles">iPad 网页应用</p>
@@ -132,8 +181,19 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px)
             <span class="case-arrow" aria-hidden="true">→</span>
           </a>
           <a class="app-card project-card" href={pmWorkbenchWebsite} aria-label="PM 工作台官网">
-            <figure class="item-cover workbench-cover" aria-hidden="true">
-              <PmWorkbenchCover />
+            <figure class="item-cover app-cover" aria-hidden="true">
+              <Image
+                src={pmWorkbenchCover}
+                alt=""
+                widths={[320, 480, 640, 960]}
+                sizes={appsGridSizes}
+                data-list-sizes={workListSizes}
+                data-grid-sizes={appsGridSizes}
+                format="webp"
+                quality={86}
+                loading="lazy"
+                decoding="async"
+              />
             </figure>
             <div class="item-copy">
               <p class="item-roles">macOS 桌面应用</p>
@@ -214,7 +274,7 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px)
     const shell = document.querySelector('.work-shell');
     if (shell) {
       const viewButtons = Array.from(shell.querySelectorAll('.toggle-btn'));
-      const coverImages = Array.from(shell.querySelectorAll('.work-list .item-cover img[data-grid-sizes]'));
+      const coverImages = Array.from(shell.querySelectorAll('.item-cover img[data-grid-sizes]'));
       const VIEW_KEY = 'view-mode-work';
       const applyView = (view, persist = false) => {
         const isGrid = view === 'grid';
@@ -461,18 +521,14 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px)
     transition: transform 0.35s ease;
   }
 
-  .score-cover,
-  .workbench-cover,
-  .app-image {
-    display: grid;
-    place-items: center;
-    background: #e7e6e1;
+  .app-cover {
+    border: 1px solid var(--color-border-strong);
+    background: #f5f2eb;
   }
 
-  .app-image img {
-    width: 74%;
-    height: auto;
-    mask-image: linear-gradient(to bottom, transparent, #000 4%, #000 94%, transparent 96%);
+  .app-cover img {
+    object-fit: cover;
+    object-position: center;
   }
 
   .item-copy {
@@ -516,7 +572,7 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px)
     .project-card:hover .item-cover {
       border-color: color-mix(in srgb, var(--color-link) 52%, var(--color-border-strong));
     }
-    .work-card:hover .item-cover img {
+    .project-card:hover .item-cover img {
       transform: scale(1.018);
     }
     .project-card:hover h3,

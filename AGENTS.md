@@ -76,6 +76,7 @@ date: 2026-01-01
 - 保留已有 frontmatter 字段，不要删
 - 新文章按现有命名规范：Writing / Study 用有意义的 slug，Notes 用日期
 - 图片放在对应文章文件夹内，文中用 `![alt](filename.jpg)` 引用
+- 封面视觉与生成规范统一见 `docs/cover-spec.md`（暖纸 `#F5F2EB` + 炭黑主墨 `#1D1C1A` + 单一低饱和专色：深靛蓝 `#17438A` / 陶土红 `#B84A32` / 松烟绿 `#285446`）
 
 ## Design Tokens
 

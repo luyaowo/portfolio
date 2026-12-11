@@ -13,3 +13,4 @@
 - 新文章命名：Writing / Study 用有意义的 slug，Notes 用日期格式
 - 图片放在对应文章文件夹内，文中用 `![alt](filename.jpg)` 引用
 - Markdoc 用 `.md` 扩展名，不是 `.mdoc`
+- 新增或重做封面（`Work` 应用开发 / `Writing` / `Study`）时，统一遵循 `docs/cover-spec.md`（暖纸 `#F5F2EB` + 炭黑主墨 `#1D1C1A` + 单一低饱和专色套印规范）
