@@ -2,7 +2,7 @@
 title: 企业级 AI 架构与工程落地知识手册
 date: 2026-12-08
 summary: 从一次备品调拨切入，用七章与六个附录完整拆解企业级 AI 的底层认知、六种技术方案对比、业务抽象与本体建模、生产治理、架构选型、工业现场边界与 FDE 交付方法。
-cover: cover.png
+cover: cover.webp
 tags: [AI 研究]
 ---
 

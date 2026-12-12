@@ -2,7 +2,7 @@
 title: 雄安扫街
 date: 2026-01-12
 summary: 这是我第一次用第一视角去记录扫街
-cover: 01.jpg
+cover: cover.webp
 tags: [随笔]
 ---
 

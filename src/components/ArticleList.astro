@@ -8,13 +8,15 @@ interface Props {
   description: string;
   collection: 'writing' | 'study';
   posts: Array<CollectionEntry<'writing'> | CollectionEntry<'study'>>;
-  /** 提供网格/列表切换;默认网格视图 */
+  /** 提供网格/列表切换 */
   toggle?: boolean;
+  /** 默认视图；未指定时有切换则默认网格、否则默认列表 */
+  defaultView?: 'list' | 'grid';
   /** 提供轻量标签筛选;顺序即页面展示顺序 */
   tags?: string[];
 }
-const { title, seoTitle = title, description, collection, posts, toggle = false, tags = [] } = Astro.props;
-const defaultView = toggle ? 'grid' : 'list';
+const { title, seoTitle = title, description, collection, posts, toggle = false, defaultView: defaultViewProp, tags = [] } = Astro.props;
+const defaultView = defaultViewProp ?? (toggle ? 'grid' : 'list');
 /** 优先按 frontmatter 的 order 字段排序(手动顺序),否则按 date 降序 */
 const sortedPosts = [...posts].sort((a, b) => {
   const ao = (a.data as { order?: number }).order;
@@ -41,6 +43,12 @@ const estimateMinutes = (body?: string) => {
   const latin = (plain.replace(/[\u4e00-\u9fff]/g, ' ').match(/[A-Za-z0-9]+/g) || []).length;
   return Math.max(1, Math.round(cjk / 360 + latin / 220));
 };
+const tagCounts = Object.fromEntries(
+  tags.map((tag) => [
+    tag,
+    sortedPosts.filter((post) => ((post.data as { tags?: string[] }).tags ?? []).includes(tag)).length,
+  ])
+);
 const listImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 240px, 312px';
 const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) calc((100vw - 64px) / 2), 304px';
 ---
@@ -70,9 +78,15 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
     </header>
     {tags.length > 0 && (
       <nav class="tag-filters" aria-label="按标签筛选文章">
-        <button type="button" class="tag-filter" data-tag="all" aria-pressed="true">全部</button>
+        <button type="button" class="tag-filter" data-tag="all" aria-pressed="true">
+          <span>全部</span>
+          <span class="tag-count">{sortedPosts.length}</span>
+        </button>
         {tags.map((tag) => (
-          <button type="button" class="tag-filter" data-tag={tag} aria-pressed="false">{tag}</button>
+          <button type="button" class="tag-filter" data-tag={tag} aria-pressed="false">
+            <span>{tag}</span>
+            <span class="tag-count">{tagCounts[tag] ?? 0}</span>
+          </button>
         ))}
       </nav>
     )}
@@ -80,8 +94,9 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
     <section class:list={['item-list', { 'is-grid': toggle && defaultView === 'grid' }]} aria-label="文章列表">
       {sortedPosts.map((post) => {
         const readMins = estimateMinutes(post.body);
+        const postTags = (post.data as { tags?: string[] }).tags ?? [];
         return (
-          <article class="post-row" data-tags={((post.data as { tags?: string[] }).tags ?? []).join('|')}>
+          <article class="post-row" data-tags={postTags.join('|')}>
             <a class:list={['item-link', { 'without-cover': !post.data.cover }]} href={`/${collection}/${post.slug}`}>
               {post.data.cover && (
                 <figure class="cover">
@@ -104,6 +119,12 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
                   <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
                   <span class="meta-sep" aria-hidden="true">·</span>
                   <span>{readMins} 分钟</span>
+                  {postTags.length > 0 && (
+                    <>
+                      <span class="meta-sep" aria-hidden="true">·</span>
+                      <span class="meta-tag">{postTags.join(' / ')}</span>
+                    </>
+                  )}
                   {'views' in post.data && typeof post.data.views === 'number' && (
                     <>
                       <span class="meta-sep" aria-hidden="true">·</span>
@@ -129,7 +150,7 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
         const buttons = root.querySelectorAll('.toggle-btn');
         const tagButtons = root.querySelectorAll('.tag-filter');
         const list = root.querySelector('.item-list');
-        const key = 'view-mode-' + root.dataset.collection;
+        const key = 'view-mode-v2-' + root.dataset.collection;
         const apply = (view, persist = false) => {
           list.classList.toggle('is-grid', view === 'grid');
           list.querySelectorAll('.cover img').forEach((image) => {
@@ -235,8 +256,9 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
 
   .tag-filters {
     display: flex;
-    gap: var(--space-8);
-    margin: calc(-1 * var(--space-16)) 0 var(--space-32);
+    align-items: center;
+    gap: var(--space-24);
+    margin: calc(-1 * var(--space-8)) 0 var(--space-24);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -246,32 +268,45 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
   }
 
   .tag-filter {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
     flex: 0 0 auto;
-    min-height: 34px;
-    padding: 0 var(--space-12);
-    border: var(--divider-subtle);
-    border-radius: 999px;
+    min-height: 36px;
+    padding: 4px 0 8px;
+    border: none;
+    border-bottom: 1.5px solid transparent;
+    border-radius: 0;
     background: transparent;
     color: var(--color-text-secondary);
     font: inherit;
-    font-size: var(--text-meta);
+    font-size: var(--text-intro);
+    letter-spacing: 0.01em;
     cursor: pointer;
-    transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    transition: color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .tag-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.62;
   }
 
   .tag-filter:hover {
     color: var(--color-text-heading);
-    border-color: var(--color-border-strong);
   }
 
   .tag-filter[aria-pressed="true"] {
-    border-color: var(--color-link);
-    background: var(--color-link);
-    color: var(--color-bg);
+    color: var(--color-text-heading);
+    font-weight: var(--weight-medium);
+    border-bottom-color: var(--color-link);
   }
 
-  .tag-filter:active {
-    transform: scale(0.97);
+  .tag-filter[aria-pressed="true"] .tag-count {
+    color: var(--color-link);
+    opacity: 0.95;
   }
 
   .tag-filter:focus-visible {
@@ -333,7 +368,7 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
   .cover {
     margin: 0;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
     border: 1px solid var(--color-border-strong);
     border-radius: 0;
@@ -379,6 +414,12 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
 
   .meta-sep {
     opacity: 0.6;
+  }
+
+  .meta-tag {
+    color: var(--color-text-secondary);
+    font-family: var(--font-body);
+    letter-spacing: 0.02em;
   }
 
   .title {
@@ -427,7 +468,7 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
   }
 
   .is-grid .cover {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     margin-bottom: var(--space-12);
   }
 
@@ -476,7 +517,8 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
     }
 
     .tag-filters {
-      margin: calc(-1 * var(--space-12)) calc(-1 * var(--space-16)) var(--space-24);
+      gap: var(--space-20);
+      margin: calc(-1 * var(--space-8)) calc(-1 * var(--space-16)) var(--space-20);
       padding-inline: var(--space-16);
     }
 

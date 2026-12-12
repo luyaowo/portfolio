@@ -2,7 +2,7 @@
 title: 2025-我的一些摄影
 date: 2026-02-01
 summary: 这个世界，有光、有风、有影子，有人走过，有时间流动
-cover: 01.jpg
+cover: cover.webp
 tags: [随笔]
 ---
 

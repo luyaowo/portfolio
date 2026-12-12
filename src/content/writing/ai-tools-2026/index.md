@@ -2,7 +2,7 @@
 title: AI 如何改变一个普通人的能力边界
 date: 2026-06-12
 summary: 保持好奇心和行动力，无论身处什么岗位，选择自己需要的工具。不盲从，也不自满。也许，可以做得更好。
-cover: cover.png
+cover: cover.webp
 tags: [AI 研究]
 ---
 ## **1. 关于变化**

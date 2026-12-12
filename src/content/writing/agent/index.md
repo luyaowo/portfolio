@@ -2,7 +2,7 @@
 title: 你不知道的大模型-Agent
 date: 2026-08-11
 summary: 大模型会回答，不等于会完成任务。本文从 Agent Loop 出发，梳理 Tool、Planning、Memory、Workflow、MCP、Skill、Hook 与 Harness 怎样组成一套真正能够行动的 Agent 系统。
-cover: cover.png
+cover: cover.webp
 tags: [AI 研究]
 ---
 > **阅读路线**
