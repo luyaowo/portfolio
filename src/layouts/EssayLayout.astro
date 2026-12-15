@@ -5,6 +5,7 @@ import WorkImagePreview from '../components/WorkImagePreview.astro';
 import { getImage } from 'astro:assets';
 
 const { title, date, headings = [], articleClass, summary, cover, publishedDate, updatedDate, collection, currentSlug } = Astro.props;
+const handbook = collection === 'writing' || collection === 'study';
 const revision = updatedDate instanceof Date && publishedDate instanceof Date && updatedDate > publishedDate
   ? updatedDate : undefined;
 const shareImage = cover && typeof cover !== 'string'
@@ -22,7 +23,20 @@ const formattedDate =
 const tocHeadings = headings.filter((heading: { depth: number }) =>
   heading.depth === 1 || heading.depth === 2
 );
-const hasToc = tocHeadings.length >= 3;
+type TocGroup = { slug: string; text: string; depth: number; children: Array<{ slug: string; text: string }> };
+const tocGroups: TocGroup[] = [];
+if (handbook) {
+  for (const heading of headings as Array<{ depth: number; slug: string; text: string }>) {
+    // A standalone introduction can precede the first chapter.
+    const parent = tocGroups.at(-1);
+    if (heading.depth <= 2 || (heading.depth === 3 && (!parent || parent.depth === 3))) {
+      tocGroups.push({ slug: heading.slug, text: heading.text, depth: heading.depth, children: [] });
+    } else if (heading.depth === 3 && parent) {
+      parent.children.push({ slug: heading.slug, text: heading.text });
+    }
+  }
+}
+const hasToc = handbook ? tocGroups.length > 0 : tocHeadings.length >= 3;
 const tocLabel = collection === 'work' ? '案例目录' : '文章目录';
 ---
 
@@ -30,7 +44,7 @@ const tocLabel = collection === 'work' ? '案例目录' : '文章目录';
   ogType="article" ogImageWidth={shareImage?.attributes.width} ogImageHeight={shareImage?.attributes.height}
   publishedTime={publishedDate?.toISOString()} modifiedTime={revision?.toISOString()} articleTitle={title}>
 
-  <div class:list={['essay-shell', { 'has-toc': hasToc, 'essay-collection-work': collection === 'work' }]}>
+  <div id="top" class:list={['essay-shell', { 'has-toc': hasToc, 'essay-collection-work': collection === 'work', 'essay-handbook': handbook }]}>
     <article class:list={["essay", articleClass]}>
       <header class="essay-header">
         <h1 class="essay-title">{title}</h1>
@@ -43,9 +57,24 @@ const tocLabel = collection === 'work' ? '案例目录' : '文章目录';
         <details class="essay-toc-mobile">
           <summary>{tocLabel}</summary>
           <nav aria-label={tocLabel}>
-            {tocHeadings.map((heading: { slug: string; text: string }) => (
-              <a class="essay-toc-link" href={`#${heading.slug}`}>{heading.text}</a>
-            ))}
+            {handbook ? (
+              tocGroups.map((group) => (
+                <div class="toc-mobile-group">
+                  <a class="essay-toc-link toc-chapter-link" href={`#${group.slug}`}>{group.text}</a>
+                  {group.children.length > 0 && (
+                    <div class="toc-mobile-sublist">
+                      {group.children.map((sub) => (
+                        <a class="essay-toc-link toc-sublink" href={`#${sub.slug}`}>{sub.text}</a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))
+            ) : (
+              tocHeadings.map((heading: { slug: string; text: string }) => (
+                <a class="essay-toc-link" href={`#${heading.slug}`}>{heading.text}</a>
+              ))
+            )}
           </nav>
         </details>
       )}
@@ -59,11 +88,36 @@ const tocLabel = collection === 'work' ? '案例目录' : '文章目录';
       hasToc && (
         <aside class="essay-toc" aria-label={tocLabel}>
           <nav class="essay-toc-nav">
-            {tocHeadings.map((heading: { depth: number; slug: string; text: string }) => (
-              <a class:list={['essay-toc-link', `depth-${heading.depth}`]} href={`#${heading.slug}`}>
-                {heading.text}
-              </a>
-            ))}
+            {handbook ? (
+              <>
+                <div class="toc-sidebar-title">{tocLabel}</div>
+                {tocGroups.map((group, idx) => (
+                  group.children.length > 0 ? (
+                    <details class="toc-group" open={idx === 0}>
+                      <summary class="toc-group-summary">
+                        <a class="essay-toc-link toc-chapter-link" href={`#${group.slug}`}>{group.text}</a>
+                      </summary>
+                      <div class="toc-sublist">
+                        {group.children.map((sub) => (
+                          <a class="essay-toc-link toc-sublink" href={`#${sub.slug}`}>{sub.text}</a>
+                        ))}
+                      </div>
+                    </details>
+                  ) : (
+                    <div class="toc-group-flat">
+                      <a class="essay-toc-link toc-chapter-link" href={`#${group.slug}`}>{group.text}</a>
+                    </div>
+                  )
+                ))}
+                <a class="toc-back-top" href="#top">返回顶部 ↑</a>
+              </>
+            ) : (
+              tocHeadings.map((heading: { depth: number; slug: string; text: string }) => (
+                <a class:list={['essay-toc-link', `depth-${heading.depth}`]} href={`#${heading.slug}`}>
+                  {heading.text}
+                </a>
+              ))
+            )}
           </nav>
         </aside>
       )
@@ -677,6 +731,321 @@ const tocLabel = collection === 'work' ? '案例目录' : '文章目录';
 
 
   }
+
+  /* Handbook mode: left collapsible 2-level TOC, airy 16px/1.85 typography, full-column-width diagrams. */
+  .essay-handbook {
+    --handbook-text-width: 728px;
+  }
+
+  .essay-handbook .essay-header,
+  .essay-handbook .essay-toc-mobile,
+  .essay-handbook .essay-related,
+  .essay-handbook .essay-body :global(p:not(:has(> img:only-child))),
+  .essay-handbook .essay-body :global(p:has(> img:only-child)),
+  .essay-handbook .essay-body :global(figure),
+  .essay-handbook .essay-body :global(table),
+  .essay-handbook .essay-body :global(h1),
+  .essay-handbook .essay-body :global(h2),
+  .essay-handbook .essay-body :global(h3),
+  .essay-handbook .essay-body :global(h4),
+  .essay-handbook .essay-body :global(ul),
+  .essay-handbook .essay-body :global(ol),
+  .essay-handbook .essay-body :global(pre),
+  .essay-handbook .essay-body :global(blockquote),
+  .essay-handbook .essay-body :global(hr),
+  .essay-handbook .essay-body :global(figcaption) {
+    width: min(100%, var(--handbook-text-width));
+  }
+
+  .essay-handbook .essay-body {
+    line-height: 1.85;
+    -webkit-font-smoothing: auto;
+    -moz-osx-font-smoothing: auto;
+  }
+
+  .essay-handbook .essay-body :global(p),
+  .essay-handbook .essay-body :global(li) {
+    font-size: 16px;
+    line-height: 1.85;
+  }
+
+  .essay-handbook .essay-body :global(p) {
+    margin: 15px 0 0;
+  }
+
+  .essay-handbook .essay-body :global(blockquote p) {
+    margin: 0 0 10px;
+  }
+
+  .essay-handbook .essay-body :global(blockquote p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .essay-handbook .essay-body :global(strong) {
+    font-weight: 650;
+  }
+
+  .essay-handbook .essay-body :global(h2) {
+    font-size: clamp(23px, 2.6vw, 28px);
+    font-weight: 700;
+    line-height: 1.38;
+    letter-spacing: -0.015em;
+    color: var(--color-text-heading);
+    margin: 60px auto 20px;
+    padding-top: 28px;
+    border-top: var(--divider-strong);
+  }
+
+  .essay-handbook .essay-body :global(h2:first-of-type) {
+    margin-top: 44px;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .essay-handbook .essay-body :global(h3) {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    color: var(--color-text-heading);
+    margin: 44px auto 16px;
+    scroll-margin-top: 96px;
+  }
+
+  .essay-handbook .essay-body :global(h4) {
+    font-size: 17px;
+    font-weight: 650;
+    line-height: 1.5;
+    color: var(--color-text-heading);
+    margin: 30px auto 10px;
+    scroll-margin-top: 96px;
+  }
+
+  .essay-handbook .essay-body :global(:is(h2, h3, h4) + p),
+  .essay-handbook .essay-body :global(:is(h2, h3, h4) + ul),
+  .essay-handbook .essay-body :global(:is(h2, h3, h4) + ol),
+  .essay-handbook .essay-body :global(:is(h2, h3, h4) + blockquote),
+  .essay-handbook .essay-body :global(:is(h2, h3, h4) + table) {
+    margin-top: 0;
+  }
+
+  .essay-handbook .essay-body :global(p:has(> img:only-child)),
+  .essay-handbook .essay-body :global(figure) {
+    margin: 28px auto;
+  }
+
+  .essay-handbook .essay-body :global(img) {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    border-radius: 14px;
+  }
+
+  .essay-handbook .toc-sidebar-title {
+    font-size: var(--text-summary);
+    font-weight: 700;
+    color: var(--color-text-heading);
+    letter-spacing: -0.01em;
+    padding: 0 var(--space-8) var(--space-12);
+    border-bottom: var(--divider-subtle);
+  }
+
+  .essay-handbook .toc-group,
+  .essay-handbook .toc-group-flat {
+    padding: var(--space-8) 0;
+    border-bottom: var(--divider-subtle);
+  }
+
+  .essay-handbook .toc-group-summary {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  .essay-handbook .toc-group-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .essay-handbook .toc-group-summary::before {
+    content: '▸';
+    flex: none;
+    margin-top: 6px;
+    font-size: 11px;
+    line-height: 1;
+    color: var(--color-text-tertiary);
+    transition: transform 0.16s ease, color 0.16s ease;
+  }
+
+  .essay-handbook .toc-group[open] > .toc-group-summary::before {
+    transform: rotate(90deg);
+    color: var(--color-text-heading);
+  }
+
+  .essay-handbook .toc-chapter-link {
+    flex: 1;
+    padding: 4px 6px;
+    font-size: 13.5px;
+    font-weight: var(--weight-semibold);
+    line-height: 1.5;
+    color: var(--color-text);
+  }
+
+  .essay-handbook .toc-sublist {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 4px 0 2px 14px;
+    padding-left: 8px;
+    border-left: var(--divider-subtle);
+  }
+
+  .essay-handbook .toc-sublink {
+    padding: 4px 8px;
+    font-size: 13px;
+    font-weight: var(--weight-normal);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  .essay-handbook .toc-sublink.is-active {
+    color: var(--color-link);
+    font-weight: var(--weight-medium);
+    background: var(--color-hover);
+    box-shadow: inset 2px 0 var(--color-link);
+  }
+
+  .essay-handbook .toc-chapter-link.is-active {
+    color: var(--color-link);
+    box-shadow: none;
+    background: var(--color-hover);
+  }
+
+  .essay-handbook .toc-back-top {
+    display: inline-block;
+    margin-top: var(--space-16);
+    padding: 4px var(--space-8);
+    font-size: 13px;
+    color: var(--color-link);
+    text-decoration: none;
+  }
+
+  .essay-handbook .toc-back-top:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .essay-handbook .toc-mobile-group {
+    padding: 6px 0;
+    border-bottom: var(--divider-subtle);
+  }
+
+  .essay-handbook .toc-mobile-group:last-child {
+    border-bottom: 0;
+  }
+
+  .essay-handbook .toc-mobile-sublist {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 4px 0 4px 12px;
+    padding-left: 10px;
+    border-left: var(--divider-subtle);
+  }
+
+  @media (min-width: 72em) {
+    .essay-shell.essay-handbook.has-toc {
+      display: grid;
+      grid-template-columns: 256px minmax(0, 760px) minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+      width: 100%;
+      box-sizing: border-box;
+      padding-inline: var(--space-24);
+      margin-inline: auto;
+    }
+
+    .essay-shell.essay-handbook.has-toc .essay-toc-mobile {
+      display: none;
+    }
+
+    .essay-shell.essay-handbook.has-toc .essay-toc {
+      display: block;
+      grid-column: 1;
+      grid-row: 1;
+      justify-self: start;
+      width: min(268px, 100%);
+      height: 100%;
+      padding: var(--space-24) 0 0;
+    }
+
+    .essay-shell.essay-handbook.has-toc .essay-toc-nav {
+      position: sticky;
+      top: 84px;
+      max-height: calc(100vh - 108px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 12px;
+      gap: 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-border) transparent;
+    }
+
+    .essay-shell.essay-handbook.has-toc .essay-toc-nav::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .essay-shell.essay-handbook.has-toc .essay-toc-nav::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .essay-shell.essay-handbook.has-toc .essay-toc-nav::-webkit-scrollbar-thumb {
+      background: var(--color-border);
+      border-radius: 999px;
+    }
+
+    .essay-shell.essay-handbook.has-toc .essay {
+      grid-column: 2;
+      grid-row: 1;
+      min-width: 0;
+      padding-inline: var(--space-16);
+    }
+  }
+
+  @media (min-width: 85em) {
+    .essay-shell.essay-handbook.has-toc {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 760px) minmax(0, 1fr);
+      gap: 0;
+      padding-inline: 0;
+    }
+
+    .essay-shell.essay-handbook.has-toc .essay-toc {
+      justify-self: start;
+      width: min(336px, 100%);
+      padding-left: var(--space-56);
+      padding-right: var(--space-24);
+      box-sizing: border-box;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .essay-handbook .essay-body :global(h2) {
+      font-size: 22px;
+      margin: 48px auto 16px;
+      padding-top: 22px;
+    }
+
+    .essay-handbook .essay-body :global(h3) {
+      font-size: 19px;
+      margin: 34px auto 12px;
+    }
+
+    .essay-handbook .essay-body :global(img) {
+      border-radius: 10px;
+    }
+  }
 </style>
 
 <script is:inline>
@@ -684,9 +1053,15 @@ const tocLabel = collection === 'work' ? '案例目录' : '文章目录';
     const links = Array.from(document.querySelectorAll('.essay-toc-link'));
     if (!links.length) return;
 
-    links.forEach(link => link.addEventListener('click', () => {
-      const disclosure = link.closest('details');
-      if (disclosure) disclosure.open = false;
+    links.forEach(link => link.addEventListener('click', (event) => {
+      const mobileDisclosure = link.closest('.essay-toc-mobile');
+      if (mobileDisclosure) mobileDisclosure.open = false;
+
+      const desktopGroup = link.closest('.essay-toc .toc-group');
+      if (desktopGroup && link.closest('summary')) {
+        event.stopPropagation();
+        desktopGroup.open = true;
+      }
     }));
 
     const uniqueLinks = links.filter((link, index) => links.findIndex(other => other.getAttribute('href') === link.getAttribute('href')) === index);
@@ -702,9 +1077,11 @@ const tocLabel = collection === 'work' ? '案例目录' : '文章目录';
 
     if (!items.length) return;
 
+    let lastActiveGroup = null;
     const setActive = (activeLink) => {
+      const href = activeLink.getAttribute('href');
       links.forEach((link) => {
-        const isActive = link.getAttribute('href') === activeLink.getAttribute('href');
+        const isActive = link.getAttribute('href') === href;
         link.classList.toggle('is-active', isActive);
         if (isActive) {
           link.setAttribute('aria-current', 'true');
@@ -712,6 +1089,25 @@ const tocLabel = collection === 'work' ? '案例目录' : '文章目录';
           link.removeAttribute('aria-current');
         }
       });
+
+      const desktopActive = Array.from(document.querySelectorAll('.essay-toc .essay-toc-link'))
+        .find((l) => l.getAttribute('href') === href);
+      const activeGroup = desktopActive?.closest('.toc-group') ?? null;
+      if (activeGroup !== lastActiveGroup) {
+        document.querySelectorAll('.essay-toc .toc-group').forEach((g) => {
+          g.open = g === activeGroup;
+        });
+        lastActiveGroup = activeGroup;
+      }
+      if (desktopActive && desktopActive.closest('.essay-toc-nav')) {
+        const nav = desktopActive.closest('.essay-toc-nav');
+        const linkTop = desktopActive.offsetTop;
+        const linkBottom = linkTop + desktopActive.offsetHeight;
+        if (linkTop < nav.scrollTop || linkBottom > nav.scrollTop + nav.clientHeight) {
+          if (linkTop < nav.scrollTop) nav.scrollTop = linkTop;
+          else nav.scrollTop = linkBottom - nav.clientHeight;
+        }
+      }
     };
 
     const updateActive = () => {

@@ -14,11 +14,9 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content, headings } = await post.render();
 const { title, date, summary, cover } = post.data;
-const technicalLongreadSlugs = new Set(['token', 'personal-ai-workflow']);
-const articleClass = technicalLongreadSlugs.has(post.slug) ? 'essay-technical-longread' : undefined;
 const updatedDate = getArticleRevision(post);
 ---
 
-<EssayLayout summary={summary} cover={cover} publishedDate={date} updatedDate={updatedDate} collection="writing" currentSlug={post.slug} title={title} date={date} headings={headings} articleClass={articleClass}>
+<EssayLayout summary={summary} cover={cover} publishedDate={date} updatedDate={updatedDate} collection="writing" currentSlug={post.slug} title={title} date={date} headings={headings}>
   <Content />
 </EssayLayout>
