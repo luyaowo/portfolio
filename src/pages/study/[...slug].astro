@@ -15,6 +15,6 @@ const { Content, headings } = await post.render();
 const { title, date, summary, cover } = post.data;
 ---
 
-<EssayLayout summary={summary} cover={cover} publishedDate={date} collection="study" currentSlug={post.slug} title={title} headings={headings}>
+<EssayLayout keywords={post.data.tags} summary={summary} cover={cover} publishedDate={date} collection="study" currentSlug={post.slug} title={title} headings={headings}>
   <Content />
 </EssayLayout>

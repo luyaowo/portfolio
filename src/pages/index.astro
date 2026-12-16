@@ -159,7 +159,7 @@ const sections = [
     direction = Math.sign(top - from);
     root.classList.add('home-sliding');
     function step(now: number) {
-      const t = Math.max(0, Math.min(1, (now - start) / 1050));
+      const t = Math.max(0, Math.min(1, (now - start) / 700));
       const progress = (1 - Math.cos(Math.PI * t)) / 2;
       window.scrollTo({ top: from + (top - from) * progress, behavior: 'instant' });
       if (t < 1) frame = requestAnimationFrame(step);

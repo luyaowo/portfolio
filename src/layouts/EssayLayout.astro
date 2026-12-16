@@ -3,8 +3,11 @@ import Layout from './Layout.astro';
 import RelatedArticles from '../components/RelatedArticles.astro';
 import WorkImagePreview from '../components/WorkImagePreview.astro';
 import { getImage } from 'astro:assets';
+import { getEditorialTopics } from '../data/editorial-topics';
 
-const { title, date, headings = [], articleClass, summary, cover, publishedDate, updatedDate, collection, currentSlug } = Astro.props;
+const { title, date, headings = [], articleClass, summary, cover, publishedDate, updatedDate, collection, keywords, currentSlug } = Astro.props;
+const topicNames = getEditorialTopics(collection, currentSlug).map(topic => topic.name);
+const articleKeywords = [...new Set([...(keywords ?? []), ...topicNames])];
 const handbook = collection === 'writing' || collection === 'study';
 const revision = updatedDate instanceof Date && publishedDate instanceof Date && updatedDate > publishedDate
   ? updatedDate : undefined;
@@ -41,6 +44,8 @@ const tocLabel = collection === 'work' ? '案例目录' : '文章目录';
 ---
 
 <Layout title={`${title} · 路遥知玛丽`} description={summary} ogImage={ogImage}
+  articleSection={collection === 'work' ? '作品案例' : collection === 'study' ? '设计研习' : '文章与随笔'}
+  keywords={articleKeywords}
   ogType="article" ogImageWidth={shareImage?.attributes.width} ogImageHeight={shareImage?.attributes.height}
   publishedTime={publishedDate?.toISOString()} modifiedTime={revision?.toISOString()} articleTitle={title}>
 

@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import { apps } from '../../data/apps';
+import { apps, productEntity } from '../../data/apps';
 
 const projects = (await getCollection('work')).filter((project) => !project.data.draft);
 const filters = [
@@ -34,11 +34,26 @@ const sortedProjects = projects.sort((a, b) => {
   }
   return b.data.date.getTime() - a.data.date.getTime();
 });
+const site = Astro.site ?? Astro.url;
+const items = [
+  ...apps.map(app => productEntity(app, site)),
+  ...sortedProjects.map(({ slug, data }) => {
+    const url = new URL(`/work/${slug}/`, site).href;
+    return { '@type': 'Article', '@id': url + '#article', url, headline: data.title };
+  }),
+];
+const workList = {
+  '@type': 'ItemList',
+  '@id': new URL('/work/#list', site).href,
+  name: '应用开发与设计作品',
+  numberOfItems: items.length,
+  itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, item })),
+};
 const workListSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 240px, 312px';
 const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px) calc((100vw - 116px) / 2), 452px';
 ---
 
-<Layout title="应用开发与设计作品 · 路遥知玛丽" description="我做的个人应用，以及参与过的产品设计、交互设计与 AI 应用实践。">
+<Layout pageEntity={workList} title="应用开发与设计作品 · 路遥知玛丽" description="我做的个人应用，以及参与过的产品设计、交互设计与 AI 应用实践。">
   <div class="work-shell is-grid" data-default-view="grid">
     <section class="work-column work-overview" aria-labelledby="work-title">
       <div class="work-header-row">

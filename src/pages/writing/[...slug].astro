@@ -17,6 +17,6 @@ const { title, date, summary, cover } = post.data;
 const updatedDate = getArticleRevision(post);
 ---
 
-<EssayLayout summary={summary} cover={cover} publishedDate={date} updatedDate={updatedDate} collection="writing" currentSlug={post.slug} title={title} date={date} headings={headings}>
+<EssayLayout keywords={post.data.tags} summary={summary} cover={cover} publishedDate={date} updatedDate={updatedDate} collection="writing" currentSlug={post.slug} title={title} date={date} headings={headings}>
   <Content />
 </EssayLayout>

@@ -12,28 +12,46 @@ const {
   publishedTime,
   modifiedTime,
   articleTitle,
+  articleSection,
+  keywords,
+  pageEntity,
   privatePage = false
 } = Astro.props;
 
 const siteUrl = Astro.site?.origin ?? "https://luyao.studio";
 const pageUrl = new URL(Astro.url.pathname, siteUrl).toString();
 const isProfilePage = /^\/about\/?$/.test(Astro.url.pathname);
+const profileUrl = isProfilePage ? pageUrl : `${siteUrl}/about/`;
 const ogImageVersion = "2";
 const ogImageUrl = new URL(ogImage, siteUrl);
 ogImageUrl.searchParams.set("v", ogImageVersion);
+// 仅使用公开网名和专业信息，不从 About 的个人资料或联系方式自动生成。
 const author = {
   '@type': 'Person',
   '@id': `${siteUrl}/#author`,
   name: '路遥知玛丽',
-  url: `${siteUrl}/about`,
+  url: profileUrl,
+  mainEntityOfPage: { '@id': `${profileUrl}#webpage` },
   jobTitle: 'AI 产品工程师',
-  description: '以「路遥知玛丽」为网名的 AI 产品工程师，在 luyao.studio 分享应用开发、设计作品、AI 实践、摄影与写作。',
+  description: '路遥知玛丽是一名 AI 产品工程师，在 luyao.studio 分享智能体开发、产品设计和独立开发实践，也记录摄影与生活。',
+  knowsAbout: [
+    'AI 产品设计',
+    'AI 智能体（AI Agent）',
+    '检索增强生成（RAG）',
+    'AI 辅助开发（AI Coding）',
+    '个人 AI 工作流',
+    '交互设计',
+    '设计系统',
+    '独立开发',
+  ],
   sameAs: [
     'https://github.com/luyaowo',
     'https://www.instagram.com/luyao_owo/',
     'https://xhslink.com/m/6YY41S0QMoI',
   ],
 };
+const mainEntityId = isProfilePage ? author['@id']
+  : ogType === 'article' ? `${pageUrl}#article` : pageEntity?.['@id'];
 const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -49,19 +67,23 @@ const structuredData = {
       author: { '@id': author['@id'] },
     },
     {
-      '@type': isProfilePage ? 'ProfilePage' : 'WebPage',
+      '@type': isProfilePage ? 'ProfilePage' : pageEntity?.['@type'] === 'ItemList' ? 'CollectionPage' : 'WebPage',
       '@id': `${pageUrl}#webpage`,
       url: pageUrl,
       name: title,
       description,
       inLanguage: lang,
       isPartOf: { '@id': `${siteUrl}/#website` },
-      ...(isProfilePage ? { mainEntity: { '@id': author['@id'] } } : {}),
+      mainEntity: mainEntityId ? { '@id': mainEntityId } : undefined,
     },
+    ...(pageEntity ? [pageEntity] : []),
     ...(ogType === 'article' ? [{
       '@type': 'Article',
       '@id': `${pageUrl}#article`,
       headline: articleTitle ?? title,
+      articleSection,
+      keywords: keywords?.length ? keywords : undefined,
+      isPartOf: { '@id': `${siteUrl}/#website` },
       description,
       url: pageUrl,
       image: ogImageUrl.toString(),
@@ -97,9 +119,10 @@ const isCurrent = (href: string) => Astro.url.pathname === href ||
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		<meta name="description" content={description} />
-		<meta name="author" content="路遥知玛丽" />
+		<meta name="author" content={author.name} />
 		<meta name="robots" content={privatePage ? 'noindex, nofollow, noarchive' : 'index, follow'} />
 		<link rel="canonical" href={pageUrl} />
+		{!privatePage && <link rel="alternate" type="application/rss+xml" title="路遥知玛丽 · 文章与思考" href={`${siteUrl}/rss.xml`} />}
 		<meta property="og:type" content={ogType} />
 		{publishedTime && <meta property="article:published_time" content={publishedTime} />}
 		{modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}

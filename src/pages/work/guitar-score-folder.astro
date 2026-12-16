@@ -1,5 +1,6 @@
 ---
 import { Image, getImage } from 'astro:assets';
+import { guitarApp, productEntity } from '../../data/apps';
 import Layout from '../../layouts/Layout.astro';
 import GuitarScoreCover from '../../components/GuitarScoreCover.astro';
 import song from '../../assets/apps/guitar-score-folder/song.png';
@@ -76,6 +77,14 @@ const architectureColumns = [
 <Layout
   title="吉他谱夹 · Guitar Score Folder · 路遥知玛丽"
   description={description}
+  pageEntity={{
+    ...productEntity(guitarApp, Astro.site ?? Astro.url),
+    description,
+    alternateName: 'Guitar Score Folder',
+    image: new URL(shareImage.src, Astro.site ?? Astro.url).href,
+    sameAs: [experience],
+    featureList: [...workflowSteps, ...architectureColumns].map(feature => feature.title),
+  }}
   ogImage={shareImage.src}
   ogImageWidth={shareImage.attributes.width}
   ogImageHeight={shareImage.attributes.height}

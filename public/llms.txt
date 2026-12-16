@@ -1,0 +1,23 @@
+# 路遥知玛丽
+
+> luyao.studio 是 AI 产品工程师路遥知玛丽的个人网站，收录 AI 应用开发、产品设计和独立开发案例，以及相关的文章与设计研习。
+
+## 作品与独立开发
+
+- [全部作品](https://luyao.studio/work/)
+- [售后维修智能体](https://luyao.studio/work/aftersales-agent/)，介绍维修咨询与申请的多轮对话流程，以及用 Dify 搭建原型的过程。
+- [且记](https://luyao.studio/writing/formatted/)，一篇关于开发清单软件的文章，记录需求来源和产品取舍。
+- [吉他谱夹](https://luyao.studio/work/guitar-score-folder/)，面向 iPad 的本地电子谱夹，支持导入图片和 PDF，并将谱页整理成连续谱。
+
+## AI 研究与工程实践
+
+- [全部文章](https://luyao.studio/writing/)
+- [如何搭建自己的个人 AI 工作流](https://luyao.studio/writing/personal-ai-workflow/)，讨论上下文管理、知识复用与跨平台任务交接。
+- [企业级 AI 架构与工程落地](https://luyao.studio/writing/enterprise-ai-architecture/)，讨论工作流、智能体与业务本体的分工，以及架构选型与工程治理。
+- [你不知道的大模型：Claude Code](https://luyao.studio/writing/claude-code/)，介绍任务交代、权限模式、上下文管理和验收方法。
+
+## 设计研习
+
+- [全部设计研习](https://luyao.studio/study/)
+- [动态色彩与设计令牌 Tokens](https://luyao.studio/study/material-you-dynamic/)，解读 Material Design 3 的动态色彩、设计令牌和适应性设计。
+- [Figma 约束与自动布局](https://luyao.studio/study/figma-constraints-autolayout/)，整理 Constraints、Auto Layout 和尺寸调整的用法。
