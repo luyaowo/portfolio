@@ -46,4 +46,6 @@
 <text x="51" y="732.5" dy=".35em" font-size="14px" font-weight="400" fill="var(--c45x6)">关键决策、授权、验收、异常处理。</text>
 <text x="334.59375" y="777.5" dy=".35em" font-size="14px" font-weight="400" fill="var(--c46x6)">↓</text>
 <rect x="12" y="795" width="656" height="74" rx="10px" fill="var(--c47x6)" stroke="var(--c47x7)" stroke-width="1px"/>
+<text x="340" y="820" dy=".35em" text-anchor="middle" font-size="16px" font-weight="600" fill="var(--fig-fg)">更可控、可验证的 AI 工作过程</text>
+<text x="340" y="844" dy=".35em" text-anchor="middle" font-size="16px" font-weight="600" fill="var(--fig-fg)">多种保障机制共同降低实际风险。</text>
 <text x="16" y="891" dy=".35em" font-size="13px" font-weight="400" fill="var(--c48x6)">五层为本文提炼的可靠性设计视角，不是固定执行顺序，各任务所需控制强度不同。</text></svg>

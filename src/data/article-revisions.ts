@@ -3,7 +3,7 @@
 // Add a date here when an article is revised; layout-only changes do not count.
 const revisionDates: Record<string, string> = {
   'writing/enterprise-ai-architecture': '2026-12-16',
-  'writing/personal-ai-workflow': '2026-12-15',
+  'writing/personal-ai-workflow': '2026-12-16',
   'writing/agent': '2026-09-03',
   'writing/token': '2026-09-03',
   'writing/claude-code': '2026-09-03',
