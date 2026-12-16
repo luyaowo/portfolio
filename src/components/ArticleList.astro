@@ -235,6 +235,10 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
     transition: color 0.18s ease, background-color 0.18s ease;
   }
 
+  @media (any-pointer: coarse) {
+    .toggle-btn { width: 44px; height: 44px; }
+  }
+
   .toggle-btn:hover {
     color: var(--color-text-heading);
   }

@@ -1,4 +1,6 @@
 ---
+slug: new-year-campaign
+categories: [campaign]
 title: "元旦活动运营"
 date: 2026-01-01
 summary: "面向患者服务的新年关怀活动，包含 AI 福卡和节日互动 H5，通过个性化祝福、轻互动、分享及礼品领取等形式，增强用户参与和节日关怀，并探索 AIGC 在患者服务活动中的应用。"

@@ -1,4 +1,5 @@
 ---
+slug: internet-hospital-patient-app
 title: "互联网医院患者端 APP"
 date: 2025-03-01
 summary: "互联网医院的核心患者端入口，覆盖问诊、术后程控、康复指导等业务，主导体系化改版与多版本持续迭代。"

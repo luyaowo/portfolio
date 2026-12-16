@@ -2,10 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import exoraUiCover from '../../assets/apps/covers/exora-ui.webp';
-import qiejiCover from '../../assets/apps/covers/qieji.webp';
-import guitarFolioCover from '../../assets/apps/covers/guitar-score-folder.webp';
-import pmWorkbenchCover from '../../assets/apps/covers/pm-workbench.webp';
+import { apps } from '../../data/apps';
 
 const projects = (await getCollection('work')).filter((project) => !project.data.draft);
 const filters = [
@@ -16,18 +13,17 @@ const filters = [
   { id: 'campaign', label: '运营活动' },
 ];
 const projectCategories = (project: (typeof projects)[number]) => {
-  if (project.slug === 'yuandan-fuka') return 'ai campaign';
-  if (project.slug === 'article-2026-01-01') return 'campaign';
-  return ({ AI: 'ai', 中后台: 'backend', APP: 'app' } as Record<string, string>)[project.data.type ?? ''] ?? '';
+  if (project.data.categories) return project.data.categories.join(' ');
+  return ({ AI: 'ai', 中后台: 'backend', APP: 'app', 运营: 'campaign' } as Record<string, string>)[project.data.type ?? ''] ?? '';
 };
 // 列出的项目按此顺序排列，其余项目按日期倒序。
 const WORK_ORDER = [
   'aftersales-agent',
   'yuandan-fuka',
-  'article-2025-10-01',
-  '2025',
-  'app',
-  'article-2026-01-01',
+  'operations-dashboard',
+  'work-in-progress-inventory',
+  'internet-hospital-patient-app',
+  'new-year-campaign',
   'maokaplanet-202410',
 ];
 const sortedProjects = projects.sort((a, b) => {
@@ -38,12 +34,8 @@ const sortedProjects = projects.sort((a, b) => {
   }
   return b.data.date.getTime() - a.data.date.getTime();
 });
-const qiejiWebsite = 'https://luyaowo.github.io/qieji-site/';
-const pmWorkbenchWebsite = 'https://luyaowo.github.io/pm-proto-agent/';
-const exoraUiWebsite = 'https://luyaowo.github.io/exora-ui/';
 const workListSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 240px, 312px';
-const appsGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) calc((100vw - 60px) / 2), 300px';
-const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) calc((100vw - 72px) / 2), 452px';
+const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px) calc((100vw - 116px) / 2), 452px';
 ---
 
 <Layout title="应用开发与设计作品 · 路遥知玛丽" description="我做的个人应用，以及参与过的产品设计、交互设计与 AI 应用实践。">
@@ -68,94 +60,23 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px)
       <section class="apps" aria-labelledby="apps-title">
         <h2 class="section-title" id="apps-title">应用开发</h2>
         <div class="apps-list">
-          <a class="app-card project-card" href={exoraUiWebsite} target="_blank" rel="noreferrer" aria-label="Exora UI 文档站">
-            <figure class="item-cover app-cover" aria-hidden="true">
-              <Image
-                src={exoraUiCover}
-                alt=""
-                widths={[320, 480, 640, 960]}
-                sizes={appsGridSizes}
-                data-list-sizes={workListSizes}
-                data-grid-sizes={appsGridSizes}
-                format="webp"
-                quality={86}
-                loading="eager"
-                decoding="async"
-              />
-            </figure>
-            <div class="item-copy">
-              <p class="item-roles">开源设计系统 · React 组件库</p>
-              <h3>Exora UI</h3>
-              <p class="item-summary">一套移动端 UI 组件库，包含基础组件、图标及太空主题缺省页插画。</p>
-            </div>
-            <span class="case-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="app-card project-card" href={qiejiWebsite} aria-label="且记官网">
-            <figure class="item-cover app-cover" aria-hidden="true">
-              <Image
-                src={qiejiCover}
-                alt=""
-                widths={[320, 480, 640, 960]}
-                sizes={appsGridSizes}
-                data-list-sizes={workListSizes}
-                data-grid-sizes={appsGridSizes}
-                format="webp"
-                quality={86}
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-            <div class="item-copy">
-              <p class="item-roles">macOS 桌面应用</p>
-              <h3>且记</h3>
-              <p class="item-summary">一款 Mac 桌面便签工具，用来随手记录一些事情。</p>
-            </div>
-            <span class="case-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="app-card project-card" href="/work/guitar-score-folder">
-            <figure class="item-cover app-cover" aria-hidden="true">
-              <Image
-                src={guitarFolioCover}
-                alt=""
-                widths={[320, 480, 640, 960]}
-                sizes={appsGridSizes}
-                data-list-sizes={workListSizes}
-                data-grid-sizes={appsGridSizes}
-                format="webp"
-                quality={86}
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-            <div class="item-copy">
-              <p class="item-roles">iPad 网页应用</p>
-              <h3>吉他谱夹</h3>
-              <p class="item-summary">一款吉他谱管理工具，支持重复段落展开，方便连续看谱和弹奏。</p>
-            </div>
-            <span class="case-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="app-card project-card" href={pmWorkbenchWebsite} aria-label="PM 工作台官网">
-            <figure class="item-cover app-cover" aria-hidden="true">
-              <Image
-                src={pmWorkbenchCover}
-                alt=""
-                widths={[320, 480, 640, 960]}
-                sizes={appsGridSizes}
-                data-list-sizes={workListSizes}
-                data-grid-sizes={appsGridSizes}
-                format="webp"
-                quality={86}
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-            <div class="item-copy">
-              <p class="item-roles">macOS 桌面应用</p>
-              <h3>PM 工作台</h3>
-              <p class="item-summary">将交互原型与需求文档整合在一起，支持同步编辑与统一交付。</p>
-            </div>
-            <span class="case-arrow" aria-hidden="true">→</span>
-          </a>
+          {apps.map(({ title, role, href, summary, cover }, index) => (
+            <a class="app-card project-card" href={href}
+              target={href.startsWith('https:') ? '_blank' : undefined}
+              rel={href.startsWith('https:') ? 'noreferrer' : undefined}>
+              <figure class="item-cover app-cover" aria-hidden="true">
+                <Image src={cover} alt="" widths={[320, 480, 640, 960]}
+                  sizes={workGridSizes} data-list-sizes={workListSizes} data-grid-sizes={workGridSizes}
+                  format="webp" quality={86} loading={index < 2 ? 'eager' : 'lazy'} decoding="async" />
+              </figure>
+              <div class="item-copy">
+                <p class="item-roles">{role}</p>
+                <h3>{title}</h3>
+                <p class="item-summary">{summary}</p>
+              </div>
+              <span class="case-arrow" aria-hidden="true">→</span>
+            </a>
+          ))}
         </div>
       </section>
     </section>
@@ -359,6 +280,10 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px)
     transform: scale(0.95);
   }
 
+  @media (any-pointer: coarse) {
+    .toggle-btn { width: 44px; height: 44px; }
+  }
+
   .toggle-btn:hover {
     color: var(--color-text-heading);
   }
@@ -535,11 +460,11 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px)
     .project-card:hover .case-arrow { transform: translateX(3px); }
   }
 
-  /* ==================== GRID VIEW (APPS 3-COL · PORTFOLIO 2-COL) ==================== */
+  /* ==================== GRID VIEW (APPS 2-COL · PORTFOLIO 2-COL) ==================== */
   .is-grid .apps-list {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-28) var(--space-24);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-28);
     padding-top: var(--space-24);
     border-top: var(--divider-strong);
   }

@@ -1,4 +1,5 @@
 ---
+import WorkImagePreview from '../../components/WorkImagePreview.astro';
 import Layout from '../../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 
@@ -27,6 +28,7 @@ const photos = Object.entries(imageModules)
             class="photo"
             src={photo}
             alt={`摄影 ${String(index + 1).padStart(2, '0')}`}
+            width={Math.min(photo.width, 2560)}
             widths={[400, 800, 1200]}
             sizes="(max-width: 480px) calc(100vw - 88px), (max-width: 720px) calc((100vw - 104px) / 2), (max-width: 1024px) calc((100vw - 120px) / 3), (max-width: 1328px) calc((100vw - 136px) / 4), 298px"
             format="webp"
@@ -38,6 +40,7 @@ const photos = Object.entries(imageModules)
       ))}
     </section>
   </div>
+  <WorkImagePreview />
 </Layout>
 
 <style>
@@ -74,7 +77,7 @@ const photos = Object.entries(imageModules)
     display: block;
     width: 100%;
     height: auto;
-    border-radius: var(--radius-sm);
+    border-radius: 0;
   }
 
   @media (max-width: 1024px) {

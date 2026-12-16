@@ -25,6 +25,8 @@ const work = defineCollection({
       metaRight: z.string(),
       /** 项目类型：AI / APP / 中后台 / 运营 */
       type: z.string().optional(),
+      // 多分类或与原始项目类型不同的展示分类。
+      categories: z.array(z.enum(['ai', 'backend', 'app', 'campaign'])).min(1).optional(),
       period: z.string().optional(),
       status: z.string().optional(),
       /** 临时隐藏：列表与详情页都不生成，去掉这行就恢复 */

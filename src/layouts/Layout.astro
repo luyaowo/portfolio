@@ -288,8 +288,6 @@ const isCurrent = (href: string) => Astro.url.pathname === href ||
 </html>
 
 <style>
-	@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400..800&family=Noto+Serif+SC:wght@400;500;600&display=swap');
-
 	@font-face {
 		font-family: 'HeroSerif';
 		src: url('/fonts/hero-serif.woff2?v=2') format('woff2');
@@ -300,9 +298,9 @@ const isCurrent = (href: string) => Astro.url.pathname === href ||
 
 	:global(:root) {
 		color-scheme: light;
-		--font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', sans-serif;
-		--font-heading: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', sans-serif;
-		--font-serif: 'Songti SC', 'Noto Serif SC', 'STSong', Georgia, serif;
+		--font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+		--font-heading: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+		--font-serif: 'Songti SC', 'Noto Serif SC', 'STSong', 'SimSun', Georgia, serif;
 		--font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 		--font-brand: clamp(18px, 1.8vw, 21px);
 
@@ -317,7 +315,7 @@ const isCurrent = (href: string) => Astro.url.pathname === href ||
 		--text-heading-2: 24px;
 		--text-heading-3: 20px;
 		--text-title-article: clamp(32px, 4.2vw, 40px);
-		--text-title-page: clamp(28px, 4vw, 42px);
+		--text-title-page: clamp(32px, 5vw, 64px);
 		--text-title-card: clamp(18px, 1.7vw, 22px);
 		--text-summary: 16px;
 		--text-intro: 14px;

@@ -16,6 +16,10 @@ const legacyPaths = {
   '/design-study': '/study',
   '/design-study/card': '/study/card',
   '/ai': '/visual',
+  '/work/2025': '/work/work-in-progress-inventory',
+  '/work/article-2025-10-01': '/work/operations-dashboard',
+  '/work/app': '/work/internet-hospital-patient-app',
+  '/work/article-2026-01-01': '/work/new-year-campaign',
 };
 
 for (const [from, to] of Object.entries(legacyPaths)) {

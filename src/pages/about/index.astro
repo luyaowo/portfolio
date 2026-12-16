@@ -88,7 +88,7 @@ const profile = {
             <a href={social.href} target="_blank" rel="noreferrer">{social.name}</a>
           ))}
           <span class="email-follow">
-            <button type="button" aria-describedby="email-address">邮箱</button>
+            <button type="button" aria-describedby="email-address" aria-label="复制邮箱地址" aria-live="polite">邮箱</button>
             <span class="email-card" id="email-address" role="tooltip">{profile.email}</span>
           </span>
         </nav>
@@ -123,6 +123,23 @@ const profile = {
 
   <WalineComments />
 </Layout>
+<script>
+  const copy = document.querySelector<HTMLButtonElement>('.email-follow button');
+  const address = document.getElementById('email-address');
+  let reset: number;
+  if (copy && address) copy.addEventListener('click', async () => {
+    copy.focus({ preventScroll: true });
+    try {
+      await navigator.clipboard.writeText(address.textContent!.trim());
+      copy.textContent = '已复制';
+    } catch {
+      window.getSelection()?.selectAllChildren(address);
+      copy.textContent = '请手动复制';
+    }
+    window.clearTimeout(reset);
+    reset = window.setTimeout(() => { copy.textContent = '邮箱'; }, 2200);
+  });
+</script>
 
 <script>
   const wechatFollow = document.querySelector<HTMLDetailsElement>('.wechat-follow');
@@ -313,7 +330,7 @@ const profile = {
     box-shadow: var(--shadow-float);
     opacity: 0;
     visibility: hidden;
-    pointer-events: none;
+    user-select: text;
     transform: translateY(-4px);
     transition: opacity 0.16s ease, visibility 0.16s ease, transform 0.16s ease;
   }
