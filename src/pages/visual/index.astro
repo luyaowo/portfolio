@@ -8,10 +8,6 @@ import { aiGallery } from '../../data/ai-gallery';
   <section class="ai-page">
     <header class="ai-header">
       <h1>Visual</h1>
-      <p class="intro">
-        这里收录一些由模型参与生成的图像实验。<br />
-        它们既是视觉草图，也是对风格、材质与图像表达方式的持续探索。
-      </p>
     </header>
 
     <AIGallery images={aiGallery} />
@@ -28,7 +24,7 @@ import { aiGallery } from '../../data/ai-gallery';
   }
 
   .ai-header {
-    margin-bottom: var(--space-48);
+    margin-bottom: var(--space-32);
   }
 
   .ai-header h1 {
@@ -36,12 +32,6 @@ import { aiGallery } from '../../data/ai-gallery';
     font-family: var(--font-heading);
     font-size: var(--text-title-page);
     font-weight: var(--weight-semibold);
-    margin: 0 0 var(--space-12);
-  }
-
-  .intro {
-    font-size: var(--text-summary);
-    line-height: var(--leading-text);
-    color: var(--color-text-secondary);
+    margin: 0;
   }
 </style>

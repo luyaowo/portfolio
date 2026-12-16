@@ -71,7 +71,6 @@ const getSubtitle = (post: (typeof allPosts)[number]) => {
   <section class="study-page">
     <header class="study-header">
       <h1>Study</h1>
-      <p class="intro">设计原理、界面组件与工具研习。</p>
     </header>
 
     <nav class="tag-filters" aria-label="按标签筛选研习笔记">
@@ -160,7 +159,7 @@ const getSubtitle = (post: (typeof allPosts)[number]) => {
   }
 
   .study-header {
-    margin-bottom: var(--space-32);
+    margin-bottom: var(--space-24);
   }
 
   .study-header h1 {
@@ -168,14 +167,7 @@ const getSubtitle = (post: (typeof allPosts)[number]) => {
     font-family: var(--font-heading);
     font-size: var(--text-title-page);
     font-weight: var(--weight-semibold);
-    margin: 0 0 var(--space-12);
-  }
-
-  .intro {
     margin: 0;
-    font-size: var(--text-intro);
-    line-height: var(--leading-text);
-    color: var(--color-text-secondary);
   }
 
   /* ==================== EDITORIAL UNDERLINE FILTER BAR ==================== */
