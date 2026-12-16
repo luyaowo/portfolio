@@ -3,8 +3,6 @@ import Layout from '../../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import exoraUiCover from '../../assets/apps/covers/exora-ui.webp';
-import ontologyStudioCover from '../../assets/apps/covers/ontology-studio.webp';
-import enterpriseCourseCover from '../../assets/apps/covers/enterprise-ai-course.webp';
 import qiejiCover from '../../assets/apps/covers/qieji.webp';
 import guitarFolioCover from '../../assets/apps/covers/guitar-score-folder.webp';
 import pmWorkbenchCover from '../../assets/apps/covers/pm-workbench.webp';
@@ -89,50 +87,6 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px)
               <p class="item-roles">开源设计系统 · React 组件库</p>
               <h3>Exora UI</h3>
               <p class="item-summary">轻盈清透的 React 移动端组件库，内置 20 套星际风缺省页插画。文档站可在手机模拟器中试用 35 个组件，也可浏览 200 枚矢量图标。</p>
-            </div>
-            <span class="case-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="app-card project-card" href="/work/ontology-studio">
-            <figure class="item-cover app-cover" aria-hidden="true">
-              <Image
-                src={ontologyStudioCover}
-                alt=""
-                widths={[320, 480, 640, 960]}
-                sizes={appsGridSizes}
-                data-list-sizes={workListSizes}
-                data-grid-sizes={appsGridSizes}
-                format="webp"
-                quality={86}
-                loading="eager"
-                decoding="async"
-              />
-            </figure>
-            <div class="item-copy">
-              <p class="item-roles">AI 产品与工程架构 · 交互原型</p>
-              <h3>Ontology Studio</h3>
-              <p class="item-summary">面向制造业 ERP / MES / WMS / EAM 数据孤岛的主动式本体智能体平台，涵盖五库建模、规则检测、LangGraph 调查与受控 Action 闭环。</p>
-            </div>
-            <span class="case-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="app-card project-card" href="/demos/enterprise-ai-course/index.html">
-            <figure class="item-cover app-cover" aria-hidden="true">
-              <Image
-                src={enterpriseCourseCover}
-                alt=""
-                widths={[320, 480, 640, 960]}
-                sizes={appsGridSizes}
-                data-list-sizes={workListSizes}
-                data-grid-sizes={appsGridSizes}
-                format="webp"
-                quality={86}
-                loading="eager"
-                decoding="async"
-              />
-            </figure>
-            <div class="item-copy">
-              <p class="item-roles">交互式工程课程 · 8 讲归档</p>
-              <h3>企业级 AI 与本体智能体实战课</h3>
-              <p class="item-summary">面向 AI 产品工程师与 FDE 的八讲体系化交互教材，贯通业务本体、SQL 映射、FastAPI、图谱 KAG、LangGraph 与 OWL，含 165 张图示与 45 个交互实验。</p>
             </div>
             <span class="case-arrow" aria-hidden="true">→</span>
           </a>
