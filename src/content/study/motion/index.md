@@ -7,8 +7,6 @@ cover: cover.webp
 order: 2
 ---
 
-![motion 动效封面](cover.webp)
-
 动效设计的资料收藏页,持续更新中:
 
 - [5000 字干货!超详细的交互动效设计指南(优设网)](https://www.uisdc.com/motion-program)

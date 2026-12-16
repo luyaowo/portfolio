@@ -7,8 +7,6 @@ cover: cover.webp
 order: 6
 ---
 
-![Default 空状态封面](cover.webp)
-
 ## 定义
 
 在设备进行数据加载的过程中,首先需要请求服务器数据,若数据请求失败,则为缺省状态…

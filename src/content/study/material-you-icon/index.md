@@ -1,13 +1,11 @@
 ---
-title: 图标 · Material You
+title: 图标 Icon
 tags: [设计基础]
 date: 2022-07-10
 summary: 系统图标设计的要点整理——网格与关键线、描边与圆角、注意事项与视觉平衡,以及 MD3 图标定义的更新。
 cover: cover.webp
 order: 22
 ---
-
-![Material You 图标封面](cover.webp)
 
 今天我们不谈各种图标的分类,样式,只有讨论系统图标。
 

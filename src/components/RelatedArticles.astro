@@ -21,7 +21,7 @@ const suggestions = posts.filter(post => post.slug !== excludeSlug)
       {suggestions.map(post => (
         <li><a href={`/${post.collection}/${post.slug}`}>
           <span>{post.data.title}</span>
-          <time datetime={post.data.date.toISOString()}>{post.data.date.toLocaleDateString('zh-CN')}</time>
+          {collection !== 'study' && <time datetime={post.data.date.toISOString()}>{post.data.date.toLocaleDateString('zh-CN')}</time>}
         </a></li>
       ))}
     </ul>

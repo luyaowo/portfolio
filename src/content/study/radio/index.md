@@ -1,13 +1,11 @@
 ---
-title: 单选、复选与开关 · Material You
+title: 单选、复选与开关 Selection
 tags: [界面组件]
 date: 2022-10-09
 summary: Radio/Checkbox/Switch 单复选框与开关的整理——定义、注意事项(底部浮层、选择胶囊替代)与多类样式参考。
 cover: cover.webp
 order: 18
 ---
-
-![Material You 单复选封面](cover.webp)
 
 Radio 翻译为收音机,Switch 为开关。
 

@@ -1,16 +1,389 @@
 ---
-import ArticleList from '../../components/ArticleList.astro';
+import Layout from '../../layouts/Layout.astro';
+import StudyIcon from '../../components/StudyIcon.astro';
 import { getCollection } from 'astro:content';
-const posts = await getCollection('study');
+
+const allPosts = await getCollection('study');
+
+const PINNED_SLUGS = ['spline', 'ui-history', 'figma-constraints-autolayout'];
+const tags = ['设计基础', '界面组件', '工具与实践'];
+
+const subtitleMap: Record<string, string> = {
+  spline: '工具与实践 · 3D 交互',
+  'ui-history': '设计基础 · 演进脉络',
+  'figma-constraints-autolayout': '工具与实践 · Figma',
+  jieda: '设计基础 · 问答笔记',
+  motion: '设计基础 · 缓动与过渡',
+  navigation: '界面组件 · 信息架构',
+  filter: '界面组件 · 条件筛选',
+  default: '界面组件 · 缺省状态',
+  card: '界面组件 · 信息容器',
+  form: '界面组件 · 数据录入',
+  list: '界面组件 · 列表与单元格',
+  search: '界面组件 · 检索交互',
+  menus: '界面组件 · 操作菜单',
+  picker: '界面组件 · 选择器',
+  'tab-bar': '界面组件 · 底部导航',
+  'material-you-space-grid-layout': '设计基础 · 网格与留白',
+  'top-app-bar': '界面组件 · 顶部导航',
+  'material-you-divider': '界面组件 · 视觉分隔',
+  radio: '界面组件 · 选择控件',
+  chips: '界面组件 · 轻量标签',
+  dialog: '界面组件 · 弹窗与反馈',
+  'material-you-button': '界面组件 · 交互触发',
+  'material-you-icon': '设计基础 · 视觉符号',
+  'material-you-text': '设计基础 · 排印系统',
+  'material-you-color2': '设计基础 · 色彩应用',
+  'material-you-color': '设计基础 · 色彩原理',
+  'material-you-dynamic': '设计基础 · 设计令牌',
+};
+
+const pinnedPosts = PINNED_SLUGS
+  .map((slug) => allPosts.find((p) => p.slug === slug))
+  .filter((p): p is (typeof allPosts)[number] => Boolean(p));
+
+const restPosts = allPosts
+  .filter((p) => !PINNED_SLUGS.includes(p.slug))
+  .sort((a, b) => {
+    const ao = (a.data as { order?: number }).order;
+    const bo = (b.data as { order?: number }).order;
+    if (typeof ao === 'number' && typeof bo === 'number') return ao - bo;
+    if (typeof ao === 'number') return -1;
+    if (typeof bo === 'number') return 1;
+    return b.data.date.getTime() - a.data.date.getTime();
+  });
+
+const tagCounts = Object.fromEntries(
+  tags.map((tag) => [
+    tag,
+    allPosts.filter((post) => ((post.data as { tags?: string[] }).tags ?? []).includes(tag)).length,
+  ])
+);
+
+const getSubtitle = (post: (typeof allPosts)[number]) => {
+  if (subtitleMap[post.slug]) return subtitleMap[post.slug];
+  const postTags = (post.data as { tags?: string[] }).tags ?? [];
+  return postTags.join(' · ') || '设计研习';
+};
 ---
-<ArticleList
-  title="Study"
-  seoTitle="设计研习与界面组件"
-  description="整理设计原理、界面组件与工具实践，记录产品设计中的理论思考和研究笔记。"
-  collection="study"
-  posts={posts}
-  tags={['设计基础', '界面组件', '工具与实践']}
-  toggle
->
-  设计原理、界面组件与工具研习。
-</ArticleList>
+
+<Layout title="设计研习与界面组件 · 路遥知玛丽" description="整理设计原理、界面组件与工具实践，记录产品设计中的理论思考和研究笔记。">
+  <section class="study-page">
+    <header class="study-header">
+      <h1>Study</h1>
+      <p class="intro">设计原理、界面组件与工具研习。</p>
+    </header>
+
+    <nav class="tag-filters" aria-label="按标签筛选研习笔记">
+      <button type="button" class="tag-filter" data-tag="all" aria-pressed="true">
+        <span>全部</span>
+        <span class="tag-count">{allPosts.length}</span>
+      </button>
+      {tags.map((tag) => (
+        <button type="button" class="tag-filter" data-tag={tag} aria-pressed="false">
+          <span>{tag}</span>
+          <span class="tag-count">{tagCounts[tag] ?? 0}</span>
+        </button>
+      ))}
+    </nav>
+
+    <section class="study-group study-group--pinned" aria-label="置顶专题与工具">
+      <div class="study-grid study-grid--3">
+        {pinnedPosts.map((post) => {
+          const postTags = (post.data as { tags?: string[] }).tags ?? [];
+          return (
+            <a class="study-card" href={`/study/${post.slug}`} data-tags={postTags.join('|')}>
+              <div class="card-icon">
+                <StudyIcon slug={post.slug} />
+              </div>
+              <h2 class="card-title">{post.data.title}</h2>
+              <p class="card-meta">{getSubtitle(post)}</p>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    <section class="study-group study-group--main" aria-label="设计基础与界面组件">
+      <div class="study-grid study-grid--4">
+        {restPosts.map((post) => {
+          const postTags = (post.data as { tags?: string[] }).tags ?? [];
+          return (
+            <a class="study-card" href={`/study/${post.slug}`} data-tags={postTags.join('|')}>
+              <div class="card-icon">
+                <StudyIcon slug={post.slug} />
+              </div>
+              <h2 class="card-title">{post.data.title}</h2>
+              <p class="card-meta">{getSubtitle(post)}</p>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const root = document.querySelector('.study-page');
+      if (!root) return;
+      const buttons = root.querySelectorAll('.tag-filter');
+      const groups = root.querySelectorAll('.study-group');
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const selected = button.dataset.tag;
+          buttons.forEach((b) => b.setAttribute('aria-pressed', b === button ? 'true' : 'false'));
+          groups.forEach((group) => {
+            const cards = group.querySelectorAll('.study-card');
+            let visibleCount = 0;
+            cards.forEach((card) => {
+              const cardTags = (card.dataset.tags || '').split('|');
+              const show = selected === 'all' || cardTags.includes(selected);
+              card.hidden = !show;
+              if (show) visibleCount++;
+            });
+            group.hidden = visibleCount === 0;
+          });
+        });
+      });
+    })();
+  </script>
+</Layout>
+
+<style>
+  .study-page {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--width-content);
+    margin: var(--space-56) auto var(--space-120);
+    padding: 0 var(--space-24);
+  }
+
+  .study-header {
+    margin-bottom: var(--space-32);
+  }
+
+  .study-header h1 {
+    color: var(--color-text-heading);
+    font-family: var(--font-heading);
+    font-size: var(--text-title-page);
+    font-weight: var(--weight-semibold);
+    margin: 0 0 var(--space-12);
+  }
+
+  .intro {
+    margin: 0;
+    font-size: var(--text-intro);
+    line-height: var(--leading-text);
+    color: var(--color-text-secondary);
+  }
+
+  /* ==================== EDITORIAL UNDERLINE FILTER BAR ==================== */
+  .tag-filters {
+    display: flex;
+    align-items: center;
+    gap: var(--space-24);
+    margin: 0 0 var(--space-28);
+    padding-bottom: 0;
+    border-bottom: var(--divider-subtle);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tag-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tag-filter {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 4px 0 10px;
+    margin-bottom: -1px;
+    border: none;
+    border-bottom: 1.5px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: var(--text-intro);
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .tag-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.62;
+  }
+
+  .tag-filter:hover {
+    color: var(--color-text-heading);
+  }
+
+  .tag-filter[aria-pressed="true"] {
+    color: var(--color-text-heading);
+    font-weight: var(--weight-medium);
+    border-bottom-color: var(--color-link);
+  }
+
+  .tag-filter[aria-pressed="true"] .tag-count {
+    color: var(--color-link);
+    opacity: 0.95;
+  }
+
+  .tag-filter:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+
+  /* ==================== MONOCHROME ICON CARD GRIDS ==================== */
+  .study-group[hidden] {
+    display: none;
+  }
+
+  .study-group--pinned {
+    margin-bottom: var(--space-24);
+    padding-bottom: var(--space-24);
+    border-bottom: var(--divider-subtle);
+  }
+
+  .study-grid {
+    display: grid;
+    gap: var(--space-16);
+  }
+
+  .study-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .study-grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .study-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 126px;
+    padding: var(--space-20) var(--space-20) var(--space-20);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 0;
+    background: var(--color-bg);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  }
+
+  .study-card[hidden] {
+    display: none;
+  }
+
+  .study-card:hover {
+    background: var(--color-hover);
+    border-color: color-mix(in srgb, var(--color-link) 55%, var(--color-border-strong));
+  }
+
+  .study-card:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+
+  .card-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-bottom: var(--space-20);
+    color: var(--color-text-heading);
+    transition: color 0.18s ease, transform 0.2s ease;
+  }
+
+  .study-card:hover .card-icon {
+    color: var(--color-link);
+    transform: translateY(-1px);
+  }
+
+  .card-title {
+    margin: 0 0 6px;
+    color: var(--color-text-heading);
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: var(--weight-semibold);
+    line-height: 1.38;
+    letter-spacing: -0.005em;
+    transition: color 0.18s ease;
+  }
+
+  .study-card:hover .card-title {
+    color: var(--color-link);
+  }
+
+  .card-meta {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-family: var(--font-body);
+    font-size: var(--text-caption);
+    line-height: 1.5;
+  }
+
+  /* ==================== RESPONSIVE ==================== */
+  @media (max-width: 960px) {
+    .study-page {
+      padding: 0 var(--space-20);
+    }
+
+    .study-grid--4 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 720px) {
+    .study-page {
+      margin-top: var(--space-28);
+      padding: 0 var(--space-16);
+    }
+
+    .study-header {
+      margin-bottom: var(--space-24);
+    }
+
+    .tag-filters {
+      gap: var(--space-20);
+      margin: 0 calc(-1 * var(--space-16)) var(--space-24);
+      padding-inline: var(--space-16);
+    }
+
+    .study-grid--3,
+    .study-grid--4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-12);
+    }
+
+    .study-card {
+      min-height: 112px;
+      padding: var(--space-16);
+    }
+
+    .card-icon {
+      margin-bottom: var(--space-16);
+    }
+
+    .card-title {
+      font-size: 14px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .study-grid--3,
+    .study-grid--4 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

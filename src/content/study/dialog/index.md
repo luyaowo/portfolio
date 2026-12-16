@@ -1,13 +1,11 @@
 ---
-title: 对话框 Dialog · Material You
+title: 对话框 Dialog
 tags: [界面组件]
 date: 2022-09-26
 summary: 弹窗体系的完整整理——弹窗构成、模态/非模态分类、Dialog/Sheet/Popover/Toast 各类型与设计规范。
 cover: cover.webp
 order: 20
 ---
-
-![Material You Dialog 封面](cover.webp)
 
 我们日常说的弹窗是一个很笼统的概念,所有对话框、浮层、弹框等都在广义上都可以统称为弹窗,又称弹出层,由于弹窗种类较多,并且在不同设计规范中给予了不同称号和交互方式,在实际使用过程中容易造成混乱,故在此分析和总结不同弹窗使用场景和设计规范
 

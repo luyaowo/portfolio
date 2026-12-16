@@ -7,8 +7,6 @@ cover: cover.webp
 order: 13
 ---
 
-![Tab bar 封面](cover.webp)
-
 在导航一文中说过,Tab bar 作为顶级导航在首页显示,标签栏不应承载任何操作,如果需要执行操作,应选用工具栏(Tool Bar),标签数量一般在 3-5 个
 
 ## 1. Tab bar 作用

@@ -7,8 +7,6 @@ cover: cover.webp
 order: 8
 ---
 
-![Form 表单封面](cover.webp)
-
 ## 1. 表单构成
 
 ![表单构成](form-structure.webp)

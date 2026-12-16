@@ -7,8 +7,6 @@ tags: [工具与实践]
 order: 2.1
 ---
 
-![Spline 封面](cover.webp)
-
 我们知道 3D 软件有很多种,就我知道和接触过的,Rhinoceros,Cero,Alias,Catia,Solidworks,3D max,Maya,C4D,Blender,Sketch up。这些建模软件在工业、影视动画或者建筑装修领域被广泛应用。
 
 在 UI 设计中,不会用到很复杂的 3D 样式,一般是被应用在图标和装饰上,最大也不过是场景 3D,因此更偏向于影视动画软件领域,被人们所熟知的应该就是 C4D 了,不过由于 Blender 的开源属性,近年来大有崛起趋势。

@@ -1,13 +1,11 @@
 ---
-title: 字体与排版 · Material You
+title: 字体与排版 Typography
 tags: [设计基础]
 date: 2022-06-23
 summary: UI 设计中字体排版的整理——从字体五维度(家族、主字体、字阶行高、字重、颜色),到中西文混排规则与排版原则,再到 MD3 的文字层级更新。
 cover: cover.webp
 order: 23
 ---
-
-![Material You 字体封面](cover.webp)
 
 字体其实是一门比较深的学问,在这里,我们不讲述字体设计(因为我也不会),在 UI 设计中,主要是关于字体排版。
 

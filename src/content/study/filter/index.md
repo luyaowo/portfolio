@@ -7,8 +7,6 @@ cover: cover.webp
 order: 5
 ---
 
-![Filter 筛选封面](cover.webp)
-
 ## 筛选样式
 
 ### 1.1 Tab 筛选

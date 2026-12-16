@@ -7,8 +7,6 @@ cover: cover.webp
 order: 14
 ---
 
-![Figma 约束与自动布局封面](cover.webp)
-
 在讲述 Constraints 和 Auto layout 之前,先理解 Figma 中的【Frame】概念。
 
 在前端设计中都有 Frame 框架的概念,页面是由许多框架嵌套组成的,而每个框架就是一个个堆栈起来的盒子。一般被称为 Box 模型,在 box 模型中,页面上的每一个元素,无论是文本、图像,都被认为是独立的盒子,如下图:

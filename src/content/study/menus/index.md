@@ -7,8 +7,6 @@ cover: cover.webp
 order: 11
 ---
 
-![Menus 菜单封面](cover.webp)
-
 ## 1. 什么是下拉菜单
 
 准确来说,在 B 端设计中,下拉菜单应该叫 Dropdown Menus,应用于导航、工具菜单以及部分操作集合和筛选。

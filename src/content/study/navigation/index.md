@@ -7,8 +7,6 @@ cover: cover.webp
 order: 4
 ---
 
-![Navigation 导航封面](cover.webp)
-
 ## 1. 什么是导航?
 
 在 WWDC 2022 短片中,Apple 对导航进行了详细说明

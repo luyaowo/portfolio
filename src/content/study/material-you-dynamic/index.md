@@ -1,13 +1,11 @@
 ---
-title: 动态色彩与设计令牌 · Material You
+title: 动态色彩与设计令牌 Tokens
 tags: [设计基础]
 date: 2021-12-13
 summary: Material Design 3 更新解读——动态色彩、Design tokens、适应性设计,从谷歌 I/O 大会的短片到组件自适应的完整笔记。
 cover: cover.webp
 order: 26
 ---
-
-![Material You 动态色彩封面](cover.webp)
 
 早在今年五月份,谷歌 io 大会就提出了 Material You 的介绍短片,当时 MD 官网上写着将于今年秋天正式推出 Guideline,前段时间打开 MD 官网竟然发现更新了!!!从 2014 年推出第一代 Material design,到 2018 年推出第二代 Material design,再到今年推出的第三代 Material design,每次更新,谷歌总能给我们带来些新的东西。Material design 3 又被称为 Material You,此次新增了新的视觉风格和一些组件的更新,分为 **动态色彩**、**design tokens**、**折叠屏设计规范** 这几个模块。
 

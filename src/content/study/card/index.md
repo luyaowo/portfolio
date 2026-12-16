@@ -7,8 +7,6 @@ cover: cover.webp
 order: 7
 ---
 
-![Card 卡片封面](cover.webp)
-
 ![卡片类型示例](card-kinds.webp)
 
 ## 1. 什么是卡片

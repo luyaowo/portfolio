@@ -7,8 +7,6 @@ cover: cover.webp
 order: 16
 ---
 
-![Top app bar 封面](cover.webp)
-
 在 iOS 中叫做 Navigation bar,在安卓中被称为 Top app bar
 
 ## 1. 顶部导航的作用

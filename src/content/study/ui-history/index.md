@@ -7,8 +7,6 @@ tags: [设计基础]
 order: 2.2
 ---
 
-![UI 简史封面](cover.webp)
-
 ## You have to know the past to understand the present
 
 你必须知道过去才能理解现在
