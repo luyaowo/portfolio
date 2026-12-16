@@ -10,7 +10,7 @@ const works = (await getCollection('work')).filter((p) => !p.data.draft);
 const agent = works.find(p => p.slug === 'aftersales-agent');
 const selected = [
   ...(agent ? [{ title: agent.data.title, cover: agent.data.cover, href: '/work/' + agent.slug, role: 'AI 应用 · 业务流程与原型验证' }] : []),
-  ...apps.filter(app => app.href.startsWith('https:')),
+  ...apps,
 ];
 const writing = (await getCollection('writing')).sort((a,b) => b.data.date.getTime() - a.data.date.getTime());
 const studyCount = (await getCollection('study')).length;
@@ -101,7 +101,7 @@ const sections = [
         <div class="section-heading">
           <h2>Writing</h2><a href="/writing">全部文章 · {writing.length} 篇 →</a>
         </div>
-        {writing.slice(0,3).map(({slug,data}) => (
+        {writing.slice(0,5).map(({slug,data}) => (
           <a class="recent" href={'/writing/' + slug}>
             <time>{data.date.toISOString().slice(0,10)}</time>
             <span class="recent-copy">
@@ -137,18 +137,90 @@ const sections = [
 
 <script>
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const wide = matchMedia('(min-width: 721px)');
+  const root = document.documentElement;
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('.home-panel'));
+  let frame = 0;
+  let direction = 0;
+  let settledAt = -Infinity;
+  let lastWheel = 0;
+  let distance = 0;
+
+  function stopSlide() {
+    if (!frame) return;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    root.classList.remove('home-sliding');
+  }
+
+  function slideToPanel(top: number, done?: () => void) {
+    const from = window.scrollY;
+    const start = performance.now();
+    direction = Math.sign(top - from);
+    root.classList.add('home-sliding');
+    function step(now: number) {
+      const t = Math.max(0, Math.min(1, (now - start) / 1050));
+      const progress = (1 - Math.cos(Math.PI * t)) / 2;
+      window.scrollTo({ top: from + (top - from) * progress, behavior: 'instant' });
+      if (t < 1) frame = requestAnimationFrame(step);
+      else {
+        settledAt = performance.now();
+        stopSlide();
+        done?.();
+      }
+    }
+    frame = requestAnimationFrame(step);
+  }
+
+  // One wheel gesture per panel. Keep native scrolling for tall content and the footer.
+  window.addEventListener('wheel', event => {
+    if (!wide.matches || motion.matches || !event.cancelable || event.ctrlKey || event.metaKey ||
+        event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) ||
+        document.querySelector('.mobile-menu[open], dialog[open]')) return;
+    const sign = Math.sign(event.deltaY);
+    const gap = performance.now() - lastWheel;
+    lastWheel = performance.now();
+    if (frame || (direction === sign && gap < 130 && performance.now() - settledAt < 240)) {
+      event.preventDefault();
+      return;
+    }
+    const stops = [0, ...panels.map(panel => panel.getBoundingClientRect().top + scrollY)];
+    const current = stops.findIndex(y => Math.abs(y - scrollY) < 3);
+    const next = stops[current + sign];
+    if (current < 0 || next === undefined || Math.abs(next - scrollY) > innerHeight + 4) return;
+    event.preventDefault();
+    if (gap > 150 || Math.sign(distance) !== sign) distance = 0;
+    distance += event.deltaY * (event.deltaMode ? 40 : 1);
+    if (Math.abs(distance) < 14) return;
+    distance = 0;
+    slideToPanel(next);
+  }, { passive: false });
+
+  const index = document.getElementById('index-sections');
+  document.querySelector<HTMLAnchorElement>('.hero-scroll')?.addEventListener('click', event => {
+    if (!index || motion.matches || !wide.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (!frame) slideToPanel(index.getBoundingClientRect().top + scrollY, () => {
+      if (location.hash !== '#index-sections') history.pushState(null, '', '#index-sections');
+      index.focus({ preventScroll: true });
+    });
+  });
+  for (const type of ['pointerdown', 'keydown', 'resize', 'pagehide']) {
+    window.addEventListener(type, stopSlide);
+  }
+  motion.addEventListener('change', stopSlide);
   const reveal = new IntersectionObserver(entries => {
     let delay = 0;
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       if (motion.matches || entry.boundingClientRect.bottom < 0) continue;
       entry.target.animate([
-        { opacity: 0, transform: 'translateY(32px)' },
+        { opacity: .3, transform: 'translateY(22px)' },
         { opacity: 1, transform: 'translateY(0)' },
-      ], { duration: 700, delay, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'backwards' });
-      delay = Math.min(delay + 75, 300);
+      ], { duration: 800, delay, easing: 'cubic-bezier(.25,.45,.25,1)', fill: 'backwards' });
+      delay = Math.min(delay + 70, 140);
     }
-  }, { rootMargin: '0px 0px -3% 0px' });
+  }, { rootMargin: '0px 0px 8% 0px' });
   document.querySelectorAll('.section-heading, .selection, .recent, .index-cell')
     .forEach(element => reveal.observe(element));
 </script>
@@ -193,18 +265,18 @@ const sections = [
       padding-block: 88px 64px;
     }
 
-    .home-panel .recent { padding-block: clamp(36px, 5.6svh, 76px); }
+    .home-panel .recent { padding-block: clamp(16px, 3.5svh, 52px); }
     .home-panel .index-cell { min-height: clamp(140px, 19svh, 248px); }
   }
-  @media (min-width: 721px) and (orientation: landscape) and (hover: none),
-         (min-width: 721px) and (max-width: 960px) and (orientation: landscape) {
+  @media (min-width: 721px) and (hover: none),
+         (min-width: 721px) and (max-width: 960px) {
     .home-panel .selection { grid-template-columns: 1fr; gap: 0; }
-    .home-panel .feature { padding-block: 1.5svh; border-top: var(--divider-subtle); }
-    .home-panel .feature-preview { width: min(22vw, 21svh); }
+    .home-panel .feature { padding-block: 1.2svh; border-top: var(--divider-subtle); }
+    .home-panel .feature-preview { width: min(30vw, 18svh); }
     .home-panel .serial { margin-inline: var(--space-16); }
   }
   @media (min-width: 721px) and (prefers-reduced-motion: no-preference) {
-    :global(html:has(.home-page)) { scroll-snap-type: y mandatory; }
+    :global(html:not(.home-sliding):has(.home-page)) { scroll-snap-type: y mandatory; }
     .home-panel { scroll-snap-align: start; scroll-snap-stop: always; }
     :global(body:has(.home-page) .site-footer) { scroll-snap-align: end; }
   }
