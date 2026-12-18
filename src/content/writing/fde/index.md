@@ -2,6 +2,7 @@
 title: "企业想要一个 FDE，还是一个 AI 部门？"
 date: 2026-12-17
 summary: 从 Palantir 到国内招聘市场，谈谈 AI 时代复合型人才的价值与边界。
+cover: cover.webp
 tags: [AI 研究]
 ---
 
