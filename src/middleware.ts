@@ -6,8 +6,9 @@ const keystaticAssets = `
 `;
 
 export const onRequest = defineMiddleware(async ({ url }, next) => {
+  if (import.meta.env.PROD || !url.pathname.startsWith('/keystatic')) return next();
+
   const response = await next();
-  if (!url.pathname.startsWith('/keystatic')) return response;
 
   const contentType = response.headers.get('content-type') || '';
   if (!contentType.includes('text/html')) return response;

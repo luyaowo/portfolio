@@ -75,6 +75,8 @@ function optionalRedirectSlashes() {
   };
 }
 
+const isBuild = process.argv.includes('build') || process.env.VERCEL === '1';
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://luyao.studio',
@@ -100,19 +102,26 @@ export default defineConfig({
   markdown: {
     rehypePlugins: [rehypeArticleImages],
   },
-  vite: {
-    optimizeDeps: {
-      // Keep the config fields and UI in the same dependency optimization pass.
-      // Separate passes can instantiate two different Keystar contexts.
-      include: ['@keystatic/core', '@keystatic/core/ui', '@keystatic/astro/ui'],
+  ...(isBuild ? {} : {
+    vite: {
+      optimizeDeps: {
+        // Keep the config fields and UI in the same dependency optimization pass.
+        // Separate passes can instantiate two different Keystar contexts.
+        include: ['@keystatic/core', '@keystatic/core/ui', '@keystatic/astro/ui'],
+      },
     },
-  },
-  integrations: [optionalRedirectSlashes(), react(), markdoc(), keystatic(), sitemap({
-    filter: (page) => !/^\/(?:stats|design|admin|api|keystatic|notes|404)(?:\/|$|\.html$)/.test(new URL(page).pathname),
-    async serialize(item) {
-      sitemapDates ??= contentDates();
-      const lastmod = (await sitemapDates).get(new URL(item.url).pathname);
-      return lastmod ? { ...item, lastmod } : item;
-    },
-  })],
+  }),
+  integrations: [
+    optionalRedirectSlashes(),
+    markdoc(),
+    ...(isBuild ? [] : [react(), keystatic()]),
+    sitemap({
+      filter: (page) => !/^\/(?:stats|design|admin|api|keystatic|notes|404)(?:\/|$|\.html$)/.test(new URL(page).pathname),
+      async serialize(item) {
+        sitemapDates ??= contentDates();
+        const lastmod = (await sitemapDates).get(new URL(item.url).pathname);
+        return lastmod ? { ...item, lastmod } : item;
+      },
+    }),
+  ],
 });

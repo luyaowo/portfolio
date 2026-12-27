@@ -26,7 +26,7 @@ const work = defineCollection({
       /** 项目类型：AI / APP / 中后台 / 运营 */
       type: z.string().optional(),
       // 多分类或与原始项目类型不同的展示分类。
-      categories: z.array(z.enum(['ai', 'backend', 'app', 'campaign'])).min(1).optional(),
+      categories: z.array(z.enum(['ai', 'backend', 'app', 'campaign'])).optional(),
       period: z.string().optional(),
       status: z.string().optional(),
       /** 临时隐藏：列表与详情页都不生成，去掉这行就恢复 */
@@ -39,13 +39,6 @@ const notes = defineCollection({
   schema: z.object({
     title: z.string().optional(),
     date: z.date(),
-  }),
-});
-
-const photography = defineCollection({
-  type: 'content',
-  schema: z.object({
-    title: z.string().optional(),
   }),
 });
 
@@ -63,4 +56,4 @@ const study = defineCollection({
     }),
 });
 
-export const collections = { writing, study, notes, work, photography };
+export const collections = { writing, study, notes, work };

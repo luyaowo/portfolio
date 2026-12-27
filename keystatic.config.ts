@@ -146,7 +146,7 @@ export default config({
     }),
     work: collection({
       label: 'Work',
-      path: 'src/content/work/*/index',
+      path: 'src/content/work/*/',
       slugField: 'title',
       format: {
         contentField: 'content',
@@ -180,6 +180,37 @@ export default config({
         metaRight: fields.text({
           label: '右侧元信息',
           validation: { isRequired: true },
+        }),
+        slug: fields.text({
+          label: '自定义链接 Slug',
+          description: '可选。留空默认使用文件夹名；已有外链的旧项目请勿随意改动。',
+        }),
+        type: fields.text({
+          label: '项目类型',
+          description: '可选，常用值：AI / APP / 中后台 / 运营',
+        }),
+        categories: fields.multiselect({
+          label: '展示分类',
+          description: '可选。留空时自动按「项目类型」映射；可多选覆盖默认分类。',
+          options: [
+            { label: 'AI 应用', value: 'ai' },
+            { label: '中后台', value: 'backend' },
+            { label: 'App', value: 'app' },
+            { label: '运营活动', value: 'campaign' },
+          ],
+        }),
+        period: fields.text({
+          label: '项目周期',
+          description: '可选，例如 2025.05-2025.10',
+        }),
+        status: fields.text({
+          label: '项目状态',
+          description: '可选，例如 已上线',
+        }),
+        draft: fields.checkbox({
+          label: '草稿（临时隐藏）',
+          description: '勾选后不在列表与详情页公开生成。',
+          defaultValue: false,
         }),
         content: fields.markdoc({
           label: '正文',

@@ -13,7 +13,7 @@ const filters = [
   { id: 'campaign', label: '运营活动' },
 ];
 const projectCategories = (project: (typeof projects)[number]) => {
-  if (project.data.categories) return project.data.categories.join(' ');
+  if (project.data.categories?.length) return project.data.categories.join(' ');
   return ({ AI: 'ai', 中后台: 'backend', APP: 'app', 运营: 'campaign' } as Record<string, string>)[project.data.type ?? ''] ?? '';
 };
 // 列出的项目按此顺序排列，其余项目按日期倒序。
@@ -34,6 +34,14 @@ const sortedProjects = projects.sort((a, b) => {
   }
   return b.data.date.getTime() - a.data.date.getTime();
 });
+const filterCounts = Object.fromEntries(
+  filters.map(({ id }) => [
+    id,
+    id === 'all'
+      ? sortedProjects.length
+      : sortedProjects.filter((project) => projectCategories(project).split(' ').includes(id)).length,
+  ])
+);
 const site = Astro.site ?? Astro.url;
 const items = [
   ...apps.map(app => productEntity(app, site)),
@@ -104,10 +112,12 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
             type="button"
             class="work-filter"
             data-filter={id}
+            data-label={label}
             aria-pressed={id === 'all' ? 'true' : 'false'}
             aria-controls="work-results"
           >
-            {label}
+            <span>{label}</span>
+            <span class="tag-count">{filterCounts[id] ?? 0}</span>
           </button>
         ))}
       </div>
@@ -221,7 +231,7 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
           el.hidden = !visible;
           link.hidden = !visible;
         });
-        if (status) status.textContent = `${button.textContent}：${items.filter(({ el }) => !el.hidden).length} 个项目`;
+        if (status) status.textContent = `${button.dataset.label || button.textContent}：${items.filter(({ el }) => !el.hidden).length} 个项目`;
         update();
       });
     });
@@ -334,31 +344,57 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
 
   .work-filters {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-8);
-    margin: 0 0 var(--space-32);
+    align-items: center;
+    gap: var(--space-24);
+    margin: 0;
+    padding-bottom: 0;
+    border-bottom: var(--divider-strong);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .work-filters::-webkit-scrollbar {
+    display: none;
   }
 
   .work-filter {
-    min-height: 34px;
-    padding: 0 var(--space-12);
-    border: var(--divider-subtle);
-    border-radius: 999px;
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 4px 0 10px;
+    margin-bottom: -1px;
+    border: none;
+    border-bottom: 1.5px solid transparent;
+    border-radius: 0;
     background: transparent;
     color: var(--color-text-secondary);
     font: inherit;
-    font-size: var(--text-meta);
+    font-size: var(--text-intro);
+    letter-spacing: 0.01em;
     cursor: pointer;
     touch-action: manipulation;
-    transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
+    transition: color 0.18s ease, border-color 0.18s ease;
   }
 
-  .work-filter:active { transform: scale(0.97); }
-  .work-filter:hover { border-color: var(--color-border-strong); color: var(--color-text-heading); }
+  .work-filter .tag-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.62;
+  }
+
+  .work-filter:hover { color: var(--color-text-heading); }
   .work-filter[aria-pressed='true'] {
-    border-color: var(--color-link);
-    background: var(--color-link);
-    color: var(--color-bg);
+    color: var(--color-text-heading);
+    font-weight: var(--weight-medium);
+    border-bottom-color: var(--color-link);
+  }
+  .work-filter[aria-pressed='true'] .tag-count {
+    color: var(--color-link);
+    opacity: 0.95;
   }
 
   .project-card:focus-visible,
@@ -379,10 +415,10 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
     white-space: nowrap;
   }
 
-  .work-list { border-bottom: var(--divider-subtle); }
+  .work-list { border-bottom: none; }
 
   .work-item {
-    border-top: var(--divider-strong);
+    border-bottom: var(--divider-subtle);
     scroll-margin-top: 84px;
   }
 
@@ -489,7 +525,7 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-40) var(--space-28);
     padding-top: var(--space-28);
-    border-top: var(--divider-strong);
+    border-top: none;
     border-bottom: none;
   }
 
@@ -604,7 +640,11 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
     .work-header-row { margin-bottom: var(--space-24); }
     .view-toggle { display: none; }
     .design-portfolio { margin-top: var(--space-40); }
-    .work-filters { margin-bottom: var(--space-24); }
+    .work-filters {
+      gap: var(--space-20);
+      margin: 0 calc(-1 * var(--space-16));
+      padding-inline: var(--space-16);
+    }
     .work-filter { min-height: 38px; }
 
     .is-grid .apps-list,
@@ -614,13 +654,12 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
       border-top: none;
     }
 
-    .is-grid .work-list {
-      border-bottom: var(--divider-subtle);
+    .is-grid .app-card {
+      border-top: var(--divider-strong);
     }
 
-    .is-grid .app-card,
     .is-grid .work-item {
-      border-top: var(--divider-strong);
+      border-bottom: var(--divider-subtle);
     }
 
     .is-grid .app-card:last-child {

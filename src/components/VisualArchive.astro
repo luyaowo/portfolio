@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import type { VisualSeries } from '../data/visual-series';
 
 interface Props {
@@ -6,6 +7,21 @@ interface Props {
 }
 
 const { seriesList } = Astro.props;
+
+const responsiveByColumns = {
+  1: {
+    widths: [640, 1080, 1600],
+    sizes: '(max-width: 680px) calc(100vw - 32px), min(calc(100vw - 48px), 1232px)',
+  },
+  2: {
+    widths: [480, 800, 1280],
+    sizes: '(max-width: 680px) calc(100vw - 32px), 604px',
+  },
+  3: {
+    widths: [360, 640, 960],
+    sizes: '(max-width: 680px) calc(100vw - 32px), (max-width: 900px) calc((100vw - 68px) / 2), 400px',
+  },
+} as const;
 ---
 
 <div class="visual-archive">
@@ -62,10 +78,12 @@ const { seriesList } = Astro.props;
               data-height={item.image.height}
               aria-label={`查看大图：${item.title}`}
             >
-              <img
-                src={item.image.src}
-                width={item.image.width}
-                height={item.image.height}
+              <Image
+                src={item.image}
+                widths={responsiveByColumns[series.columns].widths}
+                sizes={responsiveByColumns[series.columns].sizes}
+                format="webp"
+                quality={85}
                 alt={item.alt || item.title}
                 loading="lazy"
                 decoding="async"
@@ -99,6 +117,12 @@ const { seriesList } = Astro.props;
       <span id="lightbox-series" class="lightbox-series"></span>
       <div class="lightbox-controls">
         <span id="lightbox-counter" class="lightbox-counter"></span>
+        <button type="button" class="lightbox-icon-btn" data-lightbox-zoom aria-label="放大查看原图" aria-pressed="false" title="放大 / 还原 (点击图片也可切换)">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="7.2" cy="7.2" r="4.6" />
+            <path d="m10.7 10.7 3.1 3.1M5.2 7.2h4M7.2 5.2v4" />
+          </svg>
+        </button>
         <button type="button" class="lightbox-icon-btn" data-lightbox-prev aria-label="上一张" title="上一张 (←)">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5" /></svg>
         </button>
@@ -112,7 +136,7 @@ const { seriesList } = Astro.props;
     </div>
 
     <div class="lightbox-stage">
-      <img id="lightbox-img" src="" alt="" class="lightbox-img" />
+      <img id="lightbox-img" src="" alt="" draggable="false" class="lightbox-img" />
     </div>
 
     <div class="lightbox-footer">
@@ -130,6 +154,7 @@ const { seriesList } = Astro.props;
 
 <script>
   const lightbox = document.getElementById('visual-lightbox');
+  const lightboxStage = lightbox?.querySelector<HTMLElement>('.lightbox-stage') ?? null;
   const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
   const lightboxSeries = document.getElementById('lightbox-series');
   const lightboxCounter = document.getElementById('lightbox-counter');
@@ -137,8 +162,10 @@ const { seriesList } = Astro.props;
   const lightboxTag = document.getElementById('lightbox-tag');
   const lightboxNote = document.getElementById('lightbox-note');
   const lightboxLink = document.getElementById('lightbox-link') as HTMLAnchorElement | null;
+  const zoomBtn = document.querySelector('[data-lightbox-zoom]') as HTMLButtonElement | null;
   const prevBtn = document.querySelector('[data-lightbox-prev]') as HTMLButtonElement | null;
   const nextBtn = document.querySelector('[data-lightbox-next]') as HTMLButtonElement | null;
+  const closeBtn = lightbox?.querySelector<HTMLButtonElement>('.lightbox-topbar [data-lightbox-close]') ?? null;
   const closeTriggers = document.querySelectorAll('[data-lightbox-close]');
   const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lightbox-trigger]'));
 
@@ -146,16 +173,38 @@ const { seriesList } = Astro.props;
   let activeIndex = 0;
   let lastFocused: HTMLElement | null = null;
 
+  const setZoom = (zoomed: boolean, focusRatio?: { x: number; y: number }) => {
+    if (!lightboxStage || !lightboxImg) return;
+    if (zoomed) {
+      const targetWidth = Math.max(lightboxImg.naturalWidth || lightboxImg.width || 1600, lightboxStage.clientWidth * 1.45);
+      lightboxStage.style.setProperty('--zoom-width', `${Math.round(targetWidth)}px`);
+    }
+    lightboxStage.classList.toggle('is-zoomed', zoomed);
+    zoomBtn?.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
+    if (zoomed && focusRatio) {
+      const scrollLeft = focusRatio.x * lightboxImg.clientWidth - lightboxStage.clientWidth / 2;
+      const scrollTop = focusRatio.y * lightboxImg.clientHeight - lightboxStage.clientHeight / 2;
+      lightboxStage.scrollTo(Math.max(0, scrollLeft), Math.max(0, scrollTop));
+    } else if (!zoomed) {
+      lightboxStage.scrollTo(0, 0);
+    }
+  };
+
   const renderItem = (index: number) => {
     if (!activeGroup.length || !lightboxImg) return;
     activeIndex = (index + activeGroup.length) % activeGroup.length;
     const btn = activeGroup[activeIndex];
     const data = btn.dataset;
 
+    setZoom(false);
     lightboxImg.src = data.src || '';
     lightboxImg.width = Number(data.width) || 0;
     lightboxImg.height = Number(data.height) || 0;
     lightboxImg.alt = data.title || '';
+
+    const hasMultiple = activeGroup.length > 1;
+    if (prevBtn) prevBtn.hidden = !hasMultiple;
+    if (nextBtn) nextBtn.hidden = !hasMultiple;
 
     if (lightboxSeries) lightboxSeries.textContent = data.seriesTitle || '';
     if (lightboxCounter) lightboxCounter.textContent = `${activeIndex + 1} / ${activeGroup.length}`;
@@ -186,10 +235,12 @@ const { seriesList } = Astro.props;
     renderItem(idx);
     lightbox.hidden = false;
     document.body.style.overflow = 'hidden';
+    closeBtn?.focus({ preventScroll: true });
   };
 
   const closeLightbox = () => {
     if (!lightbox || lightbox.hidden) return;
+    setZoom(false);
     lightbox.hidden = true;
     document.body.style.overflow = '';
     lastFocused?.focus({ preventScroll: true });
@@ -199,15 +250,77 @@ const { seriesList } = Astro.props;
     btn.addEventListener('click', () => openLightbox(btn));
   });
 
+  zoomBtn?.addEventListener('click', () => {
+    if (!lightboxStage) return;
+    const nextZoomed = !lightboxStage.classList.contains('is-zoomed');
+    setZoom(nextZoomed, nextZoomed ? { x: 0.5, y: 0.5 } : undefined);
+  });
+
   prevBtn?.addEventListener('click', () => renderItem(activeIndex - 1));
   nextBtn?.addEventListener('click', () => renderItem(activeIndex + 1));
   closeTriggers.forEach((el) => el.addEventListener('click', closeLightbox));
 
+  // Mouse click to zoom + drag to pan when zoomed
+  let drag: { x: number; y: number; left: number; top: number; moved: boolean } | undefined;
+  lightboxImg?.addEventListener('pointerdown', (e) => {
+    if (!lightboxStage || e.pointerType !== 'mouse' || e.button !== 0) return;
+    lightboxImg.setPointerCapture(e.pointerId);
+    drag = { x: e.clientX, y: e.clientY, left: lightboxStage.scrollLeft, top: lightboxStage.scrollTop, moved: false };
+  });
+  lightboxImg?.addEventListener('pointermove', (e) => {
+    if (!drag || !lightboxStage) return;
+    if (!lightboxStage.classList.contains('is-zoomed')) return;
+    const dx = drag.x - e.clientX;
+    const dy = drag.y - e.clientY;
+    if (Math.hypot(dx, dy) > 4) drag.moved = true;
+    lightboxStage.scrollTo(drag.left + dx, drag.top + dy);
+  });
+  lightboxImg?.addEventListener('lostpointercapture', () => { drag = undefined; });
+  lightboxImg?.addEventListener('pointerup', (e) => {
+    if (!drag || !lightboxStage || !lightboxImg) return;
+    const wasDrag = drag.moved || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 4;
+    drag = undefined;
+    if (wasDrag) return;
+    const isZoomed = lightboxStage.classList.contains('is-zoomed');
+    if (isZoomed) {
+      setZoom(false);
+    } else {
+      const rect = lightboxImg.getBoundingClientRect();
+      setZoom(true, {
+        x: (e.clientX - rect.left) / rect.width,
+        y: (e.clientY - rect.top) / rect.height,
+      });
+    }
+  });
+
+  // Touch horizontal swipe to switch plates when not zoomed
+  let swipeStart: { x: number; y: number } | undefined;
+  lightboxStage?.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    swipeStart = activeGroup.length > 1
+      && e.touches.length === 1
+      && !lightboxStage.classList.contains('is-zoomed')
+      && (window.visualViewport?.scale ?? 1) === 1
+      ? { x: t.clientX, y: t.clientY }
+      : undefined;
+  }, { passive: true });
+  lightboxStage?.addEventListener('touchcancel', () => { swipeStart = undefined; });
+  lightboxStage?.addEventListener('touchend', (e) => {
+    if (!swipeStart) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - swipeStart.x;
+    const dy = t.clientY - swipeStart.y;
+    swipeStart = undefined;
+    if (Math.abs(dx) > Math.max(55, Math.abs(dy) * 1.5)) {
+      renderItem(activeIndex + (dx < 0 ? 1 : -1));
+    }
+  });
+
   document.addEventListener('keydown', (e) => {
     if (!lightbox || lightbox.hidden) return;
     if (e.key === 'Escape') closeLightbox();
-    if (e.key === 'ArrowLeft') renderItem(activeIndex - 1);
-    if (e.key === 'ArrowRight') renderItem(activeIndex + 1);
+    if (e.key === 'ArrowLeft' && activeGroup.length > 1) renderItem(activeIndex - 1);
+    if (e.key === 'ArrowRight' && activeGroup.length > 1) renderItem(activeIndex + 1);
   });
 </script>
 
@@ -497,20 +610,30 @@ const { seriesList } = Astro.props;
     transition: var(--transition-interactive);
   }
 
+  .lightbox-icon-btn[hidden] {
+    display: none;
+  }
+
   .lightbox-icon-btn:hover {
     background: var(--color-hover);
     border-color: var(--color-border-strong);
   }
 
+  .lightbox-icon-btn[aria-pressed='true'] {
+    background: var(--color-hover);
+    border-color: var(--color-link);
+    color: var(--color-link);
+  }
+
   .lightbox-stage {
     flex: 1;
     min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: safe center;
     padding: var(--space-20);
     background: var(--color-bg);
     overflow: auto;
+    overscroll-behavior: contain;
   }
 
   .lightbox-img {
@@ -522,6 +645,21 @@ const { seriesList } = Astro.props;
     border-radius: var(--radius-md);
     border: 1px solid var(--color-image-ring);
     background: #ffffff;
+    cursor: zoom-in;
+    user-select: none;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .lightbox-stage.is-zoomed .lightbox-img {
+    width: var(--zoom-width, 1600px);
+    max-width: none;
+    max-height: none;
+    cursor: grab;
+    touch-action: auto;
+  }
+
+  .lightbox-stage.is-zoomed .lightbox-img:active {
+    cursor: grabbing;
   }
 
   .lightbox-footer {

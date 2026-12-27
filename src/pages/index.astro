@@ -81,20 +81,23 @@ const sections = [
           <a href="/work">全部作品 · {apps.length} Apps / {works.length} Projects →</a>
         </div>
         <div class="selection">
-          {selected.map(({title, cover, href, role}, i) => (
-            <a class="feature" href={href} target={href.startsWith('https:') ? '_blank' : undefined}
-              rel={href.startsWith('https:') ? 'noreferrer' : undefined}>
-              <span class="feature-preview">
-                <span class="feature-image">
-                {typeof cover === 'string' ? <img src={cover} alt="" loading="lazy" /> :
-                  <Image src={cover} alt="" widths={[400, 800, 1280]} sizes="(max-width: 720px) 90vw, (pointer: coarse) 45vw, min(48vw, 600px)" format="webp" loading="lazy" />}
+          {selected.map(({title, cover, href, role}, i) => {
+            const isExternal = href.startsWith('https:');
+            return (
+              <a class="feature" data-external={isExternal ? '' : undefined} href={href} target={isExternal ? '_blank' : undefined}
+                rel={isExternal ? 'noreferrer' : undefined}>
+                <span class="feature-preview">
+                  <span class="feature-image">
+                  {typeof cover === 'string' ? <img src={cover} alt="" loading="lazy" /> :
+                    <Image src={cover} alt="" widths={[400, 800, 1280]} sizes="(max-width: 720px) 90vw, (pointer: coarse) 45vw, min(48vw, 600px)" format="webp" loading="lazy" />}
+                  </span>
                 </span>
-              </span>
-              <span class="serial">0{i+1}</span>
-              <span class="feature-copy"><strong>{title}</strong><small>{role}</small></span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          ))}
+                <span class="serial">0{i+1}</span>
+                <span class="feature-copy"><strong>{title}</strong><small>{role}</small></span>
+                <span aria-hidden="true">{isExternal ? '↗' : '→'}</span>
+              </a>
+            );
+          })}
         </div>
       </section>
       <section class="home-panel" aria-label="最新文章">
@@ -348,7 +351,8 @@ const sections = [
     .feature:is(:hover,:focus-visible) .feature-copy,
     .recent:is(:hover,:focus-visible) .recent-copy,
     .index-cell:is(:hover,:focus-visible) .cell-body { transform: translateX(8px); }
-    .feature:is(:hover,:focus-visible) > span:last-child { transform: translate(3px,-4px); }
+    .feature[data-external]:is(:hover,:focus-visible) > span:last-child { transform: translate(3px,-4px); }
+    .feature:not([data-external]):is(:hover,:focus-visible) > span:last-child,
     .recent:is(:hover,:focus-visible) > span:last-child { transform: translateX(5px); }
   }
   @media (hover: none), (max-width: 960px) {

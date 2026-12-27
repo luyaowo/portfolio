@@ -2,10 +2,16 @@
   "name": "portfolio",
   "type": "module",
   "version": "1.2.0",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "clean": "rm -rf .astro node_modules/.vite",
     "dev": "astro dev",
     "build": "astro build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test scripts/stats.test.mjs",
+    "test:redirects": "node --test scripts/legacy-redirects.test.mjs",
     "test:blog-editor": "zsh scripts/test-blog-editor-launcher.sh",
     "preview": "astro preview",
     "astro": "astro"

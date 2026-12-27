@@ -12,12 +12,14 @@
 ## AI 研究与工程实践
 
 - [全部文章](https://luyao.studio/writing/)
+- [企业想要一个 FDE，还是一个 AI 部门？](https://luyao.studio/writing/fde/)，从 Palantir 到国内招聘市场，谈谈 AI 时代复合型人才的价值与边界。
 - [如何搭建自己的个人 AI 工作流](https://luyao.studio/writing/personal-ai-workflow/)，讨论上下文管理、知识复用与跨平台任务交接。
 - [企业级 AI 架构与工程落地](https://luyao.studio/writing/enterprise-ai-architecture/)，讨论工作流、智能体与业务本体的分工，以及架构选型与工程治理。
 - [你不知道的大模型：Claude Code](https://luyao.studio/writing/claude-code/)，介绍任务交代、权限模式、上下文管理和验收方法。
 
-## 设计研习
+## 视觉与设计研习
 
+- [视觉实验](https://luyao.studio/visual/)，收录暖纸双色封面系统与论文风格技术图谱。
 - [全部设计研习](https://luyao.studio/study/)
 - [动态色彩与设计令牌 Tokens](https://luyao.studio/study/material-you-dynamic/)，解读 Material Design 3 的动态色彩、设计令牌和适应性设计。
 - [Figma 约束与自动布局](https://luyao.studio/study/figma-constraints-autolayout/)，整理 Constraints、Auto Layout 和尺寸调整的用法。
