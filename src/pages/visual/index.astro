@@ -1,37 +1,47 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import AIGallery from '../../components/AIGallery.astro';
-import { aiGallery } from '../../data/ai-gallery';
+import VisualArchive from '../../components/VisualArchive.astro';
+import { visualSeries } from '../../data/visual-series';
 ---
 
-<Layout title="视觉实验 · 路遥知玛丽" description="这里收录一些由模型参与生成的图像与视觉实验。">
-  <section class="ai-page">
-    <header class="ai-header">
+<Layout
+  title="Visual · 路遥知玛丽"
+  description="围绕暖纸双色印刷封面系统与论文风格技术图谱的视觉实验档案。"
+>
+  <section class="visual-page">
+    <header class="visual-header">
       <h1>Visual</h1>
     </header>
 
-    <AIGallery images={aiGallery} />
+    <VisualArchive seriesList={visualSeries} />
   </section>
 </Layout>
 
 <style>
-  .ai-page {
+  .visual-page {
     box-sizing: border-box;
     width: 100%;
-    max-width: var(--width-content);
+    max-width: var(--width-gallery);
     margin: var(--space-56) auto var(--space-120);
     padding: 0 var(--space-24);
   }
 
-  .ai-header {
-    margin-bottom: var(--space-32);
+  .visual-header {
+    margin-bottom: var(--space-24);
   }
 
-  .ai-header h1 {
+  .visual-header h1 {
     color: var(--color-text-heading);
     font-family: var(--font-heading);
     font-size: var(--text-title-page);
     font-weight: var(--weight-semibold);
     margin: 0;
+  }
+
+  @media (max-width: 680px) {
+    .visual-page {
+      margin: var(--space-32) auto var(--space-72);
+      padding: 0 var(--space-16);
+    }
   }
 </style>

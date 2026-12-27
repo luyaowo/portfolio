@@ -4,7 +4,7 @@ import { Image } from 'astro:assets';
 import { apps } from '../data/apps';
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
-import { aiGallery } from '../data/ai-gallery';
+import { visualSeries } from '../data/visual-series';
 
 const works = (await getCollection('work')).filter((p) => !p.data.draft);
 const agent = works.find(p => p.slug === 'aftersales-agent');
@@ -14,7 +14,7 @@ const selected = [
 ];
 const writing = (await getCollection('writing')).sort((a,b) => b.data.date.getTime() - a.data.date.getTime());
 const studyCount = (await getCollection('study')).length;
-const visualCount = aiGallery.length;
+const visualCount = visualSeries.reduce((sum, series) => sum + series.items.length, 0);
 const photoCount = Object.keys(
   import.meta.glob('../assets/photography/photo_*.jpg')
 ).length;
@@ -33,8 +33,8 @@ const sections = [
     href: '/visual',
     title: 'Visual',
     count: `${visualCount} Works`,
-    desc: '生成式图像与视觉实验',
-    meta: '风格 · 材质 · 视觉草图',
+    desc: '视觉系统与技术图谱实验',
+    meta: '暖纸双色 · 论文图谱',
   },
   {
     index: '03',

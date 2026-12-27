@@ -1,0 +1,628 @@
+---
+import type { VisualSeries } from '../data/visual-series';
+
+interface Props {
+  seriesList: VisualSeries[];
+}
+
+const { seriesList } = Astro.props;
+---
+
+<div class="visual-archive">
+  {seriesList.map((series) => (
+    <section class="series-section" id={series.id} aria-labelledby={`heading-${series.id}`}>
+      <header class="series-header">
+        <div class="series-heading-col">
+          <p class="series-eyebrow">
+            <span>SERIES {series.code}</span>
+            <span class="eyebrow-dot" aria-hidden="true">·</span>
+            <span>{series.period}</span>
+          </p>
+          <h2 id={`heading-${series.id}`} class="series-title">{series.title}</h2>
+          <p class="series-subtitle">{series.subtitle}</p>
+        </div>
+
+        <div class="series-notes-col">
+          <p class="series-description">{series.description}</p>
+          {series.swatches && series.swatches.length > 0 && (
+            <ul class="swatch-list" aria-label="系列色板">
+              {series.swatches.map((swatch) => (
+                <li class="swatch-item">
+                  <span
+                    class="swatch-dot"
+                    style={`background-color: ${swatch.hex};`}
+                    aria-hidden="true"
+                  />
+                  <span class="swatch-label">{swatch.name}</span>
+                  <code class="swatch-hex">{swatch.hex}</code>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </header>
+
+      <ul class={`series-grid series-grid--${series.columns}`}>
+        {series.items.map((item, idx) => (
+          <li class="plate-card">
+            <button
+              type="button"
+              class={`plate-trigger ${series.surface === 'white' ? 'is-white-surface' : ''}`}
+              data-lightbox-trigger
+              data-series-id={series.id}
+              data-series-title={`${series.code} · ${series.title}`}
+              data-index={idx}
+              data-title={item.title}
+              data-tag={item.tag}
+              data-note={item.note || ''}
+              data-link-href={item.linkHref || ''}
+              data-link-label={item.linkLabel || ''}
+              data-src={item.image.src}
+              data-width={item.image.width}
+              data-height={item.image.height}
+              aria-label={`查看大图：${item.title}`}
+            >
+              <img
+                src={item.image.src}
+                width={item.image.width}
+                height={item.image.height}
+                alt={item.alt || item.title}
+                loading="lazy"
+                decoding="async"
+                class="plate-img"
+              />
+            </button>
+            <div class="plate-caption">
+              <div class="plate-caption-head">
+                <strong class="plate-title">{item.title}</strong>
+                <span class="plate-tag">{item.tag}</span>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<div
+  id="visual-lightbox"
+  class="lightbox"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="lightbox-title"
+  hidden
+>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <div class="lightbox-dialog">
+    <div class="lightbox-topbar">
+      <span id="lightbox-series" class="lightbox-series"></span>
+      <div class="lightbox-controls">
+        <span id="lightbox-counter" class="lightbox-counter"></span>
+        <button type="button" class="lightbox-icon-btn" data-lightbox-prev aria-label="上一张" title="上一张 (←)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5" /></svg>
+        </button>
+        <button type="button" class="lightbox-icon-btn" data-lightbox-next aria-label="下一张" title="下一张 (→)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+        </button>
+        <button type="button" class="lightbox-icon-btn" data-lightbox-close aria-label="关闭" title="关闭 (Esc)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="lightbox-stage">
+      <img id="lightbox-img" src="" alt="" class="lightbox-img" />
+    </div>
+
+    <div class="lightbox-footer">
+      <div class="lightbox-meta">
+        <div class="lightbox-meta-head">
+          <h3 id="lightbox-title" class="lightbox-title"></h3>
+          <span id="lightbox-tag" class="lightbox-tag"></span>
+        </div>
+        <p id="lightbox-note" class="lightbox-note"></p>
+      </div>
+      <a id="lightbox-link" href="" class="lightbox-link" hidden></a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const lightbox = document.getElementById('visual-lightbox');
+  const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+  const lightboxSeries = document.getElementById('lightbox-series');
+  const lightboxCounter = document.getElementById('lightbox-counter');
+  const lightboxTitle = document.getElementById('lightbox-title');
+  const lightboxTag = document.getElementById('lightbox-tag');
+  const lightboxNote = document.getElementById('lightbox-note');
+  const lightboxLink = document.getElementById('lightbox-link') as HTMLAnchorElement | null;
+  const prevBtn = document.querySelector('[data-lightbox-prev]') as HTMLButtonElement | null;
+  const nextBtn = document.querySelector('[data-lightbox-next]') as HTMLButtonElement | null;
+  const closeTriggers = document.querySelectorAll('[data-lightbox-close]');
+  const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lightbox-trigger]'));
+
+  let activeGroup: HTMLButtonElement[] = [];
+  let activeIndex = 0;
+  let lastFocused: HTMLElement | null = null;
+
+  const renderItem = (index: number) => {
+    if (!activeGroup.length || !lightboxImg) return;
+    activeIndex = (index + activeGroup.length) % activeGroup.length;
+    const btn = activeGroup[activeIndex];
+    const data = btn.dataset;
+
+    lightboxImg.src = data.src || '';
+    lightboxImg.width = Number(data.width) || 0;
+    lightboxImg.height = Number(data.height) || 0;
+    lightboxImg.alt = data.title || '';
+
+    if (lightboxSeries) lightboxSeries.textContent = data.seriesTitle || '';
+    if (lightboxCounter) lightboxCounter.textContent = `${activeIndex + 1} / ${activeGroup.length}`;
+    if (lightboxTitle) lightboxTitle.textContent = data.title || '';
+    if (lightboxTag) lightboxTag.textContent = data.tag || '';
+    if (lightboxNote) {
+      lightboxNote.textContent = data.note || '';
+      lightboxNote.hidden = !data.note;
+    }
+
+    if (lightboxLink) {
+      if (data.linkHref) {
+        lightboxLink.href = data.linkHref;
+        lightboxLink.textContent = `${data.linkLabel || '查看关联内容'} →`;
+        lightboxLink.hidden = false;
+      } else {
+        lightboxLink.hidden = true;
+      }
+    }
+  };
+
+  const openLightbox = (trigger: HTMLButtonElement) => {
+    if (!lightbox) return;
+    const seriesId = trigger.dataset.seriesId;
+    activeGroup = triggers.filter((el) => el.dataset.seriesId === seriesId);
+    const idx = Math.max(0, activeGroup.indexOf(trigger));
+    lastFocused = trigger;
+    renderItem(idx);
+    lightbox.hidden = false;
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeLightbox = () => {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    document.body.style.overflow = '';
+    lastFocused?.focus({ preventScroll: true });
+  };
+
+  triggers.forEach((btn) => {
+    btn.addEventListener('click', () => openLightbox(btn));
+  });
+
+  prevBtn?.addEventListener('click', () => renderItem(activeIndex - 1));
+  nextBtn?.addEventListener('click', () => renderItem(activeIndex + 1));
+  closeTriggers.forEach((el) => el.addEventListener('click', closeLightbox));
+
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox || lightbox.hidden) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') renderItem(activeIndex - 1);
+    if (e.key === 'ArrowRight') renderItem(activeIndex + 1);
+  });
+</script>
+
+<style>
+  .visual-archive {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-56);
+  }
+
+  .series-section {
+    padding-top: var(--space-40);
+    border-top: var(--divider-subtle);
+    scroll-margin-top: 84px;
+  }
+
+  .series-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: var(--space-32);
+    align-items: start;
+    margin-bottom: var(--space-32);
+  }
+
+  .series-eyebrow {
+    margin: 0 0 var(--space-8);
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.08em;
+    color: var(--color-text-tertiary);
+  }
+
+  .eyebrow-dot {
+    opacity: 0.55;
+  }
+
+  .series-title {
+    margin: 0 0 var(--space-8);
+    font-family: var(--font-serif);
+    font-size: var(--text-heading-1);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-title);
+    color: var(--color-text-heading);
+  }
+
+  .series-subtitle {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.04em;
+    color: var(--color-text-tertiary);
+  }
+
+  .series-notes-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+
+  .series-description {
+    margin: 0;
+    font-size: var(--text-summary);
+    line-height: var(--leading-summary);
+    color: var(--color-text-secondary);
+  }
+
+  .swatch-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+
+  .swatch-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-caption);
+    color: var(--color-text-secondary);
+  }
+
+  .swatch-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border-strong);
+    flex-shrink: 0;
+  }
+
+  .swatch-label {
+    color: var(--color-text);
+  }
+
+  .swatch-hex {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-text-tertiary);
+    background: none;
+    padding: 0;
+  }
+
+  .series-grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-24) var(--space-20);
+  }
+
+  .series-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .series-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-32) var(--space-24);
+  }
+
+  .series-grid--1 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-32);
+  }
+
+  .plate-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    min-width: 0;
+  }
+
+  .plate-trigger {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    border: 1px solid var(--color-image-ring);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    overflow: hidden;
+    cursor: zoom-in;
+    transition: var(--transition-interactive);
+  }
+
+  .plate-trigger.is-white-surface {
+    background: #ffffff;
+  }
+
+  .plate-trigger:hover {
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-float-soft);
+    transform: translateY(-2px);
+  }
+
+  .plate-trigger:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+
+  .plate-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+  }
+
+  .plate-trigger.is-white-surface .plate-img {
+    object-fit: contain;
+    background: #ffffff;
+  }
+
+  .plate-trigger:hover .plate-img {
+    transform: scale(1.015);
+  }
+
+  .plate-caption {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .plate-caption-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+
+  .plate-title {
+    font-size: var(--text-intro);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text-heading);
+    line-height: var(--leading-meta);
+  }
+
+  .plate-tag {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    color: var(--color-text-tertiary);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-24);
+  }
+
+  .lightbox[hidden] {
+    display: none;
+  }
+
+  .lightbox-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(18, 17, 15, 0.82);
+    backdrop-filter: blur(6px);
+  }
+
+  .lightbox-dialog {
+    position: relative;
+    z-index: 1;
+    width: min(1120px, 100%);
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-float);
+  }
+
+  .lightbox-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+    padding: var(--space-12) var(--space-20);
+    border-bottom: var(--divider-subtle);
+    background: var(--color-surface);
+  }
+
+  .lightbox-series {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    color: var(--color-text-secondary);
+    letter-spacing: 0.04em;
+  }
+
+  .lightbox-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .lightbox-counter {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    color: var(--color-text-tertiary);
+    margin-right: var(--space-4);
+  }
+
+  .lightbox-icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--color-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition-interactive);
+  }
+
+  .lightbox-icon-btn:hover {
+    background: var(--color-hover);
+    border-color: var(--color-border-strong);
+  }
+
+  .lightbox-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-20);
+    background: var(--color-bg);
+    overflow: auto;
+  }
+
+  .lightbox-img {
+    display: block;
+    max-width: 100%;
+    max-height: 66vh;
+    width: auto;
+    height: auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-image-ring);
+    background: #ffffff;
+  }
+
+  .lightbox-footer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-24);
+    padding: var(--space-16) var(--space-20);
+    border-top: var(--divider-subtle);
+    background: var(--color-surface);
+  }
+
+  .lightbox-meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .lightbox-meta-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-12);
+  }
+
+  .lightbox-title {
+    margin: 0;
+    font-size: var(--text-summary);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text-heading);
+  }
+
+  .lightbox-tag {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    color: var(--color-text-tertiary);
+  }
+
+  .lightbox-note {
+    margin: 0;
+    font-size: var(--text-meta);
+    line-height: var(--leading-summary);
+    color: var(--color-text-secondary);
+  }
+
+  .lightbox-link {
+    flex-shrink: 0;
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    color: var(--color-link);
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-link-underline);
+    padding-bottom: 2px;
+    white-space: nowrap;
+    transition: var(--transition-interactive);
+  }
+
+  .lightbox-link:hover {
+    color: var(--color-link-hover);
+    border-bottom-color: var(--color-link-underline-hover);
+  }
+
+  @media (max-width: 900px) {
+    .series-header {
+      grid-template-columns: 1fr;
+      gap: var(--space-16);
+    }
+
+    .series-grid--3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 680px) {
+    .visual-archive {
+      gap: var(--space-40);
+    }
+
+    .series-section {
+      padding-top: var(--space-32);
+    }
+
+    .series-grid--3,
+    .series-grid--2 {
+      grid-template-columns: 1fr;
+      gap: var(--space-24);
+    }
+
+    .lightbox {
+      padding: var(--space-12);
+    }
+
+    .lightbox-stage {
+      padding: var(--space-12);
+    }
+
+    .lightbox-footer {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-12);
+    }
+  }
+</style>
