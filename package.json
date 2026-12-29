@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test scripts/stats.test.mjs",
     "test:redirects": "node --test scripts/legacy-redirects.test.mjs",
+    "test:ui": "playwright test --config scripts/playwright.config.mjs",
     "test:blog-editor": "zsh scripts/test-blog-editor-launcher.sh",
     "preview": "astro preview",
     "astro": "astro"
@@ -27,5 +28,8 @@
     "@vercel/analytics": "^1.6.1",
     "@waline/client": "^3.15.2",
     "astro": "^5.16.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.0"
   }
 }

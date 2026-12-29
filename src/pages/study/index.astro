@@ -121,31 +121,9 @@ const getSubtitle = (post: (typeof allPosts)[number]) => {
     </section>
   </section>
 
-  <script is:inline>
-    (() => {
-      const root = document.querySelector('.study-page');
-      if (!root) return;
-      const buttons = root.querySelectorAll('.tag-filter');
-      const groups = root.querySelectorAll('.study-group');
-
-      buttons.forEach((button) => {
-        button.addEventListener('click', () => {
-          const selected = button.dataset.tag;
-          buttons.forEach((b) => b.setAttribute('aria-pressed', b === button ? 'true' : 'false'));
-          groups.forEach((group) => {
-            const cards = group.querySelectorAll('.study-card');
-            let visibleCount = 0;
-            cards.forEach((card) => {
-              const cardTags = (card.dataset.tags || '').split('|');
-              const show = selected === 'all' || cardTags.includes(selected);
-              card.hidden = !show;
-              if (show) visibleCount++;
-            });
-            group.hidden = visibleCount === 0;
-          });
-        });
-      });
-    })();
+  <script>
+    import { bindTagFilters } from '../../lib/list-filter';
+    bindTagFilters();
   </script>
 </Layout>
 

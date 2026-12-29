@@ -1,4 +1,5 @@
 ---
+import ViewToggle from '../../components/ViewToggle.astro';
 import Layout from '../../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
@@ -57,49 +58,48 @@ const workList = {
   numberOfItems: items.length,
   itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, item })),
 };
-const workListSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 240px, 312px';
+const workListSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px) 240px, 312px';
 const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px) calc((100vw - 116px) / 2), 452px';
 ---
 
 <Layout pageEntity={workList} title="应用开发与设计作品 · 路遥知玛丽" description="我做的个人应用，以及参与过的产品设计、交互设计与 AI 应用实践。">
-  <div class="work-shell is-grid" data-default-view="grid">
+  <div class="work-shell is-grid" id="work-shell">
     <section class="work-column work-overview" aria-labelledby="work-title">
       <div class="work-header-row">
         <h1 id="work-title">Work</h1>
-        <div class="view-toggle" role="group" aria-label="视图切换">
-          <button type="button" class="toggle-btn" data-view="grid" aria-pressed="true" title="网格视图" aria-label="网格视图">
-            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-              <path d="M1 1h6v6H1V1zm8 0h6v6H9V1zM1 9h6v6H1V9zm8 0h6v6H9V9z" />
-            </svg>
-          </button>
-          <button type="button" class="toggle-btn" data-view="list" aria-pressed="false" title="列表视图" aria-label="列表视图">
-            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-              <path d="M2 2h12v2.5H2V2zm0 4.75h12v2.5H2v-2.5zm0 4.75h12V14H2v-2.5z" />
-            </svg>
-          </button>
-        </div>
+        <ViewToggle target="work-shell" storageKey="view-mode-work" defaultView="grid" />
       </div>
 
       <section class="apps" aria-labelledby="apps-title">
         <h2 class="section-title" id="apps-title">应用开发</h2>
         <div class="apps-list">
-          {apps.map(({ title, role, href, summary, cover }, index) => (
-            <a class="app-card project-card" href={href}
-              target={href.startsWith('https:') ? '_blank' : undefined}
-              rel={href.startsWith('https:') ? 'noreferrer' : undefined}>
-              <figure class="item-cover app-cover" aria-hidden="true">
-                <Image src={cover} alt="" widths={[320, 480, 640, 960]}
-                  sizes={workGridSizes} data-list-sizes={workListSizes} data-grid-sizes={workGridSizes}
-                  format="webp" quality={86} loading={index < 2 ? 'eager' : 'lazy'} decoding="async" />
-              </figure>
-              <div class="item-copy">
-                <p class="item-roles">{role}</p>
-                <h3>{title}</h3>
-                <p class="item-summary">{summary}</p>
-              </div>
-              <span class="case-arrow" aria-hidden="true">→</span>
-            </a>
-          ))}
+          {apps.map((app, index) => {
+            const { id, title, role, href, summary, cover } = app;
+            const external = href.startsWith('https:');
+            return (
+              <article class="app-card project-card" id={id}>
+                <figure class="item-cover app-cover" aria-hidden="true">
+                  <Image src={cover} alt="" widths={[320, 480, 640, 960]}
+                    sizes={workGridSizes} data-list-sizes={workListSizes} data-grid-sizes={workGridSizes}
+                    format="webp" quality={86} loading={index < 2 ? 'eager' : 'lazy'} decoding="async" />
+                </figure>
+                <div class="item-copy">
+                  <p class="item-roles">{role}</p>
+                  <h3>
+                    <a class="app-main" href={href} target={external ? '_blank' : undefined}
+                      rel={external ? 'noreferrer' : undefined}>{title}</a>
+                  </h3>
+                  <p class="item-summary">{summary}</p>
+                  <div class="app-links">
+                    {app.article && <a href={app.article.href}>{app.article.label} →</a>}
+                    <a href={`/visual#${id}`}>封面设计 →</a>
+                    {app.source && <a href={app.source} target="_blank" rel="noreferrer">GitHub ↗</a>}
+                  </div>
+                </div>
+                <span class="case-arrow" aria-hidden="true">{external ? '↗' : '→'}</span>
+              </article>
+            );
+          })}
         </div>
       </section>
     </section>
@@ -169,80 +169,48 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
   </div>
 </Layout>
 
-<script is:inline>
-  (() => {
-    const shell = document.querySelector('.work-shell');
-    if (shell) {
-      const viewButtons = Array.from(shell.querySelectorAll('.toggle-btn'));
-      const coverImages = Array.from(shell.querySelectorAll('.item-cover img[data-grid-sizes]'));
-      const VIEW_KEY = 'view-mode-work';
-      const applyView = (view, persist = false) => {
-        const isGrid = view === 'grid';
-        shell.classList.toggle('is-grid', isGrid);
-        viewButtons.forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.view === view ? 'true' : 'false'));
-        coverImages.forEach((img) => {
-          img.sizes = isGrid ? img.dataset.gridSizes : img.dataset.listSizes;
-        });
-        if (persist) {
-          try { localStorage.setItem(VIEW_KEY, view); } catch {}
-        }
-      };
-      let savedView = null;
-      try { savedView = localStorage.getItem(VIEW_KEY); } catch {}
-      applyView(savedView === 'list' || savedView === 'grid' ? savedView : (shell.dataset.defaultView || 'grid'));
-      viewButtons.forEach((btn) => btn.addEventListener('click', () => applyView(btn.dataset.view, true)));
-    }
+<script>
+  import { bindListFilter } from '../../lib/list-filter';
 
-    const links = Array.from(document.querySelectorAll('.work-toc-link'));
-    const items = links
-      .map((link) => {
-        const id = decodeURIComponent(link.getAttribute('href')?.slice(1) ?? '');
-        const el = document.getElementById(id);
-        return el ? { link, el } : null;
-      })
-      .filter(Boolean);
-    if (!items.length) return;
+  const links = document.querySelectorAll<HTMLAnchorElement>('.work-toc-link');
+  const items = Array.from(links).flatMap(link => {
+    const el = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    return el ? [{ link, el }] : [];
+  });
 
-    let ticking = false;
-    const update = () => {
-      const pivot = window.innerHeight * 0.24;
-      const visibleItems = items.filter(({ el }) => !el.hidden);
-      let active = visibleItems[0];
-      visibleItems.forEach((item) => {
-        if (item.el.getBoundingClientRect().top <= pivot) active = item;
-      });
-      items.forEach(({ link }) => {
-        const isActive = link === active?.link;
-        link.classList.toggle('is-active', isActive);
-        if (isActive) link.setAttribute('aria-current', 'true');
-        else link.removeAttribute('aria-current');
-      });
-      ticking = false;
-    };
-
-    const buttons = Array.from(document.querySelectorAll('.work-filter'));
-    const status = document.querySelector('.filter-status');
-    buttons.forEach((button) => {
-      button.addEventListener('click', () => {
-        const category = button.dataset.filter;
-        buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
-        items.forEach(({ el, link }) => {
-          const visible = category === 'all' || el.dataset.categories.split(' ').includes(category);
-          el.hidden = !visible;
-          link.hidden = !visible;
-        });
-        if (status) status.textContent = `${button.dataset.label || button.textContent}：${items.filter(({ el }) => !el.hidden).length} 个项目`;
-        update();
-      });
+  let ticking = false;
+  const update = () => {
+    const pivot = window.innerHeight * 0.24;
+    const visibleItems = items.filter(({ el }) => !el.hidden);
+    let active = visibleItems[0];
+    visibleItems.forEach((item) => {
+      if (item.el.getBoundingClientRect().top <= pivot) active = item;
     });
+    items.forEach(({ link }) => {
+      const isActive = link === active?.link;
+      link.classList.toggle('is-active', isActive);
+      if (isActive) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+    ticking = false;
+  };
 
+  const status = document.querySelector('.filter-status');
+  bindListFilter('.work-filter', (category, button) => {
+    items.forEach(({ el, link }) => {
+      const visible = category === 'all' || el.dataset.categories?.split(' ').includes(category);
+      el.hidden = !visible;
+      link.hidden = !visible;
+    });
+    if (status) status.textContent = `${button.dataset.label}：${items.filter(({ el }) => !el.hidden).length} 个项目`;
     update();
-    window.addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(update);
-    }, { passive: true });
-  })();
+  }, 'portfolio-title');
+
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(update);
+  }, { passive: true });
 </script>
 
 <style>
@@ -275,54 +243,6 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
     font-weight: var(--weight-semibold);
   }
 
-  .view-toggle {
-    display: flex;
-    flex-shrink: 0;
-    padding: var(--space-4);
-    gap: var(--space-4);
-    border: var(--divider-subtle);
-    border-radius: var(--radius-sm);
-    background: var(--color-bg);
-  }
-
-  .toggle-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 24px;
-    padding: 0;
-    border: none;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--color-text-tertiary);
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
-  }
-
-  .toggle-btn:active {
-    transform: scale(0.95);
-  }
-
-  @media (any-pointer: coarse) {
-    .toggle-btn { width: 44px; height: 44px; }
-  }
-
-  .toggle-btn:hover {
-    color: var(--color-text-heading);
-  }
-
-  .toggle-btn[aria-pressed='true'] {
-    background: var(--color-hover);
-    color: var(--color-link);
-  }
-
-  .toggle-btn:focus-visible {
-    outline: 2px solid var(--color-link);
-    outline-offset: 2px;
-  }
-
   .section-title {
     margin: 0 0 var(--space-16);
     color: var(--color-text-heading);
@@ -331,7 +251,36 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
 
   /* ==================== LIST VIEW (DEFAULT BASE) ==================== */
   .app-card {
+    position: relative;
+    scroll-margin-top: 96px;
     border-top: var(--divider-strong);
+  }
+
+  .app-card:target .item-cover { border-color: var(--color-link); }
+  .app-main { color: inherit; text-decoration: none; }
+  .app-main::after { content: ''; position: absolute; inset: 0; }
+  .app-main:focus-visible::after { outline: 2px solid var(--color-link); outline-offset: 3px; }
+
+  .app-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-20);
+    margin-top: var(--space-4);
+  }
+
+  .app-links a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: var(--text-meta);
+    color: var(--color-link);
+    text-decoration: none;
+  }
+
+  .app-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  @media (any-pointer: coarse) {
+    .app-links a { min-height: 44px; }
   }
 
   .app-card:last-child {
@@ -564,6 +513,16 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
     line-height: 1.66;
   }
 
+  @media (min-width: 721px) {
+    .is-grid .app-card .item-copy {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .is-grid .app-card .item-summary { flex: 1; }
+  }
+
   .is-grid .work-list .item-roles {
     margin-bottom: 6px;
   }
@@ -638,7 +597,6 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
     .work-shell { margin-top: var(--space-28); }
     .work-column { padding-inline: var(--space-16); }
     .work-header-row { margin-bottom: var(--space-24); }
-    .view-toggle { display: none; }
     .design-portfolio { margin-top: var(--space-40); }
     .work-filters {
       gap: var(--space-20);
@@ -692,7 +650,6 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .toggle-btn,
     .work-filter,
     .item-cover,
     .item-cover img,

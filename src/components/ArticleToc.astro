@@ -1,0 +1,466 @@
+---
+interface Props {
+  mobile?: boolean;
+  handbook: boolean;
+  tocLabel: string;
+  groups: Array<{ slug: string; text: string; depth: number; children: Array<{ slug: string; text: string }> }>;
+}
+const { mobile, handbook, tocLabel, groups } = Astro.props;
+---
+
+{mobile ? (
+  <>
+    <details class="essay-toc-mobile">
+      <summary>{tocLabel}</summary>
+      <nav aria-label={tocLabel}>
+        {handbook ? (
+          groups.map((group) => (
+            <div class="toc-mobile-group">
+              <a class="essay-toc-link toc-chapter-link" href={`#${group.slug}`}>{group.text}</a>
+              {group.children.length > 0 && (
+                <div class="toc-mobile-sublist">
+                  {group.children.map((sub) => (
+                    <a class="essay-toc-link toc-sublink" href={`#${sub.slug}`}>{sub.text}</a>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))
+        ) : (
+          groups.map((heading) => (
+            <a class="essay-toc-link" href={`#${heading.slug}`}>{heading.text}</a>
+          ))
+        )}
+      </nav>
+    </details>
+    <div class="reading-progress" aria-hidden="true" hidden></div>
+    <button class="toc-launcher" type="button" aria-haspopup="dialog" aria-controls="toc-sheet" hidden>
+      <span aria-hidden="true"></span>目录
+    </button>
+    <dialog id="toc-sheet" class="toc-sheet" aria-label={tocLabel}>
+      <div class="toc-sheet-header">
+        <strong>{tocLabel}</strong>
+        <a href="#top">返回顶部 ↑</a>
+        <button type="button" aria-label="关闭目录" autofocus>×</button>
+      </div>
+    </dialog>
+  </>
+) : (
+  <aside class="essay-toc" aria-label={tocLabel}>
+    <nav class="essay-toc-nav">
+      {handbook ? (
+        <>
+          <div class="toc-sidebar-title">{tocLabel}</div>
+          {groups.map((group, idx) => (
+            group.children.length > 0 ? (
+              <div class:list={['toc-group', { 'is-open': idx === 0 }]} data-toc-group>
+                <div class="toc-group-header">
+                  <button
+                    type="button"
+                    class="toc-group-toggle"
+                    aria-expanded={idx === 0 ? 'true' : 'false'}
+                    aria-controls={`toc-sublist-${idx}`}
+                    aria-label={`展开或收起「${group.text}」子目录`}
+                  >
+                    <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4.2 2.4 7.8 6 4.2 9.6" />
+                    </svg>
+                  </button>
+                  <a class="essay-toc-link toc-chapter-link" href={`#${group.slug}`}>{group.text}</a>
+                </div>
+                <div id={`toc-sublist-${idx}`} class="toc-sublist" hidden={idx !== 0}>
+                  {group.children.map((sub) => (
+                    <a class="essay-toc-link toc-sublink" href={`#${sub.slug}`}>{sub.text}</a>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div class="toc-group-flat">
+                <a class="essay-toc-link toc-chapter-link" href={`#${group.slug}`}>{group.text}</a>
+              </div>
+            )
+          ))}
+          <a class="toc-back-top" href="#top">返回顶部 ↑</a>
+        </>
+      ) : (
+        groups.map((heading) => (
+          <a class:list={['essay-toc-link', `depth-${heading.depth}`]} href={`#${heading.slug}`}>
+            {heading.text}
+          </a>
+        ))
+      )}
+    </nav>
+  </aside>
+)}
+
+<script src="../lib/reading-navigation.ts"></script>
+
+<style>
+  .essay-toc {
+    display: none;
+  }
+
+  .essay-toc-nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: 100%;
+  }
+
+  .essay-toc-link {
+    display: block;
+    overflow: hidden;
+    padding: var(--space-8);
+    border-radius: var(--radius-md);
+    color: color-mix(in srgb, var(--color-text-secondary) 90%, transparent);
+    font-size: var(--text-intro);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-title);
+    text-decoration: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .essay-toc-link:hover,
+  .essay-toc-link:focus-visible,
+  .essay-toc-link.is-active {
+    color: var(--color-text);
+    background: var(--color-hover);
+    outline: none;
+  }
+
+  .essay-toc-link.is-active {
+    color: var(--color-text-heading);
+    box-shadow: inset 2px 0 var(--color-link);
+    font-weight: var(--weight-semibold);
+  }
+
+  .essay-toc-link.depth-2:not(.is-active) {
+    padding-left: var(--space-8);
+    color: var(--color-text-secondary);
+    font-weight: var(--weight-medium);
+  }
+
+  .essay-toc-mobile { width: min(100%, var(--width-article-text)); margin-inline: auto; }
+  .essay-toc-mobile { box-sizing: border-box; margin-bottom: var(--space-28); border-block: var(--divider-subtle); }
+  .essay-toc-mobile summary { cursor: pointer; padding: var(--space-16) 0; font-size: var(--text-summary); color: var(--color-text-secondary); }
+  .essay-toc-mobile nav { padding-bottom: var(--space-16); }
+
+  .reading-progress {
+    position: fixed;
+    z-index: 51;
+    inset: 0 0 auto;
+    height: 2px;
+    background: var(--color-link);
+    transform-origin: left;
+    pointer-events: none;
+  }
+
+  .toc-launcher:not([hidden]) {
+    position: fixed;
+    z-index: 40;
+    bottom: calc(var(--space-16) + env(safe-area-inset-bottom));
+    right: max(var(--space-16), env(safe-area-inset-right));
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    height: 44px;
+    padding-inline: var(--space-16);
+    border: var(--divider-strong);
+    border-radius: 24px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-float-soft);
+    font: var(--weight-medium) var(--text-intro) var(--font-body);
+    cursor: pointer;
+  }
+
+  .toc-launcher span {
+    width: 14px;
+    height: 1.5px;
+    background: currentColor;
+    box-shadow: 0 -5px, 0 5px;
+  }
+
+  :global(html:has(#toc-sheet[open])) { overflow: hidden; }
+
+  .toc-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0 auto;
+    box-sizing: border-box;
+    width: min(100%, 600px);
+    max-width: 100%;
+    max-height: 76dvh;
+    padding: 0 var(--space-20) calc(var(--space-16) + env(safe-area-inset-bottom));
+    border: none;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    background: var(--color-surface);
+    color: var(--color-text-heading);
+    font-size: var(--text-summary);
+    overscroll-behavior: contain;
+  }
+
+  .toc-sheet[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .toc-sheet::backdrop { background: rgba(20, 19, 17, 0.4); }
+  .toc-sheet nav { overflow-y: auto; overscroll-behavior: contain; }
+
+  .toc-sheet-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    padding-block: var(--space-8);
+    border-bottom: var(--divider-strong);
+  }
+
+  .toc-sheet-header a {
+    margin-left: auto;
+    padding-block: var(--space-12);
+    font-size: var(--text-intro);
+    color: var(--color-link);
+    text-decoration: none;
+  }
+
+  .toc-sheet-header button {
+    width: 44px;
+    height: 44px;
+    margin-right: -12px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 24px;
+    cursor: pointer;
+  }
+
+  .toc-sheet nav .essay-toc-link {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 44px;
+    font-size: var(--text-intro);
+  }
+
+  :global(.essay-collection-work) .essay-toc-mobile { width: 100%; }
+  :global(.essay-handbook) .essay-toc-mobile { width: min(100%, var(--handbook-text-width)); }
+
+  @media (min-width: 88em) {
+    .essay-toc-mobile { display: none; }
+    .essay-toc {
+      display: block;
+      grid-column: 3;
+      justify-self: end;
+      width: var(--width-toc);
+      height: 100%;
+      padding-right: var(--space-56);
+      padding-left: var(--space-24);
+    }
+
+    .essay-toc-nav {
+      position: sticky;
+      top: 88px;
+      max-height: calc(100vh - 112px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    :global(.essay-collection-work) .essay-toc {
+      position: absolute;
+      top: var(--space-24);
+      left: 100%;
+      box-sizing: border-box;
+      width: min(var(--width-toc), calc((100vw - 1032px) / 2));
+      padding-inline: var(--space-24);
+    }
+  }
+
+  :global(.essay-handbook) .toc-sidebar-title {
+    font-size: var(--text-summary);
+    font-weight: 700;
+    color: var(--color-text-heading);
+    letter-spacing: -0.01em;
+    padding: 0 var(--space-8) var(--space-12);
+    border-bottom: var(--divider-subtle);
+  }
+
+  :global(.essay-handbook) .toc-group,
+  :global(.essay-handbook) .toc-group-flat {
+    padding: var(--space-8) 0;
+    border-bottom: var(--divider-subtle);
+  }
+
+  :global(.essay-handbook) .toc-group-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  :global(.essay-handbook) .toc-group-toggle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 28px;
+    margin-left: -4px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-tertiary);
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  :global(.essay-handbook) .toc-group-toggle:hover {
+    background: var(--color-hover);
+    color: var(--color-text-heading);
+  }
+
+  :global(.essay-handbook) .toc-group-toggle:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 1px;
+  }
+
+  :global(.essay-handbook) .toc-group-toggle svg {
+    transition: transform 0.16s ease;
+  }
+
+  :global(.essay-handbook) .toc-group.is-open > .toc-group-header .toc-group-toggle {
+    color: var(--color-text-heading);
+  }
+
+  :global(.essay-handbook) .toc-group.is-open > .toc-group-header .toc-group-toggle svg {
+    transform: rotate(90deg);
+  }
+
+  :global(.essay-handbook) .toc-sublist[hidden] {
+    display: none;
+  }
+
+  :global(.essay-handbook) .toc-chapter-link {
+    flex: 1;
+    padding: 4px 6px;
+    font-size: 13.5px;
+    font-weight: var(--weight-semibold);
+    line-height: 1.5;
+    color: var(--color-text);
+  }
+
+  :global(.essay-handbook) .toc-sublist {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 4px 0 2px 14px;
+    padding-left: 8px;
+    border-left: var(--divider-subtle);
+  }
+
+  :global(.essay-handbook) .toc-sublink {
+    padding: 4px 8px;
+    font-size: 13px;
+    font-weight: var(--weight-normal);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  :global(.essay-handbook) .toc-sublink.is-active {
+    color: var(--color-link);
+    font-weight: var(--weight-medium);
+    background: var(--color-hover);
+    box-shadow: inset 2px 0 var(--color-link);
+  }
+
+  :global(.essay-handbook) .toc-chapter-link.is-active {
+    color: var(--color-link);
+    box-shadow: none;
+    background: var(--color-hover);
+  }
+
+  :global(.essay-handbook) .toc-back-top {
+    display: inline-block;
+    margin-top: var(--space-16);
+    padding: 4px var(--space-8);
+    font-size: 13px;
+    color: var(--color-link);
+    text-decoration: none;
+  }
+
+  :global(.essay-handbook) .toc-back-top:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  :global(.essay-handbook) .toc-mobile-group {
+    padding: 6px 0;
+    border-bottom: var(--divider-subtle);
+  }
+
+  :global(.essay-handbook) .toc-mobile-group:last-child {
+    border-bottom: 0;
+  }
+
+  :global(.essay-handbook) .toc-mobile-sublist {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 4px 0 4px 12px;
+    padding-left: 10px;
+    border-left: var(--divider-subtle);
+  }
+
+  @media (min-width: 72em) {
+    :global(.essay-shell.essay-handbook.has-toc) .essay-toc-mobile {
+      display: none;
+    }
+
+    :global(.essay-shell.essay-handbook.has-toc) .essay-toc {
+      display: block;
+      grid-column: 1;
+      grid-row: 1;
+      justify-self: start;
+      width: min(268px, 100%);
+      height: 100%;
+      padding: var(--space-24) 0 0;
+    }
+
+    :global(.essay-shell.essay-handbook.has-toc) .essay-toc-nav {
+      position: sticky;
+      top: 84px;
+      max-height: calc(100vh - 108px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 12px;
+      gap: 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-border) transparent;
+    }
+
+    :global(.essay-shell.essay-handbook.has-toc) .essay-toc-nav::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    :global(.essay-shell.essay-handbook.has-toc) .essay-toc-nav::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    :global(.essay-shell.essay-handbook.has-toc) .essay-toc-nav::-webkit-scrollbar-thumb {
+      background: var(--color-border);
+      border-radius: 999px;
+    }
+  }
+
+  @media (min-width: 85em) {
+    :global(.essay-shell.essay-handbook.has-toc) .essay-toc {
+      justify-self: start;
+      width: min(336px, 100%);
+      padding-left: var(--space-56);
+      padding-right: var(--space-24);
+      box-sizing: border-box;
+    }
+  }
+</style>

@@ -18,6 +18,7 @@ export interface ColorSwatch {
 }
 
 export interface VisualPlate {
+  id: string;
   image: ImageMetadata;
   title: string;
   tag: string;
@@ -60,20 +61,23 @@ export const visualSeries: VisualSeries[] = [
     ],
     items: [
       {
+        id: 'exora-ui',
         image: coverExoraUi,
         title: 'Exora UI',
         tag: '标本框 · 深靛蓝',
-        linkHref: '/work',
-        linkLabel: '查看 Work 项目',
+        linkHref: '/work#exora-ui',
+        linkLabel: '查看 Exora UI',
       },
       {
+        id: 'pm-workbench',
         image: coverPmWorkbench,
         title: 'PM Workbench',
         tag: '标本框 · 陶土红',
-        linkHref: '/work',
-        linkLabel: '查看 Work 项目',
+        linkHref: '/work#pm-workbench',
+        linkLabel: '查看 PM 工作台',
       },
       {
+        id: 'guitar-score-folder',
         image: coverGuitarFolio,
         title: 'Guitar Folio',
         tag: '标本框 · 松烟绿',
@@ -81,6 +85,7 @@ export const visualSeries: VisualSeries[] = [
         linkLabel: '查看吉他谱夹',
       },
       {
+        id: 'token',
         image: coverToken,
         title: 'FIG. 01 · Token to Next Token',
         tag: '原理图 · 深靛蓝',
@@ -88,6 +93,7 @@ export const visualSeries: VisualSeries[] = [
         linkLabel: '阅读关联文章',
       },
       {
+        id: 'agent',
         image: coverAgent,
         title: 'FIG. 02 · Agent Loop',
         tag: '原理图 · 深靛蓝',
@@ -95,20 +101,23 @@ export const visualSeries: VisualSeries[] = [
         linkLabel: '阅读关联文章',
       },
       {
+        id: 'qieji',
         image: coverFormatted,
         title: 'CRAFT · 01 且记',
         tag: '活版印章 · 陶土红',
         linkHref: '/writing/formatted',
-        linkLabel: '阅读关联文章',
+        linkLabel: '阅读且记开发复盘',
       },
       {
+        id: 'luyao-studio',
         image: coverWeb,
         title: 'CRAFT · 03 luyao.studio',
         tag: '活版印章 · 陶土红',
-        linkHref: '/writing/web-2026.02.05',
+        linkHref: '/writing/web-20260205',
         linkLabel: '阅读关联文章',
       },
       {
+        id: 'uncle-yule',
         image: coverUncleYule,
         title: 'ESSAY · 01 Crown & Button',
         tag: '双色版画 · 松烟绿',
@@ -116,6 +125,7 @@ export const visualSeries: VisualSeries[] = [
         linkLabel: '阅读关联文章',
       },
       {
+        id: 'macbook-review',
         image: coverMacbook,
         title: 'ESSAY · 03 Four Laptops',
         tag: '双色版画 · 松烟绿',
@@ -144,6 +154,7 @@ export const visualSeries: VisualSeries[] = [
     ],
     items: [
       {
+        id: 'llm-inference',
         image: diagramLlmInference,
         title: 'FIG. 01 · 大语言模型自回归推理全流程',
         tag: 'LLM Inference · 5 Stages',

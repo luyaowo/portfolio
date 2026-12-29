@@ -1,0 +1,175 @@
+---
+import first from '../../assets/apps/guitar-score-folder/original-1.webp';
+import second from '../../assets/apps/guitar-score-folder/original-2.webp';
+import inkFirst from '../../assets/apps/guitar-score-folder/printed-1.webp';
+import inkSecond from '../../assets/apps/guitar-score-folder/printed-2.webp';
+
+// 《小星星》内置演奏路线。每段沿用原应用的起点与裁切高度，重复段直接复用第 1 页原谱。
+const route = [
+  { name: '第 1 页 · 主歌与副歌', sheet: first, ink: inkFirst, top: 0.02, height: 0.94 },
+  { name: '第 2 页 · 间奏', sheet: second, ink: inkSecond, top: 0.04, height: 0.44 },
+  { name: '第 1 页 · 副歌反复', sheet: first, ink: inkFirst, top: 0.52, height: 0.44 },
+  { name: '第 2 页 · 尾奏', sheet: second, ink: inkSecond, top: 0.49, height: 0.45 },
+];
+---
+
+<div class="reader" role="group" aria-label="试翻《小星星》单向连续谱">
+  <div class="reader-head">
+    <span>小星星（弹唱示范谱）</span>
+    <span class="position" aria-live="polite">第 2 页 · 间奏</span>
+  </div>
+  <button class="score" type="button" aria-label="点谱面前进半屏，或使用左右方向键翻谱">
+    <span class="strip">
+      {route.map(({ name, sheet, ink, top, height }) => (
+        <span class="slice" data-name={name} style={{ aspectRatio: sheet.width / (sheet.height * height) }}>
+          <img src={sheet.src} loading="lazy" width={sheet.width} height={sheet.height} style={{ transform: `translateY(-${top * 100}%)` }} alt="" />
+          <img class="ink-layer" src={ink.src} loading="lazy" width={ink.width} height={ink.height} style={{ transform: `translateY(-${top * 100}%)` }} alt="" />
+        </span>
+      ))}
+    </span>
+  </button>
+  <div class="reader-controls">
+    <button class="toggle" type="button" role="switch" aria-checked="false">
+      <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+      <span>纸墨精印</span>
+    </button>
+    <button class="prev" type="button">回退</button>
+    <button class="next" type="button">前进半屏 ↓</button>
+  </div>
+</div>
+
+<script>
+  const reader = document.querySelector<HTMLElement>('.reader');
+  if (reader) {
+    const score = reader.querySelector<HTMLButtonElement>('.score')!;
+    const strip = score.querySelector<HTMLElement>('.strip')!;
+    const slices = [...score.querySelectorAll<HTMLElement>('.slice')];
+    const position = reader.querySelector<HTMLElement>('.position')!;
+    const previous = reader.querySelector<HTMLButtonElement>('.prev')!;
+    const next = reader.querySelector<HTMLButtonElement>('.next')!;
+    const ink = reader.querySelector<HTMLButtonElement>('.toggle')!;
+
+    let offset = (slices[1].offsetTop + slices[1].offsetHeight * 0.14) / strip.offsetHeight;
+    const updatePosition = () => {
+      if (!strip.offsetHeight) return;
+      const viewport = score.clientHeight / strip.offsetHeight;
+      const end = Math.max(0, 1 - viewport);
+      offset = Math.max(0, Math.min(end, offset));
+      strip.style.transform = `translateY(-${offset * 100}%)`;
+      const middle = offset * strip.offsetHeight + score.clientHeight / 2;
+      const current = slices.find(slice => slice.offsetTop + slice.offsetHeight > middle) ?? slices.at(-1);
+      const name = current?.dataset.name ?? '';
+      if (position.textContent !== name) position.textContent = name;
+      previous.disabled = offset <= 0.001;
+      const finished = offset >= end - 0.001;
+      next.textContent = finished ? '从头再看' : '前进半屏 ↓';
+    };
+
+    const advance = (direction: number) => {
+      const viewport = score.clientHeight / strip.offsetHeight;
+      const end = Math.max(0, 1 - viewport);
+      const restart = direction > 0 && offset >= end - 0.001;
+      offset = restart ? 0 : Math.max(0, Math.min(end, offset + direction * viewport * 0.6));
+      strip.classList.toggle('stepping', !restart);
+      updatePosition();
+    };
+
+    updatePosition();
+    new ResizeObserver(() => {
+      strip.classList.remove('stepping');
+      updatePosition();
+    }).observe(score);
+
+    previous.addEventListener('click', () => advance(-1));
+    next.addEventListener('click', () => advance(1));
+    score.addEventListener('click', () => advance(1));
+    reader.addEventListener('keydown', event => {
+      if (['ArrowRight', 'PageDown', 'ArrowLeft', 'PageUp'].includes(event.key)) {
+        event.preventDefault();
+        advance(event.key === 'ArrowRight' || event.key === 'PageDown' ? 1 : -1);
+      }
+    });
+    ink.addEventListener('click', () => {
+      const checked = ink.getAttribute('aria-checked') === 'true';
+      ink.setAttribute('aria-checked', String(!checked));
+      score.classList.toggle('printed', !checked);
+    });
+  }
+</script>
+
+<style>
+  .reader { color: #f5f4ed; container-type: inline-size; }
+  .reader-head, .reader-controls {
+    display: flex;
+    align-items: center;
+    gap: 3cqi;
+    padding: 0 4cqi;
+    font-size: clamp(12px, 2.35cqi, 15px);
+    line-height: 1.4;
+  }
+  .reader-head { justify-content: space-between; min-height: max(36px, 8cqi); }
+  .reader-head span:first-child { font: 1.15em var(--font-serif); }
+  .position { color: #d2cfc3; font-variant-numeric: tabular-nums; }
+  .score {
+    display: block;
+    width: 94%;
+    aspect-ratio: 1.86;
+    margin: auto;
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px;
+    background: #faf9f5;
+    cursor: pointer;
+    text-align: left;
+  }
+  .strip { display: block; position: absolute; inset: 0 0 auto; }
+  .slice { display: block; position: relative; overflow: hidden; }
+  .slice + .slice { border-top: 1px dashed rgba(24, 24, 23, 0.15); }
+  .slice img { display: block; position: absolute; inset: 0; width: 100%; height: auto; }
+  .ink-layer { opacity: 0; }
+  .printed .ink-layer { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .strip.stepping { transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .ink-layer { transition: opacity 180ms ease-out; }
+  }
+  .reader-controls { min-height: max(48px, 10.5cqi); }
+  .reader-controls button {
+    min-height: 44px;
+    transition: color 140ms ease-out, transform 120ms ease-out;
+  }
+  .reader-controls button:not(:disabled):active { transform: scale(0.96); }
+  @media (hover: hover) {
+    .reader-controls button:not(:disabled):hover { color: #ffffff; }
+  }
+  .reader :focus-visible { outline-color: #faf9f5; outline-offset: 0; }
+  .toggle { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; }
+  .toggle-track {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 28px;
+    height: 16px;
+    padding: 2px;
+    border-radius: 999px;
+    background: #5c5b55;
+    transition: background-color 160ms ease-out;
+  }
+  .toggle-thumb {
+    display: block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #faf9f5;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    transform: translateX(0);
+    transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .toggle[aria-checked='true'] .toggle-track { background: #3f6493; }
+  .toggle[aria-checked='true'] .toggle-thumb { transform: translateX(12px); }
+  .next { font-weight: var(--weight-medium); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reader-controls button, .toggle-track, .toggle-thumb { transition: none; }
+  }
+</style>

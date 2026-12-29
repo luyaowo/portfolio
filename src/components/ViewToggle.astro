@@ -1,0 +1,111 @@
+---
+interface Props {
+  target: string;
+  storageKey: string;
+  defaultView: 'grid' | 'list';
+}
+const { target, storageKey, defaultView } = Astro.props;
+---
+
+<div class="view-toggle" data-target={target} data-storage-key={storageKey} role="group" aria-label="视图切换">
+  <button type="button" class="toggle-btn" data-view="grid" aria-pressed={defaultView === 'grid'} title="网格视图" aria-label="网格视图">
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+      <path d="M1 1h6v6H1V1zm8 0h6v6H9V1zM1 9h6v6H1V9zm8 0h6v6H9V9z" />
+    </svg>
+  </button>
+  <button type="button" class="toggle-btn" data-view="list" aria-pressed={defaultView === 'list'} title="列表视图" aria-label="列表视图">
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+      <path d="M2 2h12v2.5H2V2zm0 4.75h12v2.5H2v-2.5zm0 4.75h12V14H2v-2.5z" />
+    </svg>
+  </button>
+</div>
+
+<script>
+  for (const toggle of document.querySelectorAll<HTMLElement>('.view-toggle[data-target]')) {
+    const target = document.getElementById(toggle.dataset.target!);
+    const key = toggle.dataset.storageKey;
+    if (!target || !key) continue;
+
+    const buttons = toggle.querySelectorAll<HTMLButtonElement>('[data-view]');
+    const covers = target.querySelectorAll<HTMLImageElement>('img[data-grid-sizes]');
+    const apply = (view: string) => {
+      const grid = view === 'grid';
+      target.classList.toggle('is-grid', grid);
+      buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
+      covers.forEach(image => {
+        const sizes = grid ? image.dataset.gridSizes : image.dataset.listSizes;
+        if (sizes && image.sizes !== sizes) image.sizes = sizes;
+      });
+    };
+
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved === 'grid' || saved === 'list') apply(saved);
+    } catch {
+      // Storage can be disabled. The server-rendered view still works.
+    }
+    buttons.forEach(button => button.addEventListener('click', () => {
+      const view = button.dataset.view!;
+      apply(view);
+      try { localStorage.setItem(key, view); } catch { /* Session-only view. */ }
+    }));
+  }
+</script>
+
+<style>
+  .view-toggle {
+    display: flex;
+    flex-shrink: 0;
+    padding: var(--space-4);
+    gap: var(--space-4);
+    border: var(--divider-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+  }
+
+  .toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-tertiary);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
+  }
+
+  .toggle-btn:active {
+    transform: scale(0.95);
+  }
+
+  @media (any-pointer: coarse) {
+    .toggle-btn { width: 44px; height: 44px; }
+  }
+
+  .toggle-btn:hover {
+    color: var(--color-text-heading);
+  }
+
+  .toggle-btn[aria-pressed='true'] {
+    background: var(--color-hover);
+    color: var(--color-link);
+  }
+
+  .toggle-btn:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 720px) {
+    .view-toggle { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toggle-btn { transition: none; }
+  }
+</style>

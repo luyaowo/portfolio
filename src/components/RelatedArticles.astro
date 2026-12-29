@@ -1,6 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import { getEditorialTopics } from '../data/editorial-topics';
+import { apps } from '../data/apps';
+import { visualSeries } from '../data/visual-series';
 interface Props {
   collection: 'writing' | 'study' | 'work';
   excludeSlug?: string;
@@ -11,22 +13,42 @@ const { collection, excludeSlug, limit = 2, heading = '继续阅读' } = Astro.p
 const topics = excludeSlug ? getEditorialTopics(collection, excludeSlug) : [];
 const relatedPages = new Set(topics.flatMap(topic => topic.pages));
 const collections = topics.length ? (['writing', 'study', 'work'] as const) : [collection];
-const posts = (await Promise.all(collections.map(section => getCollection(section)))).flat().filter(
-  post => !(post.collection === 'work' && post.data.draft)
-    && !(post.collection === collection && post.slug === excludeSlug)
-);
+const posts = (await Promise.all(collections.map(section => getCollection(section)))).flat();
+const current = posts.find(post => post.collection === collection && post.slug === excludeSlug);
+const tags = current?.collection === 'writing' ? current.data.tags ?? [] : [];
 const suggestions = posts.flatMap(post => {
+  if (post === current || (post.collection === 'work' && post.data.draft)) return [];
   const sameSection = post.collection === collection;
   const related = relatedPages.has(`${post.collection}/${post.slug}`);
   if (!sameSection && !related) return [];
-  return [{ post, priority: related ? (sameSection ? 1 : 2) : 0 }];
+  const sameTag = post.collection === 'writing' && post.data.tags?.some(tag => tags.includes(tag));
+  if (related) return [{ post, priority: sameSection ? 2 : 3 }];
+  return [{ post, priority: sameTag ? 1 : 0 }];
 }).sort((a, b) => b.priority - a.priority || b.post.data.date.getTime() - a.post.data.date.getTime())
   .slice(0, limit);
+
+const currentPath = `/${collection}/${excludeSlug}`;
+const app = apps.find(item => item.article?.href.split('#')[0] === currentPath);
+const plates = visualSeries.flatMap(series => series.items
+  .filter(plate => plate.linkHref === currentPath)
+  .map(plate => ({ ...plate, seriesTitle: series.title })));
+const sectionTitle = app || plates.length ? '相关内容' : heading;
 ---
-{suggestions.length > 0 && (
-  <section class="recent-articles" aria-label={heading}>
-    <h2>{heading}</h2>
+{(suggestions.length > 0 || app || plates.length > 0) && (
+  <section class="recent-articles" aria-label={sectionTitle}>
+    <h2>{sectionTitle}</h2>
     <ul>
+      {app && (
+        <li><a href={app.href} target="_blank" rel="noreferrer">
+          <span>{app.title} · 产品主页 ↗</span>
+        </a></li>
+      )}
+      {plates.map(plate => (
+        <li><a href={`/visual#${plate.id}`}>
+          <span>{plate.title}</span>
+          <small>{plate.seriesTitle}</small>
+        </a></li>
+      ))}
       {suggestions.map(({ post }) => (
         <li><a href={`/${post.collection}/${post.slug}`}>
           <span>{post.data.title}</span>
@@ -42,6 +64,6 @@ const suggestions = posts.flatMap(post => {
   ul { list-style: none; padding: 0; margin: 0; }
   a { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-20); padding: var(--space-12) 0; color: var(--color-text); text-decoration: none; font-size: var(--text-summary); line-height: var(--leading-text); letter-spacing: 0; }
   a:hover span { color: var(--color-link); text-decoration: underline; text-decoration-color: var(--color-link-underline); text-underline-offset: 4px; }
-  time { flex-shrink: 0; font-size: var(--text-meta); color: var(--color-text-secondary); }
+  time, small { flex-shrink: 0; font-size: var(--text-meta); color: var(--color-text-secondary); }
   @media (max-width: 720px) { a { flex-direction: column; gap: var(--space-4); } }
 </style>

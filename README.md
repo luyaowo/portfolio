@@ -29,8 +29,11 @@ npm run dev
 
 ```sh
 npm run build
-node --test scripts/legacy-redirects.test.mjs
+npm run test:redirects
+npm run test:ui
 ```
+
+界面测试需要 Python 3 和浏览器。macOS 默认使用本机 Chrome，其他环境可先运行 `npx playwright install chromium`。每次修改后先构建，测试会临时在本机 4793 端口预览构建产物。
 
 涉及排版时，另检查首页、文章列表、随笔与技术长文在 390px、1280px、1440px 下的效果，包括目录跳转、表格横滑、图片和页面溢出。生产构建输出位于 `dist/`，部署产物位于 `.vercel/output/`。
 

@@ -1,0 +1,166 @@
+<dialog id="gsf-lightbox" class="gsf-lightbox" aria-label="应用截图放大预览">
+  <div class="lightbox-stage">
+    <img class="lightbox-image" src="" alt="" />
+  </div>
+  <button type="button" class="lightbox-control lightbox-close" aria-label="关闭截图预览">
+    <span aria-hidden="true">×</span>
+  </button>
+  <button type="button" class="lightbox-control lightbox-prev" aria-label="上一张截图">
+    <span aria-hidden="true">‹</span>
+  </button>
+  <button type="button" class="lightbox-control lightbox-next" aria-label="下一张截图">
+    <span aria-hidden="true">›</span>
+  </button>
+  <p class="lightbox-meta" aria-live="polite"></p>
+</dialog>
+
+<script>
+  const triggers = [...document.querySelectorAll<HTMLButtonElement>('[data-lightbox-src]')];
+  const dialog = document.querySelector<HTMLDialogElement>('#gsf-lightbox');
+  const lightboxImage = dialog?.querySelector<HTMLImageElement>('.lightbox-image');
+  const lightboxMeta = dialog?.querySelector<HTMLElement>('.lightbox-meta');
+  const lightboxClose = dialog?.querySelector<HTMLButtonElement>('.lightbox-close');
+  const lightboxPrev = dialog?.querySelector<HTMLButtonElement>('.lightbox-prev');
+  const lightboxNext = dialog?.querySelector<HTMLButtonElement>('.lightbox-next');
+
+  if (dialog && lightboxImage && lightboxMeta && lightboxClose && lightboxPrev && lightboxNext && triggers.length) {
+    let activeIndex = 0;
+    let returnFocusTo: HTMLElement | null = null;
+    let previousOverflow = '';
+
+    const showSlide = (index: number) => {
+      activeIndex = (index + triggers.length) % triggers.length;
+      const trigger = triggers[activeIndex];
+      lightboxImage.src = trigger.dataset.lightboxSrc ?? '';
+      lightboxImage.alt = trigger.dataset.lightboxAlt ?? '';
+      lightboxMeta.textContent = `${trigger.dataset.lightboxLabel ?? ''} · ${activeIndex + 1} / ${triggers.length}`;
+    };
+
+    const openLightbox = (index: number, trigger: HTMLButtonElement) => {
+      returnFocusTo = trigger;
+      showSlide(index);
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      dialog.showModal();
+      lightboxClose.focus({ preventScroll: true });
+    };
+
+    const closeLightbox = () => {
+      if (dialog.open) dialog.close();
+    };
+
+    triggers.forEach((trigger, index) => {
+      trigger.addEventListener('click', () => openLightbox(index, trigger));
+    });
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightboxPrev.addEventListener('click', () => showSlide(activeIndex - 1));
+    lightboxNext.addEventListener('click', () => showSlide(activeIndex + 1));
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) closeLightbox();
+    });
+    dialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      closeLightbox();
+    });
+    dialog.addEventListener('close', () => {
+      document.body.style.overflow = previousOverflow;
+      lightboxImage.removeAttribute('src');
+      returnFocusTo?.focus({ preventScroll: true });
+      returnFocusTo = null;
+    });
+    document.addEventListener('keydown', event => {
+      if (!dialog.open) return;
+      if (event.key === 'ArrowLeft') showSlide(activeIndex - 1);
+      if (event.key === 'ArrowRight') showSlide(activeIndex + 1);
+    });
+  }
+</script>
+
+<style>
+  .gsf-lightbox {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    border: 0;
+    background: transparent;
+    color: rgba(248, 245, 237, 0.92);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .gsf-lightbox::backdrop { background: rgba(11, 11, 10, 0.94); }
+  .lightbox-stage {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .lightbox-image {
+    display: block;
+    width: auto;
+    max-width: min(94vw, 1680px);
+    height: auto;
+    max-height: calc(100dvh - 88px);
+    object-fit: contain;
+    border-radius: 4px;
+    pointer-events: auto;
+    touch-action: pinch-zoom;
+    user-select: none;
+  }
+  .lightbox-control {
+    font: inherit;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    position: fixed;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(248, 245, 237, 0.92);
+    line-height: 1;
+    transition: background-color 140ms ease-out, transform 120ms ease-out;
+  }
+  .lightbox-control:active { transform: scale(0.95); }
+  .lightbox-control:focus-visible { outline: 2px solid rgba(248, 245, 237, 0.8); outline-offset: 3px; }
+  @media (hover: hover) {
+    .lightbox-control:hover { background: rgba(255, 255, 255, 0.18); }
+  }
+  .lightbox-close { top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); font-size: 30px; }
+  .lightbox-prev, .lightbox-next { top: 50%; margin-top: -22px; font-size: 36px; }
+  .lightbox-prev { left: max(16px, env(safe-area-inset-left)); }
+  .lightbox-next { right: max(16px, env(safe-area-inset-right)); }
+  .lightbox-meta {
+    position: fixed;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    left: 50%;
+    margin: 0;
+    color: rgba(248, 245, 237, 0.8);
+    font-size: var(--text-meta);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lightbox-control { transition: none; }
+  }
+
+  @media (max-width: 720px) {
+    .gsf-lightbox { padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+    .lightbox-image { max-width: calc(100vw - 24px); max-height: calc(100dvh - 116px); }
+    .lightbox-prev, .lightbox-next { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); margin-top: 0; }
+    .lightbox-meta { bottom: max(26px, calc(env(safe-area-inset-bottom) + 14px)); }
+  }
+</style>

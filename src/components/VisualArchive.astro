@@ -60,7 +60,7 @@ const responsiveByColumns = {
 
       <ul class={`series-grid series-grid--${series.columns}`}>
         {series.items.map((item, idx) => (
-          <li class="plate-card">
+          <li class="plate-card" id={item.id}>
             <button
               type="button"
               class={`plate-trigger ${series.surface === 'white' ? 'is-white-surface' : ''}`}
@@ -450,10 +450,15 @@ const responsiveByColumns = {
   }
 
   .plate-card {
+    scroll-margin-top: 96px;
     display: flex;
     flex-direction: column;
     gap: var(--space-12);
     min-width: 0;
+  }
+
+  .plate-card:target .plate-trigger {
+    border-color: var(--color-link);
   }
 
   .plate-trigger {

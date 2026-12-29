@@ -1,0 +1,190 @@
+---
+import { Image } from 'astro:assets';
+import scanBefore from '../../assets/apps/guitar-score-folder/scan-before.webp';
+import scanAfter from '../../assets/apps/guitar-score-folder/scan-after.webp';
+
+const scanSizes = '(max-width: 514px) calc(100vw - 74px), 440px';
+const scanWidths = [440, 640, 880, 1240];
+---
+
+<div class="compare-shell" data-compare>
+  <div class="compare-frame">
+    <Image
+      class="compare-img compare-before"
+      src={scanBefore}
+      widths={scanWidths}
+      sizes={scanSizes}
+      quality={90}
+      alt="处理前的网图与扫描底灰吉他谱，带有冷白底色与浅灰水印"
+    />
+    <div class="compare-after-wrap">
+      <Image
+        class="compare-img compare-after"
+        src={scanAfter}
+        widths={scanWidths}
+        sizes={scanSizes}
+        quality={90}
+        alt="开启纸墨精印后的吉他谱，底灰与浅灰水印融进暖纸色，六线谱与歌词变为清晰深墨"
+      />
+    </div>
+    <div class="compare-divider" aria-hidden="true">
+      <span class="compare-handle">‹ ›</span>
+    </div>
+    <span class="compare-tag compare-tag-left">原图 · 底灰与水印</span>
+    <span class="compare-tag compare-tag-right">纸墨精印 · 暖纸锐墨</span>
+    <input
+      class="compare-range"
+      type="range"
+      min="0"
+      max="100"
+      value="52"
+      aria-label="左右拖动对比纸墨精印处理前后效果"
+    />
+  </div>
+  <div class="compare-presets" role="group" aria-label="快速切换对比视角">
+    <button type="button" data-compare-set="100">看原图</button>
+    <button type="button" data-compare-set="52" aria-pressed="true">左右对比</button>
+    <button type="button" data-compare-set="0">看精印结果</button>
+  </div>
+</div>
+
+<script>
+  const compare = document.querySelector<HTMLElement>('[data-compare]');
+  if (compare) {
+    const frame = compare.querySelector<HTMLElement>('.compare-frame')!;
+    const range = compare.querySelector<HTMLInputElement>('.compare-range')!;
+    const originalLabel = frame.querySelector<HTMLElement>('.compare-tag-left')!;
+    const printedLabel = frame.querySelector<HTMLElement>('.compare-tag-right')!;
+    const presets = [...compare.querySelectorAll<HTMLButtonElement>('[data-compare-set]')];
+
+    const applySplit = (percent: number) => {
+      const clamped = Math.max(0, Math.min(100, percent));
+      frame.style.setProperty('--split', `${clamped}%`);
+      range.value = String(clamped);
+      range.setAttribute('aria-valuetext', `原图 ${clamped}%，精印结果 ${100 - clamped}%`);
+      originalLabel.hidden = clamped === 0;
+      printedLabel.hidden = clamped === 100;
+      presets.forEach(button => {
+        const target = Number(button.dataset.compareSet);
+        button.setAttribute('aria-pressed', String(Math.abs(target - clamped) < 3));
+      });
+    };
+
+    applySplit(Number(range.value));
+    range.addEventListener('input', () => applySplit(Number(range.value)));
+    presets.forEach(button => {
+      button.addEventListener('click', () => applySplit(Number(button.dataset.compareSet)));
+    });
+  }
+</script>
+
+<style>
+  .compare-shell {
+    width: min(100%, 440px);
+    margin-inline: auto;
+  }
+  .compare-frame {
+    --split: 52%;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1240 / 1754;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #faf9f5;
+    border: 1px solid var(--folio-line);
+    box-shadow: 0 18px 34px -22px rgba(24, 24, 23, 0.32);
+    user-select: none;
+    touch-action: pan-y;
+  }
+  .compare-img {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .compare-after-wrap {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 0 0 var(--split));
+    pointer-events: none;
+  }
+  .compare-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--split);
+    width: 2px;
+    background: var(--folio-navy);
+    transform: translateX(-1px);
+    pointer-events: none;
+  }
+  .compare-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--folio-navy);
+    color: #faf9f5;
+    font-size: 13px;
+    letter-spacing: 1px;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 4px 12px rgba(24, 24, 23, 0.28);
+  }
+  .compare-tag {
+    position: absolute;
+    bottom: 12px;
+    padding: 4px 9px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    letter-spacing: 0.03em;
+    pointer-events: none;
+  }
+  .compare-tag-left {
+    left: 12px;
+    background: rgba(24, 24, 23, 0.72);
+    color: #f5f4ed;
+  }
+  .compare-tag-right {
+    right: 12px;
+    background: rgba(27, 54, 93, 0.88);
+    color: #faf9f5;
+  }
+  .compare-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+
+  .compare-presets {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-8);
+    margin-top: var(--space-16);
+  }
+  .compare-presets button {
+    min-height: 36px;
+    padding-inline: 14px;
+    border: 1px solid var(--folio-line);
+    border-radius: 999px;
+    background: var(--folio-paper);
+    color: var(--folio-copy);
+    font-size: var(--text-meta);
+    transition: border-color 140ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+  }
+  .compare-presets button[aria-pressed='true'] {
+    border-color: var(--folio-navy);
+    background: var(--folio-navy);
+    color: #faf9f5;
+  }
+</style>

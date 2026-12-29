@@ -33,10 +33,14 @@
     let previousBodyOverflow = '';
 
     const stage = dialog.querySelector<HTMLElement>('.preview-stage')!;
+    type Tap = { x: number; y: number; time: number };
+    let lastTap: Tap | undefined;
     const fit = () => {
+      lastTap = undefined;
       const source = images[currentIndex];
       const ratio = Number(source.getAttribute('height')) / Number(source.getAttribute('width'));
-      const long = !!source.closest('.essay-body') && ratio * source.clientWidth > stage.clientHeight - 40;
+      const displayWidth = stage.clientWidth <= 720 ? stage.clientWidth : source.clientWidth;
+      const long = !!source.closest('.essay-body') && ratio * displayWidth > stage.clientHeight;
       stage.classList.toggle('long', long);
       stage.classList.remove('zoomed');
       stage.scrollTo(0, 0);
@@ -84,42 +88,67 @@
       });
     });
 
-    let start: { x: number; y: number } | undefined;
+    const toggleZoom = (clientX: number, clientY: number, touch: boolean) => {
+      if (!previewImage.complete || !previewImage.naturalWidth) return;
+      const rect = previewImage.getBoundingClientRect();
+      const x = (clientX - rect.left) / rect.width;
+      const y = (clientY - rect.top) / rect.height;
+      const width = touch ? rect.width * 2.5 : previewImage.naturalWidth;
+      stage.style.setProperty('--zoom-width', width + 'px');
+      stage.classList.toggle('zoomed');
+      stage.scrollTo(x * previewImage.width - stage.clientWidth / 2, y * previewImage.height - stage.clientHeight / 2);
+    };
+
+    let start: Tap | undefined;
     stage.addEventListener('touchstart', (event) => {
       const t = event.touches[0];
-      start = event.touches.length === 1 && !stage.classList.contains('zoomed')
-        && (window.visualViewport?.scale ?? 1) === 1 ? { x: t.clientX, y: t.clientY } : undefined;
+      start = event.touches.length === 1 && (window.visualViewport?.scale ?? 1) === 1
+        ? { x: t.clientX, y: t.clientY, time: event.timeStamp } : undefined;
+      if (!start) lastTap = undefined;
     }, { passive: true });
-    stage.addEventListener('touchcancel', () => { start = undefined; });
+    stage.addEventListener('touchcancel', () => {
+      start = undefined;
+      lastTap = undefined;
+    });
     stage.addEventListener('touchend', (event) => {
       if (!start) return;
       const t = event.changedTouches[0];
       const dx = t.clientX - start.x;
       const dy = t.clientY - start.y;
+      const tap = start;
       start = undefined;
-      if (Math.abs(dx) > Math.max(55, Math.abs(dy) * 1.5)) {
+      const previous = lastTap;
+      lastTap = undefined;
+      if (!stage.classList.contains('zoomed') && Math.abs(dx) > Math.max(55, Math.abs(dy) * 1.5)) {
         updatePreview(currentIndex + (dx < 0 ? 1 : -1));
+        return;
+      }
+      if (event.target !== previewImage || Math.hypot(dx, dy) > 10 || event.timeStamp - tap.time > 300) return;
+      if (previous && tap.time - previous.time < 350 && Math.hypot(tap.x - previous.x, tap.y - previous.y) < 32) {
+        toggleZoom(tap.x, tap.y, true);
+      } else {
+        lastTap = tap;
       }
     });
 
-    let drag: { x: number; y: number; left: number; top: number } | undefined;
+    let drag: { id: number; x: number; y: number; left: number; top: number } | undefined;
     previewImage.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (!e.isPrimary || e.button !== 0) return;
+      if (e.pointerType !== 'mouse' && !stage.classList.contains('zoomed')) return;
       previewImage.setPointerCapture(e.pointerId);
-      drag = { x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop };
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop };
     });
     previewImage.addEventListener('pointermove', (e) => {
-      if (drag) stage.scrollTo(drag.left + drag.x - e.clientX, drag.top + drag.y - e.clientY);
+      if (drag?.id !== e.pointerId) return;
+      stage.scrollTo(drag.left + drag.x - e.clientX, drag.top + drag.y - e.clientY);
     });
-    previewImage.addEventListener('lostpointercapture', () => { drag = undefined; });
+    previewImage.addEventListener('lostpointercapture', (e) => {
+      if (drag?.id === e.pointerId) drag = undefined;
+    });
     previewImage.addEventListener('pointerup', (e) => {
-      if (!drag || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 4) return;
-      const rect = previewImage.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width;
-      const y = (e.clientY - rect.top) / rect.height;
-      stage.style.setProperty('--original', previewImage.naturalWidth + 'px');
-      stage.classList.toggle('zoomed');
-      stage.scrollTo(x * previewImage.width - stage.clientWidth / 2, y * previewImage.height - stage.clientHeight / 2);
+      if (e.pointerType !== 'mouse' || drag?.id !== e.pointerId) return;
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 4) return;
+      toggleZoom(e.clientX, e.clientY, false);
     });
 
     closeButton.addEventListener('click', closePreview);
@@ -184,6 +213,7 @@
 
   .preview-stage {
     display: grid;
+    grid-template-columns: 100%;
     place-items: safe center;
     width: 100%;
     height: 100%;
@@ -212,9 +242,10 @@
   }
 
   .preview-stage.zoomed .preview-image {
-    width: var(--original);
+    width: var(--zoom-width);
     cursor: zoom-out;
-    touch-action: auto;
+    /* Let the pointer handler pan both axes without losing native pinch zoom. */
+    touch-action: pinch-zoom;
   }
 
   .preview-control[hidden] { display: none; }
@@ -227,9 +258,9 @@
     width: 44px;
     height: 44px;
     padding: 0;
-    border: 0;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(32, 31, 29, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     color: rgba(248, 245, 237, 0.9);
     cursor: pointer;
     line-height: 1;
@@ -284,13 +315,22 @@
 
   @media (hover: hover) {
     .preview-control:hover {
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(55, 54, 52, 0.95);
     }
   }
 
   @media (max-width: 720px) {
     .work-image-preview {
       padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+      padding-block: calc(56px + env(safe-area-inset-top)) calc(56px + env(safe-area-inset-bottom));
+    }
+
+    .preview-stage.long:not(.zoomed) .preview-image {
+      width: 100%;
+    }
+
+    .preview-close {
+      top: calc(6px + env(safe-area-inset-top));
     }
 
     .preview-image {
@@ -301,12 +341,12 @@
     .preview-previous,
     .preview-next {
       top: auto;
-      bottom: max(12px, env(safe-area-inset-bottom));
+      bottom: calc(6px + env(safe-area-inset-bottom));
       margin-top: 0;
     }
 
     .preview-counter {
-      bottom: max(26px, calc(env(safe-area-inset-bottom) + 14px));
+      bottom: calc(19px + env(safe-area-inset-bottom));
     }
   }
 

@@ -1,4 +1,5 @@
 ---
+import ViewToggle from './ViewToggle.astro';
 import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
@@ -53,28 +54,15 @@ const tagCounts = Object.fromEntries(
     sortedPosts.filter((post) => ((post.data as { tags?: string[] }).tags ?? []).includes(tag)).length,
   ])
 );
-const listImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 240px, 312px';
-const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) calc((100vw - 64px) / 2), 304px';
+const listImageSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px) 240px, 312px';
+const gridImageSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px) calc((100vw - 112px) / 2), 296px';
 ---
 <Layout title={`${seoTitle} · 路遥知玛丽`} description={description}>
-  <section class="list-page" data-collection={collection} data-default-view={defaultView}>
+  <section class="list-page">
     <header class="list-header">
       <div class="header-row">
         <h1>{title}</h1>
-        {toggle && (
-          <div class="view-toggle" role="group" aria-label="视图切换">
-            <button type="button" class="toggle-btn" data-view="grid" aria-pressed={defaultView === 'grid' ? 'true' : 'false'} title="网格视图" aria-label="网格视图">
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-                <path d="M1 1h6v6H1V1zm8 0h6v6H9V1zM1 9h6v6H1V9zm8 0h6v6H9V9z" />
-              </svg>
-            </button>
-            <button type="button" class="toggle-btn" data-view="list" aria-pressed={defaultView === 'list' ? 'true' : 'false'} title="列表视图" aria-label="列表视图">
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-                <path d="M2 2h12v2.5H2V2zm0 4.75h12v2.5H2v-2.5zm0 4.75h12V14H2v-2.5z" />
-              </svg>
-            </button>
-          </div>
-        )}
+        {toggle && <ViewToggle target="article-list" storageKey={`view-mode-v2-${collection}`} defaultView={defaultView} />}
       </div>
     </header>
     {tags.length > 0 && (
@@ -92,7 +80,7 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
       </nav>
     )}
     {sortedPosts.length === 0 && <p class="empty-state">文章整理中。</p>}
-    <section class:list={['item-list', { 'is-grid': toggle && defaultView === 'grid' }]} aria-label="文章列表">
+    <section id="article-list" class:list={['item-list', { 'is-grid': toggle && defaultView === 'grid' }]} aria-label="文章列表">
       {sortedPosts.map((post) => {
         const readMins = estimateMinutes(post.body);
         const postTags = (post.data as { tags?: string[] }).tags ?? [];
@@ -143,43 +131,10 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
     </section>
   </section>
 
-  {(toggle || tags.length > 0) && (
-    <script is:inline>
-      (() => {
-        const root = document.querySelector('.list-page');
-        if (!root) return;
-        const buttons = root.querySelectorAll('.toggle-btn');
-        const tagButtons = root.querySelectorAll('.tag-filter');
-        const list = root.querySelector('.item-list');
-        const key = 'view-mode-v2-' + root.dataset.collection;
-        const apply = (view, persist = false) => {
-          list.classList.toggle('is-grid', view === 'grid');
-          list.querySelectorAll('.cover img').forEach((image) => {
-            image.sizes = view === 'grid' ? image.dataset.gridSizes : image.dataset.listSizes;
-          });
-          buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === view ? 'true' : 'false'));
-          if (persist) {
-            try { localStorage.setItem(key, view); } catch {}
-          }
-        };
-        let saved = null;
-        try { saved = localStorage.getItem(key); } catch {}
-        apply(saved === 'list' || saved === 'grid' ? saved : root.dataset.defaultView);
-        buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.view, true)));
-
-        tagButtons.forEach((button) => {
-          button.addEventListener('click', () => {
-            const selectedTag = button.dataset.tag;
-            tagButtons.forEach((item) => item.setAttribute('aria-pressed', item === button ? 'true' : 'false'));
-            list.querySelectorAll(':scope > article').forEach((article) => {
-              const articleTags = (article.dataset.tags || '').split('|');
-              article.hidden = selectedTag !== 'all' && !articleTags.includes(selectedTag);
-            });
-          });
-        });
-      })();
-    </script>
-  )}
+  <script>
+    import { bindTagFilters } from '../lib/list-filter';
+    bindTagFilters();
+  </script>
 </Layout>
 
 <style>
@@ -208,44 +163,6 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
     font-size: var(--text-title-page);
     font-weight: var(--weight-semibold);
     margin: 0;
-  }
-
-  .view-toggle {
-    display: flex;
-    flex-shrink: 0;
-    padding: var(--space-4);
-    gap: var(--space-4);
-    border: var(--divider-subtle);
-    border-radius: var(--radius-sm);
-    background: var(--color-bg);
-  }
-
-  .toggle-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 24px;
-    padding: 0;
-    border: none;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--color-text-tertiary);
-    cursor: pointer;
-    transition: color 0.18s ease, background-color 0.18s ease;
-  }
-
-  @media (any-pointer: coarse) {
-    .toggle-btn { width: 44px; height: 44px; }
-  }
-
-  .toggle-btn:hover {
-    color: var(--color-text-heading);
-  }
-
-  .toggle-btn[aria-pressed="true"] {
-    background: var(--color-hover);
-    color: var(--color-link);
   }
 
   .tag-filters {
@@ -522,10 +439,6 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 32px), (max-width: 960px
 
     .tag-filter {
       min-height: 38px;
-    }
-
-    .view-toggle {
-      display: none;
     }
 
     .item-list,
