@@ -4,7 +4,7 @@
 
 ## 本地开发
 
-项目使用 Node.js 22，最低为 22.23.4。可用 `node -v` 核对版本。
+项目使用 Node.js 26.x，与 Vercel 的项目设置保持一致。可用 `node -v` 核对版本。
 
 ```sh
 npm ci
