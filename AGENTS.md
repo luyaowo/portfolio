@@ -8,7 +8,7 @@
 
 - 2026-12-14 已确认接入。仅本机当前个人项目 `~/portfolio`（文档与 Git 工程同根）获准持续只读 `~/Personal-AI-Workspace/global/rules/BASE.md`，至撤销或范围变化。其他副本、账户和项目不继承授权。个人档案、知识库、外部 Skill、写入和外发另按任务授权。
 - 实质工作、接续、修改或保存断点前主动核对 BASE，仅采用 active 规则。同一会话已核对且无变化可复用，简单问答和无关只读查询可跳过。撤权后不读，无法访问时不绕过，缺关键约束时暂停相关操作并请求必要摘录。
-- 项目事实和运行方式见 [README.md](README.md)，设计以 [DESIGN.md](DESIGN.md) 为准，专项规范见 [docs/](docs/)，版本记录见 [CHANGELOG.md](CHANGELOG.md)。根目录的 `HANDOFF.md` 和 `luyao-studio-redesign-handoff.md` 仅作历史参考，不自动续做旧待办。
+- 项目事实和运行方式见 [README.md](README.md)，设计以 [DESIGN.md](DESIGN.md) 为准，专项规范见 [docs/](docs/)，版本记录见 [CHANGELOG.md](CHANGELOG.md)。[历史归档](docs/archive/README.md) 仅供回顾，不自动续做旧待办。编辑内容以 `src/content/` 下的原稿为准。
 - 多阶段或需交接的工作按需建任务。接续时先确认上一位执行者已停止，核对本机 `.paw/TASKS.md`（任务状态）、`.paw/HANDOFF.md`（最新断点）、分支、HEAD、工作树及实际成果，简述目标、边界和下一步。记录缺失时不猜测进度，关键冲突先确认。
 - 只读任务不写记录。获准保存时，在重要阶段或切换前先保存成果和验证证据，再更新 TASKS，最后刷新 HANDOFF，注明未验证项。写入前确认本仓库 `.git/info/exclude` 已排除 `/.paw/`，禁止提交或上传本地记录。未经授权不提交、推送、回滚或发布。
 
@@ -47,8 +47,10 @@ public/              # 静态文件（头像、OG 图、微信二维码）
 ```bash
 npm run dev      # 启动开发服务器 → http://localhost:4321
 npm run build    # 生产构建 → dist/
-npm run preview  # 预览构建结果
+npm run test:ui  # 构建后在本地预览静态产物并运行界面测试
 ```
+
+使用 Node.js 26.x。完整的安装与验证命令见 [README](README.md#验证)。
 
 ## Content Rules
 

@@ -2,6 +2,16 @@
 
 个人网站，使用 Astro 7、Markdoc 与 Keystatic，部署于 Vercel。
 
+## 文档导航
+
+| 想做什么 | 从这里开始 |
+| --- | --- |
+| 写文章、整理作品、制作封面 | [内容规则](AGENTS.md#content-rules) · [封面规范](docs/cover-spec.md) |
+| 调整页面和组件 | [设计规范](DESIGN.md) · [设计变量](src/styles/tokens.css) |
+| 配置私有统计、查看评论组件 | [统计说明](docs/private-stats.md) · [Waline 评论组件](src/components/about/WalineComments.astro) |
+| 用 AI 维护网站 | [项目协作规则](AGENTS.md) · [Claude Code 补充说明](CLAUDE.md) |
+| 回顾改版过程 | [更新记录](CHANGELOG.md) · [历史交接与内容快照](docs/archive/README.md) |
+
 ## 本地开发
 
 项目使用 Node.js 26.x，与 Vercel 的项目设置保持一致。可用 `node -v` 核对版本。
@@ -11,7 +21,7 @@ npm ci
 npm run dev
 ```
 
-开发预览地址：http://localhost:4321 。Keystatic 和文章导入工具用于本地编辑。
+启动后可打开[本地首页](http://localhost:4321/)、[Keystatic 编辑器](http://localhost:4321/keystatic/)或[文章导入页](http://localhost:4321/admin/import)。编辑器直接读写本地文件。
 
 ## 内容
 
@@ -45,12 +55,17 @@ npm run dev
 
 ```sh
 npm run build
+npm run typecheck
+npm test
 npm run test:redirects
 npm run test:ui
+npm run test:blog-editor
 ```
 
 界面测试需要 Python 3 和浏览器。macOS 默认使用本机 Chrome，其他环境可先运行 `npx playwright install chromium`。每次修改后先构建，测试会临时在本机 4793 端口预览构建产物。
 
 涉及排版时，另检查首页、文章列表、随笔与技术长文在 390px、1280px、1440px 下的效果，包括目录跳转、表格横滑、图片和页面溢出。生产构建输出位于 `dist/`，部署产物位于 `.vercel/output/`。
 
-不要修改 `.env` 或 `supabase/`；CMS 配置仅在明确需要时调整。
+统计逻辑由 `npm test` 检查。编辑器启动脚本的检查依赖 zsh，在 macOS 上运行 `npm run test:blog-editor`。
+
+不要修改 `.env` 或 `supabase/`。仅在明确要求时调整 `keystatic.config.ts`。

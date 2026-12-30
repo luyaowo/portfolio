@@ -2,11 +2,12 @@
 
 ## 设计 Token
 
-所有视觉 token 定义在 `src/layouts/Layout.astro` 的 `:root` 中，包括：
-- 字重：`--weight-body`, `--weight-heading`, `--weight-strong`
-- 颜色：`--color-page-bg`, `--color-text-primary`, `--color-text-secondary`
-- 间距：`--space-stack-sm`, `--space-stack-md`, `--space-stack-lg`
-- 宽度：`--article-width`(860px), `--content-width`(980px)
+全站设计变量集中在 [tokens.css](../../src/styles/tokens.css)。修改颜色时同时检查浅色和深色主题。
+
+- 字重用 `--weight-normal`、`--weight-medium`、`--weight-semibold`、`--weight-bold`。
+- 正文和辅助文字用 `--color-text`、`--color-text-secondary`。
+- 间距用 `--space-16`、`--space-24`、`--space-40` 等已有变量。
+- 文章外框用 `--width-article`，正文用 `--width-article-text`，常规页面用 `--width-content`。
 
 ## 规则
 
