@@ -10,17 +10,17 @@ const { mobile, handbook, tocLabel, groups } = Astro.props;
 
 {mobile ? (
   <>
-    <details class="essay-toc-mobile">
+    <details class="essay-toc-mobile" data-toc-mobile>
       <summary>{tocLabel}</summary>
       <nav aria-label={tocLabel}>
         {handbook ? (
           groups.map((group) => (
             <div class="toc-mobile-group">
-              <a class="essay-toc-link toc-chapter-link" href={`#${group.slug}`}>{group.text}</a>
+              <a data-toc-link class="essay-toc-link toc-chapter-link" href={`#${group.slug}`}>{group.text}</a>
               {group.children.length > 0 && (
                 <div class="toc-mobile-sublist">
                   {group.children.map((sub) => (
-                    <a class="essay-toc-link toc-sublink" href={`#${sub.slug}`}>{sub.text}</a>
+                    <a data-toc-link class="essay-toc-link toc-sublink" href={`#${sub.slug}`}>{sub.text}</a>
                   ))}
                 </div>
               )}
@@ -28,13 +28,13 @@ const { mobile, handbook, tocLabel, groups } = Astro.props;
           ))
         ) : (
           groups.map((heading) => (
-            <a class="essay-toc-link" href={`#${heading.slug}`}>{heading.text}</a>
+            <a data-toc-link class="essay-toc-link" href={`#${heading.slug}`}>{heading.text}</a>
           ))
         )}
       </nav>
     </details>
-    <div class="reading-progress" aria-hidden="true" hidden></div>
-    <button class="toc-launcher" type="button" aria-haspopup="dialog" aria-controls="toc-sheet" hidden>
+    <div class="reading-progress" data-reading-progress aria-hidden="true" hidden></div>
+    <button class="toc-launcher" data-toc-launcher type="button" aria-haspopup="dialog" aria-controls="toc-sheet" hidden>
       <span aria-hidden="true"></span>目录
     </button>
     <dialog id="toc-sheet" class="toc-sheet" aria-label={tocLabel}>
@@ -47,7 +47,7 @@ const { mobile, handbook, tocLabel, groups } = Astro.props;
   </>
 ) : (
   <aside class="essay-toc" aria-label={tocLabel}>
-    <nav class="essay-toc-nav">
+    <nav class="essay-toc-nav" data-toc-sidebar>
       {handbook ? (
         <>
           <div class="toc-sidebar-title">{tocLabel}</div>
@@ -66,17 +66,17 @@ const { mobile, handbook, tocLabel, groups } = Astro.props;
                       <path d="M4.2 2.4 7.8 6 4.2 9.6" />
                     </svg>
                   </button>
-                  <a class="essay-toc-link toc-chapter-link" href={`#${group.slug}`}>{group.text}</a>
+                  <a data-toc-link class="essay-toc-link toc-chapter-link" href={`#${group.slug}`}>{group.text}</a>
                 </div>
-                <div id={`toc-sublist-${idx}`} class="toc-sublist" hidden={idx !== 0}>
+                <div id={`toc-sublist-${idx}`} class="toc-sublist" data-toc-sublist hidden={idx !== 0}>
                   {group.children.map((sub) => (
-                    <a class="essay-toc-link toc-sublink" href={`#${sub.slug}`}>{sub.text}</a>
+                    <a data-toc-link class="essay-toc-link toc-sublink" href={`#${sub.slug}`}>{sub.text}</a>
                   ))}
                 </div>
               </div>
             ) : (
               <div class="toc-group-flat">
-                <a class="essay-toc-link toc-chapter-link" href={`#${group.slug}`}>{group.text}</a>
+                <a data-toc-link class="essay-toc-link toc-chapter-link" href={`#${group.slug}`}>{group.text}</a>
               </div>
             )
           ))}
@@ -84,7 +84,7 @@ const { mobile, handbook, tocLabel, groups } = Astro.props;
         </>
       ) : (
         groups.map((heading) => (
-          <a class:list={['essay-toc-link', `depth-${heading.depth}`]} href={`#${heading.slug}`}>
+          <a data-toc-link class:list={['essay-toc-link', `depth-${heading.depth}`]} href={`#${heading.slug}`}>
             {heading.text}
           </a>
         ))
@@ -93,7 +93,7 @@ const { mobile, handbook, tocLabel, groups } = Astro.props;
   </aside>
 )}
 
-<script src="../lib/reading-navigation.ts"></script>
+<script src="../../lib/reading-navigation.ts"></script>
 
 <style>
   .essay-toc {

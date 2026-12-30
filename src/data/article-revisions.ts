@@ -9,8 +9,8 @@ const revisionDates: Record<string, string> = {
   'writing/claude-code': '2026-09-03',
 };
 
-export function getArticleRevision(post: { collection: string; slug: string; data: { date: Date } }): Date | undefined {
-  const value = revisionDates[`${post.collection}/${post.slug}`];
+export function getArticleRevision(post: { collection: string; id: string; data: { date: Date } }): Date | undefined {
+  const value = revisionDates[`${post.collection}/${post.id}`];
   if (!value) return undefined;
   const date = new Date(value);
   return date > post.data.date ? date : undefined;

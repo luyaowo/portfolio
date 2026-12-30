@@ -21,7 +21,7 @@ const { target, storageKey, defaultView } = Astro.props;
 </div>
 
 <script>
-  for (const toggle of document.querySelectorAll<HTMLElement>('.view-toggle[data-target]')) {
+  for (const toggle of document.querySelectorAll<HTMLElement>('[data-target][data-storage-key]')) {
     const target = document.getElementById(toggle.dataset.target!);
     const key = toggle.dataset.storageKey;
     if (!target || !key) continue;

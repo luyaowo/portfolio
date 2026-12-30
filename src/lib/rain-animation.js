@@ -1,5 +1,5 @@
 function initRain() {
-  const stage = document.querySelector('.print-stage');
+  const stage = document.querySelector('[data-rain-stage]');
   const canvas = document.getElementById('rain-overlay');
   if (!stage || !(canvas instanceof HTMLCanvasElement)) return;
   const ctx = canvas.getContext('2d');

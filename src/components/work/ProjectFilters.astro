@@ -1,0 +1,123 @@
+---
+interface Props {
+  projects: { categories: string[] }[];
+}
+const { projects } = Astro.props;
+const filters = [
+  { id: 'all', label: '全部' },
+  { id: 'ai', label: 'AI 应用' },
+  { id: 'backend', label: '中后台' },
+  { id: 'app', label: 'App' },
+  { id: 'campaign', label: '运营活动' },
+];
+
+const filterCounts = Object.fromEntries(
+  filters.map(({ id }) => [
+    id,
+    id === 'all' ? projects.length : projects.filter(project => project.categories.includes(id)).length,
+  ])
+);
+---
+
+<div class="work-filters" role="group" aria-label="按设计项目类型筛选">
+  {filters.map(({ id, label }) => (
+    <button
+      type="button"
+      class="work-filter"
+      data-filter={id}
+      data-label={label}
+      aria-pressed={id === 'all' ? 'true' : 'false'}
+      aria-controls="work-results"
+    >
+      <span>{label}</span>
+      <span class="tag-count">{filterCounts[id] ?? 0}</span>
+    </button>
+  ))}
+</div>
+<p class="filter-status" data-filter-status role="status" aria-live="polite" aria-atomic="true"></p>
+
+<style>
+  .work-filters {
+    display: flex;
+    align-items: center;
+    gap: var(--space-24);
+    margin: 0;
+    padding-bottom: 0;
+    border-bottom: var(--divider-strong);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .work-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .work-filter {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 4px 0 10px;
+    margin-bottom: -1px;
+    border: none;
+    border-bottom: 1.5px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: var(--text-intro);
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .work-filter .tag-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.62;
+  }
+
+  .work-filter:hover { color: var(--color-text-heading); }
+  .work-filter[aria-pressed='true'] {
+    color: var(--color-text-heading);
+    font-weight: var(--weight-medium);
+    border-bottom-color: var(--color-link);
+  }
+  .work-filter[aria-pressed='true'] .tag-count {
+    color: var(--color-link);
+    opacity: 0.95;
+  }
+
+  .work-filter:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 3px;
+  }
+
+  .filter-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 720px) {
+    .work-filters {
+      gap: var(--space-20);
+      margin: 0 calc(-1 * var(--space-16));
+      padding-inline: var(--space-16);
+    }
+    .work-filter { min-height: 38px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work-filter { transition: none; }
+  }
+</style>

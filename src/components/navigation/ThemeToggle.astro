@@ -1,0 +1,75 @@
+<div class="theme-toggle" role="group" aria-label="深浅模式">
+	<button type="button" class="theme-option" data-theme-set="light" aria-label="浅色模式" aria-pressed="false" title="浅色模式">
+		<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+			<circle cx="12" cy="12" r="4.2"></circle>
+			<path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"></path>
+		</svg>
+	</button>
+	<button type="button" class="theme-option" data-theme-set="dark" aria-label="深色模式" aria-pressed="false" title="深色模式">
+		<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<path d="M20.5 14.5A8.6 8.6 0 0 1 9.5 3.5a8.6 8.6 0 1 0 11 11Z"></path>
+		</svg>
+	</button>
+</div>
+
+<style>
+	.theme-toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
+		align-self: center;
+		flex: 0 0 auto;
+		padding: 3px;
+		border: 1px solid var(--color-border);
+		border-radius: 999px;
+		transition: border-color 0.2s ease;
+	}
+
+	.theme-toggle:hover {
+		border-color: var(--color-border-strong);
+	}
+
+	.theme-option {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 34px;
+		height: 26px;
+		padding: 0;
+		border: 0;
+		background: none;
+		border-radius: 999px;
+		color: var(--color-text-tertiary);
+		cursor: pointer;
+		transition: color 0.2s ease, background-color 0.2s ease;
+	}
+
+	.theme-option svg {
+		width: 15px;
+		height: 15px;
+		display: block;
+	}
+
+	.theme-option:hover {
+		color: var(--color-text);
+	}
+
+	.theme-option:focus-visible {
+		outline: 2px solid var(--color-border-strong);
+		outline-offset: 1px;
+	}
+
+	/* 当前所在的一档：实心圆反色高亮（同站内已按下标签的处理），跟随 <html data-theme>，首帧即正确 */
+	:global(:root:not([data-theme='dark'])) .theme-option[data-theme-set='light'],
+	:global(:root[data-theme='dark']) .theme-option[data-theme-set='dark'] {
+		color: var(--color-bg);
+		background: var(--color-interactive);
+	}
+
+	@media (max-width: 1100px) {
+		.theme-option {
+			width: var(--space-32);
+			height: var(--space-32);
+		}
+	}
+</style>

@@ -22,7 +22,7 @@
   const previousButton = dialog?.querySelector<HTMLButtonElement>('.preview-previous');
   const nextButton = dialog?.querySelector<HTMLButtonElement>('.preview-next');
   const counter = dialog?.querySelector<HTMLElement>('.preview-counter');
-  const images = Array.from(document.querySelectorAll<HTMLImageElement>('.essay-body img, .photography .photo'))
+  const images = Array.from(document.querySelectorAll<HTMLImageElement>('[data-preview-gallery] img'))
     .filter((image) => !image.closest('a'));
 
   if (!dialog || !previewImage || !closeButton || !previousButton || !nextButton || !counter || images.length === 0) {
@@ -40,7 +40,7 @@
       const source = images[currentIndex];
       const ratio = Number(source.getAttribute('height')) / Number(source.getAttribute('width'));
       const displayWidth = stage.clientWidth <= 720 ? stage.clientWidth : source.clientWidth;
-      const long = !!source.closest('.essay-body') && ratio * displayWidth > stage.clientHeight;
+      const long = !!source.closest('[data-preview-gallery="article"]') && ratio * displayWidth > stage.clientHeight;
       stage.classList.toggle('long', long);
       stage.classList.remove('zoomed');
       stage.scrollTo(0, 0);

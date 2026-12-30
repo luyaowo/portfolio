@@ -1,6 +1,6 @@
 <!-- ==================== FULL-SCREEN RISOGRAPH PRINT + ANIMATED RAIN ==================== -->
 <section class="rain-hero" aria-label="首页主视觉">
-  <div class="print-stage" aria-hidden="true">
+  <div class="print-stage" data-rain-stage aria-hidden="true">
     <template id="hero-print">
       <picture class="print-layer">
         <source media="(min-width: 1440px) and (hover: hover) and (pointer: fine)" type="image/webp" />
@@ -18,7 +18,7 @@
   <script is:inline>
     (() => {
       const hero = document.currentScript.closest('.rain-hero');
-      const stage = hero.querySelector('.print-stage');
+      const stage = hero.querySelector('[data-rain-stage]');
       const template = stage.querySelector('#hero-print');
       const root = document.documentElement;
       const currentTheme = () => root.dataset.theme === 'dark' ? 'dark' : 'light';
@@ -98,7 +98,7 @@
   </div>
 </section>
 
-<script src="../lib/rain-animation.js"></script>
+<script src="../../lib/rain-animation.js"></script>
 
 <style>
   /* ==================== FULL-SCREEN RISOGRAPH HERO ==================== */

@@ -1,22 +1,22 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import EssayLayout from '../../layouts/EssayLayout.astro';
 import { getArticleRevision } from '../../data/article-revisions';
 
 export async function getStaticPaths() {
   const posts = await getCollection('writing');
   return posts.map((post) => ({
-    params: { slug: post.slug },
+    params: { slug: post.id },
     props: { post },
   }));
 }
 
 const { post } = Astro.props;
-const { Content, headings } = await post.render();
+const { Content, headings } = await render(post);
 const { title, date, summary, cover } = post.data;
 const updatedDate = getArticleRevision(post);
 ---
 
-<EssayLayout keywords={post.data.tags} summary={summary} cover={cover} publishedDate={date} updatedDate={updatedDate} collection="writing" currentSlug={post.slug} title={title} date={date} headings={headings}>
+<EssayLayout keywords={post.data.tags} summary={summary} cover={cover} publishedDate={date} updatedDate={updatedDate} collection="writing" currentSlug={post.id} title={title} date={date} headings={headings}>
   <Content />
 </EssayLayout>

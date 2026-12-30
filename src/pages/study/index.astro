@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import StudyIcon from '../../components/StudyIcon.astro';
+import StudyIcon from '../../components/study/StudyIcon.astro';
 import { getCollection } from 'astro:content';
 
 const allPosts = await getCollection('study');
@@ -39,11 +39,11 @@ const subtitleMap: Record<string, string> = {
 };
 
 const pinnedPosts = PINNED_SLUGS
-  .map((slug) => allPosts.find((p) => p.slug === slug))
+  .map((slug) => allPosts.find((p) => p.id === slug))
   .filter((p): p is (typeof allPosts)[number] => Boolean(p));
 
 const restPosts = allPosts
-  .filter((p) => !PINNED_SLUGS.includes(p.slug))
+  .filter((p) => !PINNED_SLUGS.includes(p.id))
   .sort((a, b) => {
     const ao = (a.data as { order?: number }).order;
     const bo = (b.data as { order?: number }).order;
@@ -61,7 +61,7 @@ const tagCounts = Object.fromEntries(
 );
 
 const getSubtitle = (post: (typeof allPosts)[number]) => {
-  if (subtitleMap[post.slug]) return subtitleMap[post.slug];
+  if (subtitleMap[post.id]) return subtitleMap[post.id];
   const postTags = (post.data as { tags?: string[] }).tags ?? [];
   return postTags.join(' · ') || '设计研习';
 };
@@ -86,14 +86,14 @@ const getSubtitle = (post: (typeof allPosts)[number]) => {
       ))}
     </nav>
 
-    <section class="study-group study-group--pinned" aria-label="置顶专题与工具">
+    <section data-filter-group class="study-group study-group--pinned" aria-label="置顶专题与工具">
       <div class="study-grid study-grid--3">
         {pinnedPosts.map((post) => {
           const postTags = (post.data as { tags?: string[] }).tags ?? [];
           return (
-            <a class="study-card" href={`/study/${post.slug}`} data-tags={postTags.join('|')}>
+            <a class="study-card" href={`/study/${post.id}`} data-tags={postTags.join('|')}>
               <div class="card-icon">
-                <StudyIcon slug={post.slug} />
+                <StudyIcon slug={post.id} />
               </div>
               <h2 class="card-title">{post.data.title}</h2>
               <p class="card-meta">{getSubtitle(post)}</p>
@@ -103,14 +103,14 @@ const getSubtitle = (post: (typeof allPosts)[number]) => {
       </div>
     </section>
 
-    <section class="study-group study-group--main" aria-label="设计基础与界面组件">
+    <section data-filter-group class="study-group study-group--main" aria-label="设计基础与界面组件">
       <div class="study-grid study-grid--4">
         {restPosts.map((post) => {
           const postTags = (post.data as { tags?: string[] }).tags ?? [];
           return (
-            <a class="study-card" href={`/study/${post.slug}`} data-tags={postTags.join('|')}>
+            <a class="study-card" href={`/study/${post.id}`} data-tags={postTags.join('|')}>
               <div class="card-icon">
-                <StudyIcon slug={post.slug} />
+                <StudyIcon slug={post.id} />
               </div>
               <h2 class="card-title">{post.data.title}</h2>
               <p class="card-meta">{getSubtitle(post)}</p>

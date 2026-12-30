@@ -1,0 +1,118 @@
+---
+const {
+  title = "路遥知玛丽",
+  description = "一名 AI 产品工程师，喜欢吉他、摄影，也动手做一些有意思的东西。",
+  ogImage = "/og-cover.jpg",
+  lang,
+  ogType = "website",
+  ogImageWidth,
+  ogImageHeight,
+  publishedTime,
+  modifiedTime,
+  articleTitle,
+  articleSection,
+  keywords,
+  pageEntity,
+  privatePage,
+} = Astro.props;
+
+const siteUrl = Astro.site?.origin ?? "https://luyao.studio";
+const pageUrl = new URL(Astro.url.pathname, siteUrl).toString();
+const isProfilePage = /^\/about\/?$/.test(Astro.url.pathname);
+const profileUrl = isProfilePage ? pageUrl : `${siteUrl}/about/`;
+const ogImageVersion = "2";
+const ogImageUrl = new URL(ogImage, siteUrl);
+ogImageUrl.searchParams.set("v", ogImageVersion);
+// 仅使用公开网名和专业信息，不从 About 的个人资料或联系方式自动生成。
+const author = {
+  '@type': 'Person',
+  '@id': `${siteUrl}/#author`,
+  name: '路遥知玛丽',
+  url: profileUrl,
+  mainEntityOfPage: { '@id': `${profileUrl}#webpage` },
+  jobTitle: 'AI 产品工程师',
+  description: '路遥知玛丽是一名 AI 产品工程师，在 luyao.studio 分享智能体开发、产品设计和独立开发实践，也记录摄影与生活。',
+  knowsAbout: [
+    'AI 产品设计',
+    'AI 智能体（AI Agent）',
+    '检索增强生成（RAG）',
+    'AI 辅助开发（AI Coding）',
+    '个人 AI 工作流',
+    '交互设计',
+    '设计系统',
+    '独立开发',
+  ],
+  sameAs: [
+    'https://github.com/luyaowo',
+    'https://www.instagram.com/luyao_owo/',
+    'https://xhslink.com/m/6YY41S0QMoI',
+  ],
+};
+const mainEntityId = isProfilePage ? author['@id']
+  : ogType === 'article' ? `${pageUrl}#article` : pageEntity?.['@id'];
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    author,
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}/#website`,
+      url: `${siteUrl}/`,
+      name: '路遥知玛丽',
+      alternateName: 'luyao.studio',
+      description: '路遥知玛丽（luyao.studio）的个人网站与作品集，记录产品设计、AI 实践、摄影与写作。',
+      inLanguage: lang,
+      author: { '@id': author['@id'] },
+    },
+    {
+      '@type': isProfilePage ? 'ProfilePage' : pageEntity?.['@type'] === 'ItemList' ? 'CollectionPage' : 'WebPage',
+      '@id': `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: title,
+      description,
+      inLanguage: lang,
+      isPartOf: { '@id': `${siteUrl}/#website` },
+      mainEntity: mainEntityId ? { '@id': mainEntityId } : undefined,
+    },
+    ...(pageEntity ? [pageEntity] : []),
+    ...(ogType === 'article' ? [{
+      '@type': 'Article',
+      '@id': `${pageUrl}#article`,
+      headline: articleTitle ?? title,
+      articleSection,
+      keywords: keywords?.length ? keywords : undefined,
+      isPartOf: { '@id': `${siteUrl}/#website` },
+      description,
+      url: pageUrl,
+      image: ogImageUrl.toString(),
+      datePublished: publishedTime,
+      dateModified: modifiedTime ?? publishedTime,
+      inLanguage: lang,
+      author: { '@id': author['@id'] },
+      mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+    }] : []),
+  ],
+};
+// Prevent content containing HTML from closing the JSON-LD script element.
+const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c');
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="author" content={author.name} />
+<meta name="robots" content={privatePage ? 'noindex, nofollow, noarchive' : 'index, follow'} />
+<link rel="canonical" href={pageUrl} />
+{!privatePage && <link rel="alternate" type="application/rss+xml" title="路遥知玛丽 · 文章与思考" href={`${siteUrl}/rss.xml`} />}
+<meta property="og:type" content={ogType} />
+{publishedTime && <meta property="article:published_time" content={publishedTime} />}
+{modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+<meta property="og:url" content={pageUrl} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={ogImageUrl} />
+{(ogImageWidth || ogImage === "/og-cover.jpg") && <meta property="og:image:width" content={ogImageWidth ?? 1200} />}
+{(ogImageHeight || ogImage === "/og-cover.jpg") && <meta property="og:image:height" content={ogImageHeight ?? 630} />}
+<meta property="og:image:alt" content={title} />
+<meta property="og:site_name" content="路遥知玛丽" />
+<meta name="twitter:card" content="summary_large_image" />
+{!privatePage && <script type="application/ld+json" is:inline set:html={structuredDataJson} />}

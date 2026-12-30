@@ -27,7 +27,9 @@ assert_contains() {
 assert_contains "$applescript_file" "start-blog-editor.sh" "app delegates lifecycle checks"
 assert_contains "$applescript_file" "?launch=" "app opens a fresh URL"
 assert_contains "$starter_file" "optimize deps directory" "starter detects stale Vite chunks"
-assert_contains "$starter_file" "--force" "repair start rebuilds Vite caches"
+assert_contains "$starter_file" "--ignore-lock" "editor runs independently of other Astro dev servers"
+assert_contains "$starter_file" "node_modules/astro/bin/astro.mjs dev" "starter recognizes the Astro 7 CLI"
+assert_contains "$starter_file" 'if optimizer_is_stale && [[ -d "$project_dir/node_modules/.vite" ]]' "repair checks for a stale Vite cache"
 assert_contains "$starter_file" "node_modules/.bin/astro dev" "starter owns a directly managed Astro process"
 assert_contains "$starter_file" "/opt/homebrew/bin:/usr/local/bin" "starter provides Node paths for macOS app launches"
 

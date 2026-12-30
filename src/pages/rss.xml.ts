@@ -9,8 +9,8 @@ export const GET: APIRoute = async ({ site }) => {
   const posts = await getCollection('writing');
   posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-  const items = posts.map(({ slug, data }) => {
-    const link = xml(new URL(`/writing/${slug}/`, site).href);
+  const items = posts.map(({ id, data }) => {
+    const link = xml(new URL(`/writing/${id}/`, site).href);
     const summary = data.summary?.trim();
     return `    <item>
       <title>${xml(data.title)}</title>

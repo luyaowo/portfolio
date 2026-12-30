@@ -1,5 +1,5 @@
 ---
-import RainHero from '../components/RainHero.astro';
+import RainHero from '../components/home/RainHero.astro';
 import { Image } from 'astro:assets';
 import { apps } from '../data/apps';
 import Layout from '../layouts/Layout.astro';
@@ -7,9 +7,9 @@ import { getCollection } from 'astro:content';
 import { visualSeries } from '../data/visual-series';
 
 const works = (await getCollection('work')).filter((p) => !p.data.draft);
-const agent = works.find(p => p.slug === 'aftersales-agent');
+const agent = works.find(p => p.id === 'aftersales-agent');
 const selected = [
-  ...(agent ? [{ title: agent.data.title, cover: agent.data.cover, href: '/work/' + agent.slug, role: 'AI 应用 · 业务流程与原型验证' }] : []),
+  ...(agent ? [{ title: agent.data.title, cover: agent.data.cover, href: '/work/' + agent.id, role: 'AI 应用 · 业务流程与原型验证' }] : []),
   ...apps,
 ];
 const writing = (await getCollection('writing')).sort((a,b) => b.data.date.getTime() - a.data.date.getTime());
@@ -104,8 +104,8 @@ const sections = [
         <div class="section-heading">
           <h2>Writing</h2><a href="/writing">全部文章 · {writing.length} 篇 →</a>
         </div>
-        {writing.slice(0,5).map(({slug,data}) => (
-          <a class="recent" href={'/writing/' + slug}>
+        {writing.slice(0,5).map(({ id, data }) => (
+          <a class="recent" href={'/writing/' + id}>
             <time>{data.date.toISOString().slice(0,10)}</time>
             <span class="recent-copy">
               <strong>{data.title}</strong>

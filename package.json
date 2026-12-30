@@ -3,7 +3,7 @@
   "type": "module",
   "version": "1.2.0",
   "engines": {
-    "node": "22.x"
+    "node": "^22.23.4"
   },
   "scripts": {
     "clean": "rm -rf .astro node_modules/.vite",
@@ -18,18 +18,19 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/markdoc": "^0.15.6",
-    "@astrojs/markdown-remark": "^6.3.10",
-    "@astrojs/react": "^5.0.4",
-    "@astrojs/sitemap": "^3.7.0",
-    "@astrojs/vercel": "^8.2.11",
-    "@keystatic/astro": "^5.0.6",
-    "@keystatic/core": "^0.5.50",
-    "@vercel/analytics": "^1.6.1",
-    "@waline/client": "^3.15.2",
-    "astro": "^5.16.7"
+    "@astrojs/markdoc": "^2.1.7",
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/react": "^7.1.11",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/vercel": "^12.0.3",
+    "@keystatic/astro": "^6.0.0",
+    "@keystatic/core": "^0.6.10",
+    "@vercel/analytics": "^2.0.1",
+    "@waline/client": "^3.18.0",
+    "astro": "^7.5.5"
   },
   "devDependencies": {
-    "@playwright/test": "1.61.0"
+    "@playwright/test": "1.66.1",
+    "typescript": "^7.1.2"
   }
 }

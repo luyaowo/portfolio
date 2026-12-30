@@ -1,22 +1,13 @@
 ---
-import ViewToggle from '../../components/ViewToggle.astro';
+import ProjectFilters from '../../components/work/ProjectFilters.astro';
+import ViewToggle from '../../components/common/ViewToggle.astro';
 import Layout from '../../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import { apps, productEntity } from '../../data/apps';
 
 const projects = (await getCollection('work')).filter((project) => !project.data.draft);
-const filters = [
-  { id: 'all', label: '全部' },
-  { id: 'ai', label: 'AI 应用' },
-  { id: 'backend', label: '中后台' },
-  { id: 'app', label: 'App' },
-  { id: 'campaign', label: '运营活动' },
-];
-const projectCategories = (project: (typeof projects)[number]) => {
-  if (project.data.categories?.length) return project.data.categories.join(' ');
-  return ({ AI: 'ai', 中后台: 'backend', APP: 'app', 运营: 'campaign' } as Record<string, string>)[project.data.type ?? ''] ?? '';
-};
+const legacyTypes: Record<string, string> = { AI: 'ai', 中后台: 'backend', APP: 'app', 运营: 'campaign' };
 // 列出的项目按此顺序排列，其余项目按日期倒序。
 const WORK_ORDER = [
   'aftersales-agent',
@@ -28,26 +19,22 @@ const WORK_ORDER = [
   'maokaplanet-202410',
 ];
 const sortedProjects = projects.sort((a, b) => {
-  const ia = WORK_ORDER.indexOf(a.slug);
-  const ib = WORK_ORDER.indexOf(b.slug);
+  const ia = WORK_ORDER.indexOf(a.id);
+  const ib = WORK_ORDER.indexOf(b.id);
   if (ia !== -1 || ib !== -1) {
     return (ia === -1 ? Infinity : ia) - (ib === -1 ? Infinity : ib);
   }
   return b.data.date.getTime() - a.data.date.getTime();
+}).map(({ id, data }) => {
+  const legacyCategory = legacyTypes[data.type ?? ''];
+  const categories = data.categories?.length ? data.categories : legacyCategory ? [legacyCategory] : [];
+  return { id, data, categories };
 });
-const filterCounts = Object.fromEntries(
-  filters.map(({ id }) => [
-    id,
-    id === 'all'
-      ? sortedProjects.length
-      : sortedProjects.filter((project) => projectCategories(project).split(' ').includes(id)).length,
-  ])
-);
 const site = Astro.site ?? Astro.url;
 const items = [
   ...apps.map(app => productEntity(app, site)),
-  ...sortedProjects.map(({ slug, data }) => {
-    const url = new URL(`/work/${slug}/`, site).href;
+  ...sortedProjects.map(({ id, data }) => {
+    const url = new URL(`/work/${id}/`, site).href;
     return { '@type': 'Article', '@id': url + '#article', url, headline: data.title };
   }),
 ];
@@ -106,30 +93,15 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
 
     <section class="work-column design-portfolio" aria-labelledby="portfolio-title">
       <h2 class="section-title" id="portfolio-title">作品集</h2>
-      <div class="work-filters" role="group" aria-label="按设计项目类型筛选">
-        {filters.map(({ id, label }) => (
-          <button
-            type="button"
-            class="work-filter"
-            data-filter={id}
-            data-label={label}
-            aria-pressed={id === 'all' ? 'true' : 'false'}
-            aria-controls="work-results"
-          >
-            <span>{label}</span>
-            <span class="tag-count">{filterCounts[id] ?? 0}</span>
-          </button>
-        ))}
-      </div>
-      <p class="filter-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <ProjectFilters projects={sortedProjects} />
 
       <div class="work-list" id="work-results">
         {sortedProjects.map((project) => {
           const { cover, metaLeft, summary, title } = project.data;
           const roles = metaLeft.split('/').map((role) => role.trim()).filter(Boolean);
           return (
-            <article class="work-item" id={project.slug} data-categories={projectCategories(project)}>
-              <a class="work-card project-card" href={`/work/${project.slug}`}>
+            <article class="work-item" id={project.id} data-categories={project.categories.join(' ')}>
+              <a class="work-card project-card" href={`/work/${project.id}`}>
                 <figure class="item-cover">
                   {typeof cover === 'string' ? (
                     <img src={cover} alt="" loading="lazy" decoding="async" />
@@ -160,9 +132,9 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
     </section>
 
     <aside class="work-toc" aria-label="设计项目目录">
-      <nav class="work-toc-nav">
+      <nav class="work-toc-nav" data-project-toc>
         {sortedProjects.map((project) => (
-          <a class="work-toc-link" href={`#${project.slug}`}>{project.data.title}</a>
+          <a class="work-toc-link" href={`#${project.id}`}>{project.data.title}</a>
         ))}
       </nav>
     </aside>
@@ -172,7 +144,7 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
 <script>
   import { bindListFilter } from '../../lib/list-filter';
 
-  const links = document.querySelectorAll<HTMLAnchorElement>('.work-toc-link');
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-project-toc] a');
   const items = Array.from(links).flatMap(link => {
     const el = document.getElementById(decodeURIComponent(link.hash.slice(1)));
     return el ? [{ link, el }] : [];
@@ -195,8 +167,8 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
     ticking = false;
   };
 
-  const status = document.querySelector('.filter-status');
-  bindListFilter('.work-filter', (category, button) => {
+  const status = document.querySelector('[data-filter-status]');
+  bindListFilter('button[data-filter]', (category, button) => {
     items.forEach(({ el, link }) => {
       const visible = category === 'all' || el.dataset.categories?.split(' ').includes(category);
       el.hidden = !visible;
@@ -291,77 +263,10 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
   .apps .section-title,
   .design-portfolio .section-title { scroll-margin-top: 84px; }
 
-  .work-filters {
-    display: flex;
-    align-items: center;
-    gap: var(--space-24);
-    margin: 0;
-    padding-bottom: 0;
-    border-bottom: var(--divider-strong);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .work-filters::-webkit-scrollbar {
-    display: none;
-  }
-
-  .work-filter {
-    position: relative;
-    display: inline-flex;
-    align-items: baseline;
-    gap: 5px;
-    flex: 0 0 auto;
-    min-height: 36px;
-    padding: 4px 0 10px;
-    margin-bottom: -1px;
-    border: none;
-    border-bottom: 1.5px solid transparent;
-    border-radius: 0;
-    background: transparent;
-    color: var(--color-text-secondary);
-    font: inherit;
-    font-size: var(--text-intro);
-    letter-spacing: 0.01em;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: color 0.18s ease, border-color 0.18s ease;
-  }
-
-  .work-filter .tag-count {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-variant-numeric: tabular-nums;
-    opacity: 0.62;
-  }
-
-  .work-filter:hover { color: var(--color-text-heading); }
-  .work-filter[aria-pressed='true'] {
-    color: var(--color-text-heading);
-    font-weight: var(--weight-medium);
-    border-bottom-color: var(--color-link);
-  }
-  .work-filter[aria-pressed='true'] .tag-count {
-    color: var(--color-link);
-    opacity: 0.95;
-  }
-
   .project-card:focus-visible,
-  .work-filter:focus-visible,
   .work-toc-link:focus-visible {
     outline: 2px solid var(--color-link);
     outline-offset: 3px;
-  }
-
-  .filter-status {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   .work-list { border-bottom: none; }
@@ -598,13 +503,6 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
     .work-column { padding-inline: var(--space-16); }
     .work-header-row { margin-bottom: var(--space-24); }
     .design-portfolio { margin-top: var(--space-40); }
-    .work-filters {
-      gap: var(--space-20);
-      margin: 0 calc(-1 * var(--space-16));
-      padding-inline: var(--space-16);
-    }
-    .work-filter { min-height: 38px; }
-
     .is-grid .apps-list,
     .is-grid .work-list {
       display: block;
@@ -650,7 +548,6 @@ const workGridSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px)
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .work-filter,
     .item-cover,
     .item-cover img,
     .item-copy h3,

@@ -1,6 +1,6 @@
 ---
-import ViewToggle from './ViewToggle.astro';
-import Layout from '../layouts/Layout.astro';
+import ViewToggle from '../common/ViewToggle.astro';
+import Layout from '../../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 interface Props {
@@ -86,7 +86,7 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px
         const postTags = (post.data as { tags?: string[] }).tags ?? [];
         return (
           <article class="post-row" data-tags={postTags.join('|')}>
-            <a class:list={['item-link', { 'without-cover': !post.data.cover }]} href={`/${collection}/${post.slug}`}>
+            <a class:list={['item-link', { 'without-cover': !post.data.cover }]} href={`/${collection}/${post.id}`}>
               {post.data.cover && (
                 <figure class="cover">
                   <Image
@@ -132,7 +132,7 @@ const gridImageSizes = '(max-width: 720px) calc(100vw - 80px), (max-width: 960px
   </section>
 
   <script>
-    import { bindTagFilters } from '../lib/list-filter';
+    import { bindTagFilters } from '../../lib/list-filter';
     bindTagFilters();
   </script>
 </Layout>

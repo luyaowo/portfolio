@@ -80,7 +80,7 @@ This is not a glossy product site. It should feel closer to a modern publishing 
 - Do not use deep navy as the main text impression.
 - Do not use bright accent colors as a recurring theme.
 - Let contrast come from type hierarchy, not from dark blocks.
-- The light and dark palettes are defined in `src/layouts/Layout.astro`.
+- The light and dark palettes are defined in `src/styles/tokens.css`.
 
 ## 6. Typography
 
@@ -321,7 +321,7 @@ When iterating the site, apply design work in this order:
 ## 16. Design Token Reference
 
 > 可视化参考页：`http://localhost:4321/design`
-> Token 定义文件：`src/layouts/Layout.astro` → `:root`
+> 设计变量定义在 `src/styles/tokens.css` 的 `:root` 中。
 
 ### Typography
 

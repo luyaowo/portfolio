@@ -1,35 +1,35 @@
 function setGroupOpen(group: HTMLElement, open: boolean) {
   group.classList.toggle('is-open', open);
-  group.querySelector('.toc-group-toggle')?.setAttribute('aria-expanded', String(open));
-  group.querySelector('.toc-sublist')?.toggleAttribute('hidden', !open);
+  group.querySelector('button[aria-controls]')?.setAttribute('aria-expanded', String(open));
+  group.querySelector('[data-toc-sublist]')?.toggleAttribute('hidden', !open);
 }
 
 function initReadingNavigation() {
-  const mobile = document.querySelector<HTMLDetailsElement>('.essay-toc-mobile');
-  const sidebar = document.querySelector<HTMLElement>('.essay-toc-nav');
-  const launcher = document.querySelector<HTMLButtonElement>('.toc-launcher');
+  const mobile = document.querySelector<HTMLDetailsElement>('[data-toc-mobile]');
+  const sidebar = document.querySelector<HTMLElement>('[data-toc-sidebar]');
+  const launcher = document.querySelector<HTMLButtonElement>('[data-toc-launcher]');
   const sheet = document.querySelector<HTMLDialogElement>('#toc-sheet');
-  const progress = document.querySelector<HTMLElement>('.reading-progress');
-  const body = document.querySelector<HTMLElement>('.essay-body');
+  const progress = document.querySelector<HTMLElement>('[data-reading-progress]');
+  const body = document.querySelector<HTMLElement>('[data-article-body]');
   const menu = mobile?.querySelector('nav');
   if (!mobile || !menu || !sidebar || !launcher || !sheet || !progress || !body) return;
 
-  const groups = sidebar.querySelectorAll<HTMLElement>('.toc-group');
+  const groups = sidebar.querySelectorAll<HTMLElement>('[data-toc-group]');
   groups.forEach(group => {
-    group.querySelector('.toc-group-toggle')?.addEventListener('click', () => {
+    group.querySelector('button[aria-controls]')?.addEventListener('click', () => {
       const open = !group.classList.contains('is-open');
       group.dataset.manualOpen = String(open);
       setGroupOpen(group, open);
     });
   });
 
-  const desktopLinks = new Map(Array.from(sidebar.querySelectorAll<HTMLAnchorElement>('.essay-toc-link'),
+  const desktopLinks = new Map(Array.from(sidebar.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'),
     link => [link.hash, link]));
-  const entries = Array.from(menu.querySelectorAll<HTMLAnchorElement>('.essay-toc-link')).flatMap(link => {
+  const entries = Array.from(menu.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')).flatMap(link => {
     const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
     const desktop = desktopLinks.get(link.hash);
     if (!heading || !desktop) return [];
-    const group = desktop.closest<HTMLElement>('.toc-group');
+    const group = desktop.closest<HTMLElement>('[data-toc-group]');
     link.addEventListener('click', () => { mobile.open = false; });
     if (group) desktop.addEventListener('click', () => setGroupOpen(group, true));
     return [{ heading, link, desktop, group }];
@@ -41,7 +41,7 @@ function initReadingNavigation() {
     sheet.querySelector('nav')?.remove();
     sheet.append(menu.cloneNode(true));
     sheet.showModal();
-    sheet.querySelector('.is-active')?.scrollIntoView({ block: 'center' });
+    sheet.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'center' });
   });
   sheet.addEventListener('click', event => {
     if (event.target instanceof Element && event.target.closest('button, a')) {

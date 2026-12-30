@@ -2,7 +2,7 @@
 
 ## Project
 
-个人网站 [luyao.studio](https://luyao.studio)，基于 Astro 5 + Keystatic CMS，部署在 Vercel。
+个人网站 [luyao.studio](https://luyao.studio)，基于 Astro 7 + Keystatic CMS，部署在 Vercel。
 
 ## Personal AI Workspace V1.0
 
@@ -27,17 +27,19 @@ src/
 │   ├── stats.astro  # /stats 私有统计页
 │   └── api/         # API 端点（stats、import-article）
 ├── layouts/
-│   ├── Layout.astro      # 全局布局（导航、footer、设计 tokens）
-│   └── EssayLayout.astro # 文章页布局（标题、正文排版、TOC）
-├── components/      # 可复用组件
+│   ├── Layout.astro      # 全局布局，组合页面元信息、导航和页脚
+│   └── EssayLayout.astro # 文章页布局、标题与目录数据
+├── components/      # common/ 通用组件，navigation/ 导航与主题，其余按栏目或作品归类
+├── styles/          # tokens.css、global.css、typography.css、article.css、work.css
+├── data/            # 应用、主题关联与视觉系列等结构化数据
 ├── content/         # Markdoc 内容（Keystatic 管理）
 │   ├── writing/     # 长文与随笔（AI 研究 / 造物实践 / 随笔），每篇一个文件夹
 │   ├── study/       # 设计原理、界面组件与工具研习
 │   ├── notes/       # 私人原稿，单文件，不生成公开路由
 │   └── work/        # 设计项目
 ├── assets/          # 图片资源（photography/, ai/）
-├── lib/server/      # 服务端逻辑（stats.mjs）
-└── public/          # 静态文件（头像、OG 图、微信二维码）
+└── lib/             # 目录、筛选、雨景、图片处理及 server/ 下的服务端逻辑
+public/              # 静态文件（头像、OG 图、微信二维码）
 ```
 
 ## Commands
@@ -88,7 +90,7 @@ date: 2026-01-01
 
 ## Design Tokens
 
-所有视觉 token 定义在 `src/layouts/Layout.astro` 的 `:root` 中：
+全站视觉 token 定义在 `src/styles/tokens.css` 的 `:root` 中。
 
 - **字重**：`--weight-normal`(400) `--weight-medium`(500) `--weight-semibold`(600) `--weight-bold`(700)
 - **颜色**：`--color-bg` `--color-text` `--color-text-secondary` 等
@@ -106,9 +108,10 @@ date: 2026-01-01
 
 ## Shared Components
 
-- `ArticleList.astro`：Writing、Study 共用列表，处理标签筛选、无封面、浏览数和响应式缩略图。
-- `EssayLayout.astro`：正文排版、文章元信息和响应式目录；详情页传入标题、摘要、封面、发布日期。
-- `RelatedArticles.astro`：文末同栏目阅读入口，仅查询公开栏目。
+- `src/components/article/ArticleList.astro` 提供 Writing 列表，和 Study 共用 `src/lib/list-filter.ts` 中的标签筛选。
+- `src/layouts/EssayLayout.astro` 负责文章布局和元信息，目录界面在 `src/components/article/ArticleToc.astro`，交互在 `src/lib/reading-navigation.ts`。
+- `src/components/article/RelatedArticles.astro` 提供文末阅读入口，仅查询公开栏目。
+- `src/components/common/ImagePreview.astro` 供文章、作品和摄影页共用。
 - 普通编号列表使用轻量排版；手机表格在自身范围内横向滚动。
 - Notes 仅保留私人原稿，不恢复公开路由、导航或推荐入口。
 

@@ -5,6 +5,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 import react from '@astrojs/react';
+import { unified } from '@astrojs/markdown-remark';
 import markdoc from '@astrojs/markdoc';
 import keystatic from '@keystatic/astro';
 import rehypeArticleImages from './src/lib/rehype-article-images.mjs';
@@ -81,6 +82,7 @@ const isBuild = process.argv.includes('build') || process.env.VERCEL === '1';
 export default defineConfig({
   site: 'https://luyao.studio',
   adapter: vercel(),
+  compressHTML: true,
   redirects: {
     '/essays': '/writing',
     '/essays/spline': '/study/spline',
@@ -100,7 +102,7 @@ export default defineConfig({
     service: { entrypoint: './src/lib/image-service.mjs' },
   },
   markdown: {
-    rehypePlugins: [rehypeArticleImages],
+    processor: unified({ rehypePlugins: [rehypeArticleImages] }),
   },
   ...(isBuild ? {} : {
     vite: {

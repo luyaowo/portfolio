@@ -31,9 +31,9 @@ const pathTitles: Record<string, string> = {
   '/design-study': '设计研习',
 };
 
-for (const entry of writingEntries) pathTitles[`/writing/${entry.slug}`] = entry.data.title;
-for (const entry of studyEntries) pathTitles[`/study/${entry.slug}`] = entry.data.title;
-for (const entry of workEntries) pathTitles[`/work/${entry.slug}`] = entry.data.title;
+for (const entry of writingEntries) pathTitles[`/writing/${entry.id}`] = entry.data.title;
+for (const entry of studyEntries) pathTitles[`/study/${entry.id}`] = entry.data.title;
+for (const entry of workEntries) pathTitles[`/work/${entry.id}`] = entry.data.title;
 
 const pathTitlesJson = JSON.stringify(pathTitles).replace(/</g, '\\u003c');
 ---

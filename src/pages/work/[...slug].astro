@@ -1,24 +1,24 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import EssayLayout from '../../layouts/EssayLayout.astro';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('work')).filter((post) => !post.data.draft);
 
   return posts.map((post) => ({
-    params: { slug: post.slug },
+    params: { slug: post.id },
     props: { post },
   }));
 }
 
 const { post } = Astro.props;
-const { Content, headings } = await post.render();
+const { Content, headings } = await render(post);
 const { title, date, summary, cover, metaLeft, metaRight } = post.data;
 // 案例作者仅指撰写者。沿用公开的职责与工具，不将年份当作关键词。
 const keywords = metaLeft.split('/').map((role: string) => role.trim()).filter(Boolean);
 if (metaRight && !/^\d{4}$/.test(metaRight)) keywords.push(metaRight);
 ---
 
-<EssayLayout keywords={keywords} summary={summary} cover={cover} publishedDate={date} collection="work" currentSlug={post.slug} title={title} headings={headings}>
+<EssayLayout keywords={keywords} summary={summary} cover={cover} publishedDate={date} collection="work" currentSlug={post.id} title={title} headings={headings}>
   <Content />
 </EssayLayout>

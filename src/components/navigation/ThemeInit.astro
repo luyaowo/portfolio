@@ -1,0 +1,33 @@
+<meta name="theme-color" content="#f7f6f2" />
+<script is:inline>
+	(() => {
+		const KEY = 'luyao-theme';
+		const META = { light: '#f7f6f2', dark: '#1b1917' };
+		const root = document.documentElement;
+		const meta = document.querySelector('meta[name="theme-color"]');
+		const mq = window.matchMedia('(prefers-color-scheme: dark)');
+		const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+		const write = (v) => { try { localStorage.setItem(KEY, v); } catch {} };
+		const sync = () => document.querySelectorAll('[data-theme-set]')
+			.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === root.dataset.theme)));
+		const apply = (t) => { root.dataset.theme = t; if (meta) meta.content = META[t]; sync(); };
+		const resolve = () => read() ?? (mq.matches ? 'dark' : 'light');
+		apply(resolve());
+		document.addEventListener('DOMContentLoaded', sync);
+		const onSystem = () => { if (!read()) apply(resolve()); };
+		mq.addEventListener ? mq.addEventListener('change', onSystem) : mq.addListener(onSystem);
+		// bfcache：后退/前进恢复的页面不会重跑脚本，恢复时按存储值重新应用
+		window.addEventListener('pageshow', () => apply(resolve()));
+		// 多标签页：别的标签页切了主题，这里跟着变
+		window.addEventListener('storage', (e) => {
+			if (e.key === KEY || e.key === null) apply(resolve());
+		});
+		document.addEventListener('click', (e) => {
+			const t = e.target;
+			if (!(t instanceof Element)) return;
+			const option = t.closest('[data-theme-set]');
+			if (!option) return;
+			write(option.dataset.themeSet); apply(option.dataset.themeSet);
+		});
+	})();
+</script>

@@ -23,7 +23,9 @@ project_server_pid() {
 	[[ "$candidate_pid" == <-> ]] || return 1
 
 	process_command=$(/bin/ps -p "$candidate_pid" -o command= 2>/dev/null || true)
-	[[ "$process_command" == *"$project_dir/node_modules/.bin/astro dev"* || "$process_command" == *"$project_dir/node_modules/astro/astro.js dev"* ]] || return 1
+	[[ "$process_command" == *"$project_dir/node_modules/.bin/astro dev"* ||
+		"$process_command" == *"$project_dir/node_modules/astro/bin/astro.mjs dev"* ||
+		"$process_command" == *"$project_dir/node_modules/astro/astro.js dev"* ]] || return 1
 
 	print -r -- "$candidate_pid"
 }
@@ -52,7 +54,8 @@ start_project_server() {
 
 	: > "$log_file"
 	cd "$project_dir"
-	/usr/bin/nohup /usr/bin/env PATH="$runtime_path" "$project_dir/node_modules/.bin/astro" dev --host 127.0.0.1 --port 4321 --force >"$log_file" 2>&1 </dev/null &
+	# 启动器自行管理编辑服务的 PID，避免替换同项目其他端口的开发服务。
+	/usr/bin/nohup /usr/bin/env PATH="$runtime_path" "$project_dir/node_modules/.bin/astro" dev --host 127.0.0.1 --port 4321 --ignore-lock >"$log_file" 2>&1 </dev/null &
 	server_pid=$!
 	print -r -- "$server_pid" > "$pid_file"
 

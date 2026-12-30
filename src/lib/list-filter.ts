@@ -40,8 +40,8 @@ export function bindListFilter(
 
 export function bindTagFilters() {
   const cards = document.querySelectorAll<HTMLElement>('[data-tags]');
-  const groups = document.querySelectorAll<HTMLElement>('.study-group');
-  bindListFilter('.tag-filter', tag => {
+  const groups = document.querySelectorAll<HTMLElement>('[data-filter-group]');
+  bindListFilter('button[data-tag]', tag => {
     cards.forEach(card => {
       card.hidden = tag !== 'all' && !card.dataset.tags?.split('|').includes(tag);
     });

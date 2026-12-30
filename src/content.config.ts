@@ -1,7 +1,9 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 const writing = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '*/index.md', base: './src/content/writing' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -14,7 +16,7 @@ const writing = defineCollection({
 });
 
 const work = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '*/index.md', base: './src/content/work' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -35,7 +37,7 @@ const work = defineCollection({
 });
 
 const notes = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '*.md', base: './src/content/notes' }),
   schema: z.object({
     title: z.string().optional(),
     date: z.date(),
@@ -43,7 +45,7 @@ const notes = defineCollection({
 });
 
 const study = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '*/index.md', base: './src/content/study' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),

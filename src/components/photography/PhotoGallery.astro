@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  photos: ImageMetadata[];
+}
+const { photos } = Astro.props;
+---
+
+<section class="masonry" data-preview-gallery="photos" aria-label="摄影瀑布流">
+  {photos.map((photo, index) => (
+    <article class="card">
+      <Image
+        class="photo"
+        src={photo}
+        alt={`摄影 ${String(index + 1).padStart(2, '0')}`}
+        width={Math.min(photo.width, 2560)}
+        widths={[400, 640, 800, 960, 1200]}
+        sizes="(max-width: 480px) calc(100vw - 88px), (max-width: 720px) calc((100vw - 104px) / 2), (max-width: 1024px) calc((100vw - 120px) / 3), (max-width: 1328px) calc((100vw - 136px) / 4), 298px"
+        format="webp"
+        quality={80}
+        loading="lazy"
+        decoding="async"
+      />
+    </article>
+  ))}
+</section>
+
+<style>
+  .masonry {
+    column-count: 4;
+    column-gap: var(--space-16);
+  }
+
+  .card {
+    break-inside: avoid;
+    margin: 0 0 var(--space-16);
+  }
+
+  .photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .masonry {
+      column-count: 3;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .masonry {
+      column-count: 2;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .masonry {
+      column-count: 1;
+    }
+  }
+</style>

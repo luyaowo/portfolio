@@ -1,8 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
-import { getEditorialTopics } from '../data/editorial-topics';
-import { apps } from '../data/apps';
-import { visualSeries } from '../data/visual-series';
+import { getEditorialTopics } from '../../data/editorial-topics';
+import { apps } from '../../data/apps';
+import { visualSeries } from '../../data/visual-series';
 interface Props {
   collection: 'writing' | 'study' | 'work';
   excludeSlug?: string;
@@ -14,12 +14,12 @@ const topics = excludeSlug ? getEditorialTopics(collection, excludeSlug) : [];
 const relatedPages = new Set(topics.flatMap(topic => topic.pages));
 const collections = topics.length ? (['writing', 'study', 'work'] as const) : [collection];
 const posts = (await Promise.all(collections.map(section => getCollection(section)))).flat();
-const current = posts.find(post => post.collection === collection && post.slug === excludeSlug);
+const current = posts.find(post => post.collection === collection && post.id === excludeSlug);
 const tags = current?.collection === 'writing' ? current.data.tags ?? [] : [];
 const suggestions = posts.flatMap(post => {
   if (post === current || (post.collection === 'work' && post.data.draft)) return [];
   const sameSection = post.collection === collection;
-  const related = relatedPages.has(`${post.collection}/${post.slug}`);
+  const related = relatedPages.has(`${post.collection}/${post.id}`);
   if (!sameSection && !related) return [];
   const sameTag = post.collection === 'writing' && post.data.tags?.some(tag => tags.includes(tag));
   if (related) return [{ post, priority: sameSection ? 2 : 3 }];
@@ -50,7 +50,7 @@ const sectionTitle = app || plates.length ? '相关内容' : heading;
         </a></li>
       ))}
       {suggestions.map(({ post }) => (
-        <li><a href={`/${post.collection}/${post.slug}`}>
+        <li><a href={`/${post.collection}/${post.id}`}>
           <span>{post.data.title}</span>
           {post.collection !== 'study' && <time datetime={post.data.date.toISOString()}>{post.data.date.toLocaleDateString('zh-CN')}</time>}
         </a></li>
